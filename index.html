@@ -6091,6 +6091,7 @@ async function renderSpendTab(root, cfg) {
   if (!data.saveOverrides || typeof data.saveOverrides !== "object") data.saveOverrides = {}; // savings amount for one paycheck (by its date)
   if (!data.paidBills || typeof data.paidBills !== "object") data.paidBills = {};            // bills already paid, by paycheck-plan occurrence
   if (!data.payOverrides || typeof data.payOverrides !== "object") data.payOverrides = {};
+  if (!data.hiddenBills || typeof data.hiddenBills !== "object") data.hiddenBills = {}; // bills left out of the paycheck list (covered by a set-aside instead)
   // A free-text note per paycheck date (YYYY-MM-DD -> text).
   if (!data.payNotes || typeof data.payNotes !== "object") data.payNotes = {};
   // Generic spending categories you can tag purchases with (separate from the Limits tab's categories).
@@ -6814,6 +6815,7 @@ async function renderSpendTab(root, cfg) {
     var addBill = function (bl) { if (bl.paid) paidList.push(bl); else bills.push(bl); };
     (data.items || []).forEach(function (it) {
       if (it.category === "savings" || it.dueDay === "" || it.dueDay == null || !mine(it.owner || "")) return;
+      if (data.hiddenBills && data.hiddenBills[it.id]) return;
       var day = Number(it.dueDay), amt = Number(it.amount) || 0;
       var one = isOnePerPaycheck(it);
       // This month's due date has passed and it was not paid: it still has to come out of the next paycheck.
@@ -6891,7 +6893,7 @@ async function renderSpendTab(root, cfg) {
     periods.forEach(function (pd) {
       pd.paychecks.forEach(function (pay) {
         (data.allowances || []).forEach(function (al) {
-          if (Number(al.amount) > 0) pd.bills.push({ name: al.name || "Set aside", amount: Number(al.amount), date: pd.date, allowance: true, who: everyone ? pay.person : "" });
+          if (Number(al.amount) > 0) pd.bills.push({ name: al.name || "Set aside", amount: Number(al.amount), date: pd.date, allowance: true, aid: al.id, who: everyone ? pay.person : "" });
         });
       });
     });
@@ -6979,7 +6981,11 @@ async function renderSpendTab(root, cfg) {
             '<button class="icon-btn" data-ps="allow-del" data-idx="' + i + '" aria-label="Remove">\u2715</button></div>';
         }).join("") +
         '<div class="row-gap"><button class="link-btn" data-ps="allow-add" style="color:' + cfg.accent + ';">+ Add another</button>' +
-          '<button class="small-btn" data-ps="allow-save" style="background:' + cfg.accent + ';margin-left:auto;">Save</button><button class="small-btn" data-ps="tool-close" style="' + ghost0 + '">Cancel</button></div></div>';
+          '<button class="small-btn" data-ps="allow-save" style="background:' + cfg.accent + ';margin-left:auto;">Save</button><button class="small-btn" data-ps="tool-close" style="' + ghost0 + '">Cancel</button></div>' +
+        (function () {
+          var hid = (data.items || []).filter(function (it) { return data.hiddenBills[it.id]; });
+          return hid.length ? '<div class="ps-lab" style="margin-top:12px;">Left out of the paycheck list</div>' + hid.map(function (it) { return '<div class="row-gap" style="margin-bottom:6px;align-items:center;"><span style="flex:1;font-size:13px;">' + escapeHtml(it.name) + '</span><button class="link-btn" data-ps="unhide" data-vid="' + escapeHtml(String(it.id)) + '" style="color:' + cfg.accent + ';">Show again</button></div>'; }).join("") : "";
+        })() + '</div>';
     };
     // Free-form notes about your paychecks (each paycheck also has its own note in its details).
     var notesPanel = function () {
@@ -7054,12 +7060,13 @@ async function renderSpendTab(root, cfg) {
               (b.adjusted ? '<button class="small-btn" data-ps="bill-reset" data-key="' + escapeHtml(b.key) + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Usual ' + stripExact(usualAmt) + '</button>' : "") +
               '<button class="icon-btn" data-ps="bill-cancel" aria-label="Cancel">\u2715</button></div>' +
               '<label class="one-per" style="margin:8px 0 0;"><input type="checkbox" data-ps-bvar' + (b.varies ? " checked" : "") + ' /> Amount may vary (shows as an estimate until you enter the real one)</label>' +
+              (b.vid && !b.oneTime && !b.allowance ? '<button type="button" class="link-btn" data-ps="bill-hide" data-vid="' + escapeHtml(String(b.vid)) + '" style="color:var(--text-2);margin-top:8px;">Leave this bill out of the paycheck list</button><div style="font-size:12px;color:var(--text-3);">Use it for things your set-aside already covers, like gas and food. It stays on your Bills tab.</div>' : "") +
               '<div style="font-size:12px;color:var(--text-3);margin-top:6px;">The bill stays at ' + stripExact(usualAmt) + ' on your Bills tab.</div></div></div>';
           }
           var opts = '<option value="">Move&hellip;</option>' + plan.periods.map(function (pd) { return '<option value="' + isoOf(pd.date) + '">' + escapeHtml(fmtShort(pd.date)) + '</option>'; }).join("") + (b.movedByUser ? '<option value="__usual">Usual</option>' : "");
           return '<div class="ps-bill">' + (b.key ? '<button type="button" class="ps-chk" data-ps="bill-paid" data-key="' + escapeHtml(b.key) + '" aria-label="Mark ' + escapeHtml(b.name) + ' as paid" title="Already paid? Tap to mark it paid"></button>' : '<span style="width:24px;flex-shrink:0;"></span>') + '<span class="d">' + (b.overdue ? '<span style="color:#D9667A;">Overdue</span>' : b.allowance ? "Budget" : fmtShort(b.date)) + '</span>' +
             '<span class="n">' + escapeHtml(b.name) + (b.who ? " (" + escapeHtml(personLabel(b.who)) + ")" : "") + (b.movedByUser ? ' <span class="plan-tag">moved</span>' : "") + (b.adjusted ? ' <span class="plan-tag" title="Usual ' + escapeHtml(stripExact(b.usual)) + '">adjusted</span>' : (b.varies ? ' <span class="plan-tag">may vary</span>' : "")) + '</span>' +
-            (b.key ? '<button type="button" class="mono ps-amt' + (b.adjusted ? " adj" : "") + '" data-ps="bill-edit" data-key="' + escapeHtml(b.key) + '" title="Change the amount for this paycheck only">' + ((b.varies && !b.adjusted) ? "~" : "") + stripExact(b.amount) + '</button>' : '<span class="mono">' + stripExact(b.amount) + '</span>') +
+            (b.allowance && b.aid ? '<input type="number" inputmode="decimal" min="0" step="1" class="small-input mono" data-ps-alloweach="' + escapeHtml(String(b.aid)) + '" value="' + escapeHtml(String(b.amount)) + '" aria-label="' + escapeHtml(b.name) + ' set aside every paycheck" title="Set aside from every paycheck. Change it here." style="width:84px;text-align:right;" />' : b.key ? '<button type="button" class="mono ps-amt' + (b.adjusted ? " adj" : "") + '" data-ps="bill-edit" data-key="' + escapeHtml(b.key) + '" title="Change the amount for this paycheck only">' + ((b.varies && !b.adjusted) ? "~" : "") + stripExact(b.amount) + '</button>' : '<span class="mono">' + stripExact(b.amount) + '</span>') +
             (b.key ? '<select class="edit-select" data-ps-move="' + escapeHtml(b.key) + '" aria-label="Move this bill to another paycheck">' + opts + '</select>' : "") +
             (b.oneTime ? '<button type="button" class="icon-btn plan-x" data-ps="onetime-del" data-id="' + escapeHtml(String(b.id)) + '" aria-label="Delete one-time bill" title="Delete this one-time bill">\u2715</button>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
@@ -7320,6 +7327,8 @@ async function renderSpendTab(root, cfg) {
       if (act === "bill-paid") { stripPaidWithFx(b); return; }
       if (act === "save-usual") { delete data.saveOverrides[b.getAttribute("data-date")]; save(); renderPayStrip(); return; }
       if (act === "bill-edit") { stripBillEdit = b.getAttribute("data-key"); renderPayStrip(); var bi = el.querySelector("[data-ps-bamt]"); if (bi) { bi.focus(); bi.select(); } return; }
+      if (act === "bill-hide") { data.hiddenBills[b.getAttribute("data-vid")] = true; stripBillEdit = null; save(); refreshPay(); return; }
+      if (act === "unhide") { delete data.hiddenBills[b.getAttribute("data-vid")]; save(); refreshPay(); return; }
       if (act === "bill-cancel") { stripBillEdit = null; renderPayStrip(); return; }
       if (act === "bill-reset") { delete data.billOverrides[b.getAttribute("data-key")]; stripBillEdit = null; save(); refreshPay(); return; }
       if (act === "bill-save") { stripSaveBill(b.getAttribute("data-key")); return; }
@@ -7365,6 +7374,12 @@ async function renderSpendTab(root, cfg) {
         var nd = t.getAttribute("data-date"), nv = t.value.trim();
         if (nv) data.payNotes[nd] = nv; else delete data.payNotes[nd];
         save(); return;
+      }
+      var ae = t.getAttribute && t.getAttribute("data-ps-alloweach");
+      if (ae) {
+        var av = Math.max(0, Number(t.value) || 0);
+        (data.allowances || []).forEach(function (al) { if (String(al.id) === ae) al.amount = av; });
+        save(); refreshPay(); return;
       }
       var mk = t.getAttribute && t.getAttribute("data-ps-move");
       if (mk && t.value) {
@@ -8536,7 +8551,7 @@ async function renderSpendTab(root, cfg) {
       setTimeout(function () { confirmReset = false; if (document.getElementById("stResetBtn")) { btn.textContent = "Clear this tab"; btn.style.color = "#8A919C"; } }, 4000);
       return;
     }
-    data = { title: cfg.defaultTitle, budget: "", savingsGoals: [], items: [], selectedIds: [], payPeriods: [], plannedGroups: [], debts: [], oneTimeBills: [], allowances: [{ id: "allow-gasfood", name: "Gas & food", amount: 100 }], billMoves: {}, billOverrides: {}, varyingBills: {}, saveOverrides: {}, paidBills: {}, payOverrides: {}, payNotes: {}, spendCats: ["Food", "Lunch", "Groceries", "Recreation", "Gas", "Shopping", "Other"], planMonths: 3, paycheckNotes: "", periodSpend: { me: { spent: "", target: "", history: [], entries: [] }, partner: { spent: "", target: "", history: [], entries: [] } }, beforePayCollapsed: { me: false, partner: false }, plannedCollapsed: true, payScheduleCollapsed: true, addExpenseCollapsed: true, debtCollapsed: true, periodSpendCollapsed: { me: false, partner: false } };
+    data = { title: cfg.defaultTitle, budget: "", savingsGoals: [], items: [], selectedIds: [], payPeriods: [], plannedGroups: [], debts: [], oneTimeBills: [], allowances: [{ id: "allow-gasfood", name: "Gas & food", amount: 100 }], billMoves: {}, billOverrides: {}, varyingBills: {}, saveOverrides: {}, paidBills: {}, payOverrides: {}, hiddenBills: {}, payNotes: {}, spendCats: ["Food", "Lunch", "Groceries", "Recreation", "Gas", "Shopping", "Other"], planMonths: 3, paycheckNotes: "", periodSpend: { me: { spent: "", target: "", history: [], entries: [] }, partner: { spent: "", target: "", history: [], entries: [] } }, beforePayCollapsed: { me: false, partner: false }, plannedCollapsed: true, payScheduleCollapsed: true, addExpenseCollapsed: true, debtCollapsed: true, periodSpendCollapsed: { me: false, partner: false } };
     savingsGoalEditId = null;
     showSelectedOnly = false;
     save();
