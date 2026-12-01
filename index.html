@@ -1008,6 +1008,24 @@
   .ps-chk { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--text-3); background: none; padding: 0; cursor: pointer; color: #fff; font-size: 13px; line-height: 1; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
   .ps-chk.done { background: #5BAE7A; border-color: #5BAE7A; }
   .ps-bill.paid { opacity: .7; }
+  /* the paid animation */
+  .ps-bill { position: relative; }
+  .ps-bill.paying { animation: psFlash .6s ease-out; }
+  .ps-bill.paying .ps-chk { background: #5BAE7A; border-color: #5BAE7A; animation: psPop .4s cubic-bezier(.2, 1.7, .4, 1); }
+  .ps-bill.paying .ps-chk::after { content: "\2713"; }
+  .ps-bill.paying .n { text-decoration: line-through; color: var(--text-3); }
+  .ps-bill.unpaying { opacity: .4; transition: opacity .2s; }
+  .ps-bill.leaving { animation: psLeave .26s ease-in forwards; }
+  .ps-bill.fx-in { animation: psIn .5s ease-out backwards; }
+  .ps-spark { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; pointer-events: none; animation: psSpark .7s ease-out forwards; }
+  .ps-pulse { animation: psPulse .65s ease-out; }
+  @keyframes psPop { 0% { transform: scale(.6); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes psFlash { 0% { background: rgba(91, 174, 122, .32); } 100% { background: rgba(91, 174, 122, 0); } }
+  @keyframes psLeave { to { opacity: 0; transform: translateX(18px); } }
+  @keyframes psIn { 0% { opacity: 0; transform: translateY(-10px); background: rgba(91, 174, 122, .3); } 100% { transform: none; background: transparent; } }
+  @keyframes psSpark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+  @keyframes psPulse { 0% { text-shadow: 0 0 0 rgba(91, 174, 122, 0); transform: scale(1); } 35% { text-shadow: 0 0 14px rgba(91, 174, 122, .9); transform: scale(1.1); } 100% { text-shadow: 0 0 0 rgba(91, 174, 122, 0); transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .ps-bill, .ps-bill *, .ps-spark, .ps-pulse { animation: none !important; transition: none !important; } }
 
 
   /* Paychecks section */
@@ -7216,6 +7234,7 @@ async function renderSpendTab(root, cfg) {
      often tentative, so each one can be flagged tentative, moved to another date, estimated
      from hours, and any bill can be moved to a different paycheck. */
   var stripBillEdit = null; // the bill (this paycheck's copy) whose amount is being changed
+  var stripBusy = false; // true while the paid animation is playing
   var stripSel = null, stripAddOpen = false, stripAddForm = { person: "me", date: "", amount: "", tentative: true }, stripErr = "";
   function stripPayRecord(id) { return (data.payPeriods || []).filter(function (x) { return x.id === id; })[0]; }
   function stripDateLabel(d) { return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
@@ -7256,9 +7275,9 @@ async function renderSpendTab(root, cfg) {
         '<div class="ps-date">' + escapeHtml(stripDateLabel(pd.date)) + '</div>' +
         (tent ? '<span class="ps-tag">tentative</span>' : "") +
         '<div class="ps-row"><span>Pay</span><span class="mono" style="color:var(--text-1);">' + (est ? "~" : "") + stripMoney(pd.income) + '</span></div>' +
-        '<div class="ps-row" title="' + n + (n === 1 ? " bill" : " bills") + ' plus any set-asides"><span>Bills</span><span class="mono" style="color:#FF8A5C;">&minus;' + (est2 ? "~" : "") + stripMoney(pd.billsTotal).replace("-", "") + '</span></div>' +
+        '<div class="ps-row" title="' + n + (n === 1 ? " bill" : " bills") + ' plus any set-asides"><span>Bills</span><span class="mono" data-num="bills" data-val="' + pd.billsTotal + '" data-pre="&minus;' + (est2 ? "~" : "") + '" style="color:#FF8A5C;">&minus;' + (est2 ? "~" : "") + stripMoney(pd.billsTotal).replace("-", "") + '</span></div>' +
         '<div class="ps-lab" style="margin:8px 0 0;border-top:1px dashed var(--border-2);padding-top:6px;">Left</div>' +
-        '<div class="ps-left mono" style="color:' + (pd.left < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + (est2 ? "~" : "") + stripMoney(pd.left) + '</div>' +
+        '<div class="ps-left mono" data-num="left" data-val="' + pd.left + '" data-pre="' + (est2 ? "~" : "") + '" style="color:' + (pd.left < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + (est2 ? "~" : "") + stripMoney(pd.left) + '</div>' +
         (target > 0 ? '<div class="ps-save" style="color:' + (short <= 0 ? "#5BAE7A" : "#FF8A5C") + ';">' + (short <= 0 ? "&#10003; Can save " + stripMoney(target) : "Short " + stripMoney(short)) + '</div>' : "") +
       '</button>';
     }).join("") + '</div>';
@@ -7371,6 +7390,70 @@ async function renderSpendTab(root, cfg) {
     save(); refreshPay();
   }
 
+  /* ---- Paid animation: the circle pops with a check, a little burst flies off, the row slides away,
+     then the column's Bills and Left count to their new values. ---- */
+  function stripSnapshot() {
+    var snap = {};
+    buildPlan(personsInView(), 3).periods.slice(0, 3).forEach(function (pd) { snap[isoOf(pd.date)] = { bills: pd.billsTotal, left: pd.left }; });
+    return snap;
+  }
+  function stripBurst(btn) {
+    var row = btn.closest(".ps-bill");
+    if (!row) return;
+    var colors = ["#5BAE7A", "#D9A441", "#FF8A5C", "#5B8FA8", "#C97FBF"];
+    for (var i = 0; i < 12; i++) {
+      var sp = document.createElement("span"), ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.4, dist = 24 + Math.random() * 26;
+      sp.className = "ps-spark";
+      sp.style.cssText = "left:" + (btn.offsetLeft + btn.offsetWidth / 2) + "px;top:" + (btn.offsetTop + btn.offsetHeight / 2) + "px;background:" + colors[i % colors.length] +
+        ";--dx:" + Math.round(Math.cos(ang) * dist) + "px;--dy:" + Math.round(Math.sin(ang) * dist) + "px;";
+      row.appendChild(sp);
+      (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800); })(sp);
+    }
+  }
+  function stripPaidWithFx(btn) {
+    if (stripBusy) return;
+    var key = btn.getAttribute("data-key"), row = btn.closest(".ps-bill"), marking = !btn.classList.contains("done");
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var snap = stripSnapshot();
+    var go = function () {
+      stripBusy = false;
+      stripTogglePaid(key); // redraws everything; the effects start once it has settled
+      if (!reduce) stripApplyFx(document.getElementById("payStrip"), { key: key, snap: snap, marking: marking });
+    };
+    if (reduce || !row) { go(); return; }
+    stripBusy = true;
+    row.classList.add(marking ? "paying" : "unpaying");
+    if (marking) stripBurst(btn);
+    setTimeout(function () { row.classList.add("leaving"); }, marking ? 300 : 0);
+    setTimeout(go, marking ? 560 : 200);
+  }
+  function stripApplyFx(el, fx) {
+    // the row that just moved slides in and flashes
+    el.querySelectorAll(".ps-bill [data-key]").forEach(function (b) {
+      if (b.getAttribute("data-key") === fx.key && b.classList.contains("ps-chk")) { var r = b.closest(".ps-bill"); if (r) r.classList.add("fx-in"); }
+    });
+    // the column totals count to their new values
+    el.querySelectorAll(".ps-col").forEach(function (col) {
+      var from = fx.snap[col.getAttribute("data-date")];
+      if (!from) return;
+      col.querySelectorAll("[data-num]").forEach(function (n) {
+        var kind = n.getAttribute("data-num"), to = Number(n.getAttribute("data-val")), f = from[kind];
+        if (f == null || isNaN(to) || Math.abs(f - to) < 0.5) return;
+        var pre = n.getAttribute("data-pre") || "", t0 = null, dur = 650;
+        var text = function (v) { return pre + (kind === "bills" ? stripMoney(v).replace("-", "") : stripMoney(v)); };
+        n.textContent = text(f);
+        if (kind === "left") n.classList.add("ps-pulse");
+        var step = function (t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+          n.textContent = text(f + (to - f) * ease);
+          if (k < 1) requestAnimationFrame(step); else n.classList.remove("ps-pulse");
+        };
+        requestAnimationFrame(step);
+      });
+    });
+  }
+
   // Mark a bill paid (or not) from the paycheck plan. The bill's next due date is also marked on the
   // Bills tab (the same date its swipe-to-pay uses), so the two never disagree.
   function stripTogglePaid(key) {
@@ -7421,7 +7504,7 @@ async function renderSpendTab(root, cfg) {
         save(); refreshPay(); return;
       }
       if (act === "est-toggle") { var box = b.closest(".ps-pay").querySelector(".ps-est"); box.classList.toggle("open"); if (box.classList.contains("open")) stripEstUpdate(b.closest(".ps-pay"), false); return; }
-      if (act === "bill-paid") { stripTogglePaid(b.getAttribute("data-key")); return; }
+      if (act === "bill-paid") { stripPaidWithFx(b); return; }
       if (act === "bill-edit") { stripBillEdit = b.getAttribute("data-key"); renderPayStrip(); var bi = el.querySelector("[data-ps-bamt]"); if (bi) { bi.focus(); bi.select(); } return; }
       if (act === "bill-cancel") { stripBillEdit = null; renderPayStrip(); return; }
       if (act === "bill-reset") { delete data.billOverrides[b.getAttribute("data-key")]; stripBillEdit = null; save(); refreshPay(); return; }
