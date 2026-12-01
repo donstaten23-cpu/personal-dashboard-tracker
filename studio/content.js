@@ -25,7 +25,7 @@ var VISION = {
 var NAV = [
   { id: "home",        label: "Home",        href: "index.html" },
   { id: "work",        label: "Work",        href: "work.html" },
-  { id: "anime",       label: "Anime",       href: "anime.html" },
+  { id: "characters",  label: "Characters",  href: "characters.html" },
   { id: "commissions", label: "Commissions", href: "commissions.html" },
   { id: "about",       label: "About",       href: "about.html" }
 ];
@@ -49,13 +49,13 @@ var PORTRAIT_SIZES = [
 ];
 
 // One line about each kind of work, shown on the Home page.
-var GROUPS = ["Portraits", "Digital art", "Logos", "Anime art"];
-var ANIME_GROUP = "Anime art";   // shown on its own Anime page, not on the Work page
+var GROUPS = ["Portraits", "Digital art", "Logos", "Character art"];
+var CHARACTER_GROUP = "Character art";   // shown on its own Characters page, not on the Work page
 var GROUP_INFO = {
   "Portraits":   { kind: "Pencil portrait", blurb: "Graphite portraits drawn from your photo." },
   "Digital art": { kind: "Digital portrait", blurb: "Head-and-shoulders portraits, drawn digitally." },
   "Logos":       { kind: "Logo design",      blurb: "A main, alternative and simplified version in every package." },
-  "Anime art":   { kind: "Anime art",        blurb: "Anime and game characters, drawn in pencil." }
+  "Character art": { kind: "Character art",    blurb: "Anime, game and other characters, drawn in pencil." }
 };
 
 // Every picture. file is in the art/ folder (a small copy named <file>-sm.jpg sits beside it).
@@ -79,16 +79,17 @@ var GALLERY = [
   { group: "Logos",       file: "logo-02.jpg",     caption: "Pharaoh Galactic Metals, separated elements", w: 1000, h: 1000, sw: 500 },
   { group: "Logos",       file: "logo-03.jpg",     caption: "Galactic Metals, stacked logo",               w: 1000, h: 1000, sw: 500 },
   { group: "Logos",       file: "logo-04.jpg",     caption: "Braids By Nauja",                             w: 1000, h: 1000, sw: 500 },
-  { group: "Anime art",   file: "anime-01.jpg",    caption: "Anime swordsman, pencil",                     w: 1200, h: 1506, sw: 600 },
-  { group: "Anime art",   file: "anime-02.jpg",    caption: "Anime character, back view",                  w: 1200, h: 1600, sw: 600 },
-  { group: "Anime art",   file: "anime-03.jpg",    caption: "Pencil character sketch",                     w: 1184, h: 864,  sw: 592 }
+  { group: "Character art", file: "character-01.jpg", caption: "Anime swordsman, pencil",                    w: 1200, h: 1506, sw: 600 },
+  { group: "Character art", file: "character-02.jpg", caption: "Anime character, back view",                 w: 1200, h: 1600, sw: 600 },
+  { group: "Character art", file: "character-03.jpg", caption: "Pencil character sketch",                    w: 1184, h: 864,  sw: 592 },
+  { group: "Character art", file: "character-04.jpg", caption: "Gundam Exia, pencil",                        w: 1200, h: 1698, sw: 600 }
 ];
 
-// Digital art, Logos and Anime art cards. The names must match the GROUPS above so the "from" price shows under each picture.
+// Digital art, Logos and Character art cards. The names must match the GROUPS above so the "from" price shows under each picture.
 var OFFERINGS = [
   { name: "Digital art", price: "$100",  includes: ["One person, head and shoulders", "Simple background", "Anything beyond that (full body, extra people, detailed scenes) is quoted after your request"] },
   { name: "Logos",       price: "$300",  includes: ["Main logo: your full, primary design", "Alternative logo: a variation for other uses, such as a stacked or horizontal layout", "Simplified logo: a clean, minimal version for small sizes, icons and one-color use", "Final price quoted after your request, based on complexity"] },
-  { name: "Anime art",   price: "$75",   includes: ["Anime and game characters, drawn in pencil", "One character", "Anything beyond that (extra characters, detailed backgrounds) is quoted after your request"] }
+  { name: "Character art", price: "$75", includes: ["Anime, game and other characters, drawn in pencil", "One character", "Anything beyond that (extra characters, detailed backgrounds) is quoted after your request"] }
 ];
 
 // Shown in the prices section.
@@ -113,7 +114,7 @@ var STEPS = [
 var TERMS = [
   "Payment: 50% up front to start, the rest when the work is complete. Zelle or Cash App.",
   "Revisions: 5 revisions per design are included. Additional revisions are $10 each.",
-  "Rights: portraits, digital art and anime art are for personal use. Logos include full rights to use the design, including commercial use. Commercial use of a portrait can be arranged, so ask for a quote. I keep the right to show finished work in my portfolio.",
+  "Rights: portraits, digital art and character art are for personal use. Logos include full rights to use the design, including commercial use. Commercial use of a portrait can be arranged, so ask for a quote. I keep the right to show finished work in my portfolio.",
   "Cancellations: either of us can cancel at any time. The deposit is non-refundable if you cancel after work has begun."
 ];
 /* ============================================================ */

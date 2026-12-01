@@ -136,7 +136,7 @@
         '<div class="services">' + GROUPS.map(function (g) {
           var info = GROUP_INFO[g] || {}, p = fromPrice(g);
           return '<div class="service"><h3>' + esc(g) + "</h3>" + (p ? '<div class="from">From ' + esc(p) + "</div>" : '<div class="from">Quote</div>') +
-            "<p>" + esc(info.blurb || "") + '</p><a class="arrow-link" href="' + (g === ANIME_GROUP ? "anime.html" : "work.html#" + slug(g)) + '">See examples →</a></div>';
+            "<p>" + esc(info.blurb || "") + '</p><a class="arrow-link" href="' + (g === CHARACTER_GROUP ? "characters.html" : "work.html#" + slug(g)) + '">See examples →</a></div>';
         }).join("") + "</div></section>" +
       '<section class="wrap vision"><div class="vision-in"><span class="eyebrow">' + esc(VISION.title) + '</span><p class="big">' + esc(VISION.text) + "</p></div></section>" +
       '<section class="cta"><div class="wrap">' +
@@ -155,8 +155,8 @@
   function renderWork() {
     var current = "all";
     var hash = (location.hash || "").replace("#", "");
-    var workGroups = GROUPS.filter(function (g) { return g !== ANIME_GROUP; });
-    var workItems = GALLERY.filter(function (x) { return x.group !== ANIME_GROUP; });
+    var workGroups = GROUPS.filter(function (g) { return g !== CHARACTER_GROUP; });
+    var workItems = GALLERY.filter(function (x) { return x.group !== CHARACTER_GROUP; });
     workGroups.forEach(function (g) { if (slug(g) === hash) current = g; });
     function shown() { return current === "all" ? workItems : workItems.filter(function (x) { return x.group === current; }); }
     main.innerHTML =
@@ -189,15 +189,15 @@
     });
   }
 
-  function renderAnime() {
-    var items = GALLERY.filter(function (x) { return x.group === ANIME_GROUP; });
-    var p = fromPrice(ANIME_GROUP), info = GROUP_INFO[ANIME_GROUP] || {};
+  function renderCharacters() {
+    var items = GALLERY.filter(function (x) { return x.group === CHARACTER_GROUP; });
+    var p = fromPrice(CHARACTER_GROUP), info = GROUP_INFO[CHARACTER_GROUP] || {};
     main.innerHTML =
-      '<section class="wrap page-head"><span class="eyebrow">Anime</span><h1>Anime art</h1>' +
+      '<section class="wrap page-head"><span class="eyebrow">Characters</span><h1>Character art</h1>' +
         '<p class="lead">' + esc(info.blurb || "") + (p ? " Starting at " + esc(p) + "." : "") + " Tap any piece to see it larger.</p>" +
         '<div class="btn-row" style="margin-top:22px">' + requestBtn() + '<a class="btn ghost" href="commissions.html#prices">See prices</a></div></section>' +
-      '<section class="wrap block"><div class="gallery-grid" id="grid">' +
-        (items.length ? items.map(function (it, i) { return figure(it, i, "(min-width: 761px) 552px, calc(100vw - 40px)"); }).join("") : '<p class="empty">Anime art coming soon.</p>') +
+      '<section class="wrap block"><div class="masonry" id="grid">' +
+        (items.length ? items.map(function (it, i) { return figure(it, i, "(min-width: 761px) 552px, calc(100vw - 40px)"); }).join("") : '<p class="empty">Character art coming soon.</p>') +
       "</div></section>";
     document.getElementById("grid").addEventListener("click", function (e) {
       var b = e.target.closest("[data-lb]"); if (b) lbOpen(items, +b.getAttribute("data-lb"), b);
@@ -241,7 +241,7 @@
   }
 
   if (page === "work") renderWork();
-  else if (page === "anime") renderAnime();
+  else if (page === "characters") renderCharacters();
   else if (page === "commissions") renderCommissions();
   else if (page === "about") renderAbout();
   else renderHome();
