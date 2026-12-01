@@ -6928,6 +6928,7 @@ async function renderSpendTab(root, cfg) {
   var stripAddForm = { person: "me", date: "", amount: "", tentative: true, repeat: "once", count: 6 };
   var stripOne = { name: "", amount: "", date: "", owner: "" };
   var stripAllowDraft = [];
+  var stripHere = { open: false, pick: "", name: "", amount: "" }; // "add a bill to this paycheck" form in the paycheck details
   function stripPayRecord(id) { return (data.payPeriods || []).filter(function (x) { return x.id === id; })[0]; }
   function stripDateLabel(d) { return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
   // Whole dollars in the columns (like the notebook); exact cents stay in the details.
@@ -7062,6 +7063,17 @@ async function renderSpendTab(root, cfg) {
             (b.key ? '<select class="edit-select" data-ps-move="' + escapeHtml(b.key) + '" aria-label="Move this bill to another paycheck">' + opts + '</select>' : "") +
             (b.oneTime ? '<button type="button" class="icon-btn plan-x" data-ps="onetime-del" data-id="' + escapeHtml(String(b.id)) + '" aria-label="Delete one-time bill" title="Delete this one-time bill">\u2715</button>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
+        (function () {
+          if (!stripHere.open) return '<button type="button" class="link-btn" data-ps="here-toggle" style="color:' + cfg.accent + ';margin-top:8px;">+ Add a bill to this paycheck</button>';
+          var billOpts = '<option value="">Something else&hellip;</option>' + (data.items || []).filter(function (it) { return it.category !== "savings"; }).map(function (it) { return '<option value="' + escapeHtml(String(it.id)) + '"' + (stripHere.pick === String(it.id) ? " selected" : "") + '>' + escapeHtml(it.name) + '</option>'; }).join("");
+          return '<div class="ps-detail" style="margin-top:10px;"><div class="ps-dtitle">Add a bill to this paycheck</div>' +
+            '<div style="color:var(--text-2);font-size:12px;margin-bottom:8px;">Pick a bill (like your mortgage) or type your own. It is added on top of what is already due, for this paycheck only.</div>' +
+            '<div class="row-gap" style="margin-bottom:8px;"><select class="edit-select" data-ps-here="pick" aria-label="Which bill" style="flex:1;min-width:140px;">' + billOpts + '</select>' +
+              '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-here="amount" placeholder="Amount" value="' + escapeHtml(stripHere.amount) + '" style="width:104px;" /></div>' +
+            (stripHere.pick === "" ? '<input class="small-input" data-ps-here="name" placeholder="What is it?" value="' + escapeHtml(stripHere.name) + '" style="width:100%;margin-bottom:8px;" />' : "") +
+            (stripErr ? '<div class="error-text" style="margin-bottom:8px;">' + escapeHtml(stripErr) + '</div>' : "") +
+            '<div class="row-gap"><button class="small-btn" data-ps="here-add" data-date="' + isoOf(sel.date) + '" style="background:' + cfg.accent + ';">Add to this paycheck</button><button class="small-btn" data-ps="here-toggle" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Cancel</button></div></div>';
+        })() +
         (sel.paid && sel.paid.length ? '<div class="ps-lab">Paid already (not counted above)</div>' + sel.paid.map(function (b) {
           return '<div class="ps-bill paid"><button type="button" class="ps-chk done" data-ps="bill-paid" data-key="' + escapeHtml(b.key) + '" aria-label="Mark ' + escapeHtml(b.name) + ' as not paid" title="Tap to undo">&#10003;</button>' +
             '<span class="d">' + (b.overdue ? "Overdue" : fmtShort(b.date)) + '</span><span class="n"><s>' + escapeHtml(b.name) + '</s> <span class="plan-tag">paid</span></span><span class="mono">' + stripExact(b.amount) + '</span></div>';
@@ -7116,6 +7128,7 @@ async function renderSpendTab(root, cfg) {
     var stillThere = (data.payPeriods || []).some(function (x) { return x.date === oldISO; });
     if (!stillThere) {
       Object.keys(data.billMoves || {}).forEach(function (k) { if (data.billMoves[k] === oldISO) data.billMoves[k] = newISO; });
+      (data.oneTimeBills || []).forEach(function (ob) { if (ob.pinned && ob.date === oldISO) ob.date = newISO; });
       if (data.payNotes && data.payNotes[oldISO] !== undefined && data.payNotes[newISO] === undefined) { data.payNotes[newISO] = data.payNotes[oldISO]; delete data.payNotes[oldISO]; }
       if (data.saveOverrides && data.saveOverrides[oldISO] !== undefined && data.saveOverrides[newISO] === undefined) { data.saveOverrides[newISO] = data.saveOverrides[oldISO]; delete data.saveOverrides[oldISO]; }
     }
@@ -7259,6 +7272,16 @@ async function renderSpendTab(root, cfg) {
         if (stripTool === "allow") stripAllowDraft = (data.allowances || []).map(function (al) { return { id: al.id, name: al.name, amount: al.amount }; }).concat((data.allowances || []).length ? [] : [{ id: uid(), name: "", amount: "" }]);
         renderPayStrip(); return;
       }
+      if (act === "here-toggle") { stripHere = { open: !stripHere.open, pick: "", name: "", amount: "" }; stripErr = ""; renderPayStrip(); return; }
+      if (act === "here-add") {
+        var hf = stripHere, hit = hf.pick ? (data.items || []).filter(function (x) { return String(x.id) === hf.pick; })[0] : null, hname = hit ? hit.name : hf.name.trim(), hamt = hf.amount === "" ? NaN : Number(hf.amount), hdate = b.getAttribute("data-date");
+        if (!hname) { stripErr = "Give it a name."; renderPayStrip(); return; }
+        if (isNaN(hamt) || hamt < 0) { stripErr = "Enter an amount."; renderPayStrip(); return; }
+        var hview = (data.spendView || "me") === "partner" ? "partner" : "me";
+        data.oneTimeBills.push({ id: uid(), name: hname, amount: hamt, date: hdate, owner: (data.spendView || "me") === "both" ? "" : hview, pinned: true });
+        stripHere = { open: false, pick: "", name: "", amount: "" }; stripErr = "";
+        save(); refreshPay(); return;
+      }
       if (act === "tool-close") { stripTool = null; stripErr = ""; renderPayStrip(); return; }
       if (act === "add-save") {
         var f = stripAddForm, amt = f.amount === "" ? 0 : Number(f.amount);
@@ -7313,6 +7336,8 @@ async function renderSpendTab(root, cfg) {
         }
         return;
       }
+      var hh = t.getAttribute && t.getAttribute("data-ps-here");
+      if (hh && hh !== "pick") { stripHere[hh] = t.value; return; }
       var of = t.getAttribute && t.getAttribute("data-ps-one");
       if (of) { stripOne[of] = t.value; return; }
       var an = t.getAttribute && t.getAttribute("data-ps-allowname"), aa = t.getAttribute && t.getAttribute("data-ps-allowamt");
@@ -7326,6 +7351,12 @@ async function renderSpendTab(root, cfg) {
       if (af) {
         stripAddForm[af] = t.type === "checkbox" ? t.checked : t.value;
         if (af === "repeat") renderPayStrip(); // shows or hides the "how many" box
+        return;
+      }
+      var hh2 = t.getAttribute && t.getAttribute("data-ps-here");
+      if (hh2) {
+        stripHere[hh2] = t.value;
+        if (hh2 === "pick") { var pit = (data.items || []).filter(function (x) { return String(x.id) === t.value; })[0]; stripHere.amount = pit ? String(Number(pit.amount) || "") : ""; renderPayStrip(); }
         return;
       }
       var of2 = t.getAttribute && t.getAttribute("data-ps-one");
