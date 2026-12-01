@@ -79,7 +79,7 @@ var GALLERY = [
 // Digital art and Logos cards. The names must match the GROUPS above so the "from" price shows under each picture.
 var OFFERINGS = [
   { name: "Digital art", price: "$100",  includes: ["One person, head and shoulders", "Simple background", "Anything beyond that (full body, extra people, detailed scenes) is quoted after your request"] },
-  { name: "Logos",       price: "$400",  includes: ["Main logo: your full, primary design", "Alternative logo: a variation for other uses, such as a stacked or horizontal layout", "Simplified logo: a clean, minimal version for small sizes, icons and one-color use", "Final price quoted after your request, based on complexity"] }
+  { name: "Logos",       price: "$300",  includes: ["Main logo: your full, primary design", "Alternative logo: a variation for other uses, such as a stacked or horizontal layout", "Simplified logo: a clean, minimal version for small sizes, icons and one-color use", "Final price quoted after your request, based on complexity"] }
 ];
 
 // Shown in the prices section.
