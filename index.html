@@ -993,6 +993,10 @@
   .ps-row .mono { font-size: 12px; }
   .ps-left { font-size: 19px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
   .ps-save { font-size: 11.5px; font-weight: 700; margin-top: 3px; white-space: nowrap; }
+  .ps-after { font-size: 17px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+  .ps-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
+  .ps-tool.on { font-weight: 800; text-decoration: underline; }
+  .ps-note-dot { color: var(--accent); font-size: 14px; line-height: 0; vertical-align: 1px; }
   .ps-detail { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-2); border-radius: 14px; background: var(--bg); }
   .ps-dtitle { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
   .ps-pay { padding: 8px 0 10px; border-bottom: 1px solid var(--border-2); margin-bottom: 8px; }
@@ -5816,8 +5820,7 @@ var BUDGET_SECTIONS = [
   { id: "overview", label: "Overview" },
   { id: "bills", label: "Bills" },
   { id: "limits", label: "Limits", off: !LIMITS_ENABLED },
-  { id: "goals", label: "Goals" },
-  { id: "pay", label: "Paychecks" }
+  { id: "goals", label: "Goals" }
 ];
 
 /* ---------------- spending limits (Budget > Limits) ----------------
@@ -6197,7 +6200,6 @@ async function renderSpendTab(root, cfg) {
   var activeCat = cfg.categories[0].id;
   var ownerChoice = "";
   var goalChoice = "";
-  var payPersonChoice = "me";
   var plannedItemEditId = null;
   var plannedItemEditForm = {};
   var billsPersonFilter = null;
@@ -6317,36 +6319,6 @@ async function renderSpendTab(root, cfg) {
       "</div>"
     : "") +
     (cfg.showSavingsGoal ?
-      '<div class="bento-body" id="payTiles" style="margin-bottom:0;"></div>' +
-      '<div class="card" id="payPlan"></div>' +
-      '<div class="card" id="payCard">' +
-        '<div class="gauge-top"><span class="gauge-label mono">YOUR PAYCHECKS</span></div>' +
-        '<div style="color:var(--text-2);font-size:12px;margin-bottom:12px;">Add each paycheck by its date. To add a run of them at once, use Repeat (every week, every 2 weeks\u2026): each one stays its own date that you can edit or remove, so you can change any single paycheck.</div>' +
-        '<div id="payPeriodsList" class="pay-list"></div>' +
-        '<div class="pay-add">' +
-          '<div class="gauge-label mono" style="margin-bottom:8px;">ADD A PAYCHECK</div>' +
-          '<div class="pills" id="payPersonPills" style="margin-top:0;"></div>' +
-          '<div class="row-gap" style="margin-bottom:8px;">' +
-            '<input class="small-input" type="date" id="payDateInput" aria-label="Pay date" style="flex:1;min-width:140px;" />' +
-            '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" id="payAmountInput" placeholder="Amount" style="width:120px;" />' +
-          "</div>" +
-          '<div class="row-gap" style="margin-bottom:8px;">' +
-            '<select class="edit-select" id="payRepeat" aria-label="Repeat"><option value="once">Just this date</option><option value="weekly">Every week</option><option value="biweekly">Every 2 weeks</option><option value="fourweekly">Every 4 weeks</option><option value="monthly">Monthly (same day)</option></select>' +
-            '<span id="payCountWrap" style="display:none;align-items:center;gap:6px;color:var(--text-2);font-size:12px;"><input class="small-input" type="number" inputmode="numeric" min="2" max="60" id="payCountInput" value="6" style="width:64px;" /> paychecks</span>' +
-            '<button class="small-btn" id="addPayPeriodBtn" style="background:' + cfg.accent + ';">+ Add</button>' +
-          "</div>" +
-          '<div id="payAddHint" style="color:var(--text-3);font-size:12px;min-height:16px;"></div>' +
-        "</div>" +
-      "</div>"
-    : "") +
-    (cfg.showSavingsGoal ?
-      '<div class="card">' +
-        '<div class="gauge-top"><span class="gauge-label mono">PAYCHECK NOTES</span></div>' +
-        '<div style="color:var(--text-2);font-size:11px;margin-bottom:8px;">Jot notes on upcoming paychecks and how you want to allocate them.</div>' +
-        '<textarea class="form-input" id="stPaycheckNotes" style="min-height:110px;resize:vertical;line-height:1.5;" placeholder="e.g. Oct 3 check: $500 rent, $150 savings, rest to CC payoff"></textarea>' +
-      "</div>"
-    : "") +
-    (cfg.showSavingsGoal ?
       collapseCard("DEBT PAYOFF", "debtColl", false,
         '<div style="color:var(--text-2);font-size:11px;margin-bottom:8px;">Track what’s owed across loans, credit cards, and other debt — separate from spending and savings above.</div>' +
         '<div class="gauge-top" style="margin-bottom:6px;"><span class="gauge-label mono">TOTAL OWED</span><span class="mono" id="dtTotalAmount" style="color:#D9667A;"></span></div>' +
@@ -6415,7 +6387,6 @@ async function renderSpendTab(root, cfg) {
     : "");
 
   document.getElementById("stTitle").value = data.title;
-  if (cfg.showSavingsGoal) document.getElementById("stPaycheckNotes").value = data.paycheckNotes || "";
 
   function renderGauge() {
     var totalSpent = data.items.filter(function (it) { return it.category !== "savings"; }).reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0);
@@ -6797,37 +6768,12 @@ async function renderSpendTab(root, cfg) {
 
   function personLabel(p) { return p === "partner" ? PARTNER_DISPLAY_NAME : USER_DISPLAY_NAME; }
 
-  function renderPayPersonPills() {
-    var el = document.getElementById("payPersonPills");
-    if (!el) return;
-    var options = [{ id: "me", label: USER_DISPLAY_NAME }, { id: "partner", label: PARTNER_DISPLAY_NAME }];
-    el.innerHTML = options.map(function (o) {
-      var active = o.id === payPersonChoice;
-      return '<button class="pill" data-person="' + o.id + '" style="background:' + (active ? cfg.accent : "transparent") + ";border-color:" + cfg.accent + ";color:" + (active ? "#12151A" : cfg.accent) + ';">' + escapeHtml(o.label) + "</button>";
-    }).join("");
-    var pills = el.querySelectorAll("[data-person]");
-    for (var i = 0; i < pills.length; i++) {
-      pills[i].addEventListener("click", function (e) {
-        payPersonChoice = e.currentTarget.getAttribute("data-person");
-        renderPayPersonPills();
-      });
-    }
-  }
-
-  var payEditId = null;
-  var payEditForm = {};
-
   function nextPayDate(p) { return paycheckNextDate(p); }
   function payDaysAway(p) { return paycheckDaysAway(p); }
-  function payAwayLabel(n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; }
-  // Upcoming paychecks (dated ones in the future, plus any monthly repeaters), soonest first.
-  function paySoonestFirst() {
-    return (data.payPeriods || []).filter(function (p) { return paycheckNextDate(p); }).slice().sort(function (a, b) { return payDaysAway(a) - payDaysAway(b); });
-  }
+  // Dated paychecks that have already gone by (for "remove past dates").
   function payPastList() {
     return (data.payPeriods || []).filter(function (p) { return p.date && !paycheckNextDate(p); }).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
   }
-  var payShowAll = false, payShowPast = false;
 
   /* ---------- Plan ahead ----------
      Paychecks and bills both repeat on a day of the month, so any date range
@@ -6956,281 +6902,13 @@ async function renderSpendTab(root, cfg) {
     });
     return { today: today, end: end, periods: periods, head: head, headTotal: sum(head, function (x) { return x.amount; }), tail: tail, tailTotal: sum(tail, function (x) { return x.amount; }) };
   }
-  // The first plan period that includes a given recurring paycheck.
-  function coverageFor(plan, payId) {
-    return plan.periods.filter(function (pd) { return pd.paychecks.some(function (x) { return x.id === payId; }); })[0] || null;
-  }
-
-  function renderPayPeriodsList() {
-    var el = document.getElementById("payPeriodsList");
-    if (!el) return;
-    var upcoming = paySoonestFirst(), past = payPastList();
-    if (upcoming.length === 0 && past.length === 0) {
-      el.innerHTML = '<div class="empty-state" style="padding:18px 8px;">No paychecks yet. Add the dates you get paid below.</div>';
-      return;
-    }
-    var row = function (p) {
-      if (p.id === payEditId) {
-        var f = payEditForm;
-        return '<div class="pay-card editing">' +
-          '<div class="edit-line">' +
-            '<select class="edit-select" data-pay-edit="person"><option value="me"' + (f.person === "me" ? " selected" : "") + '>' + escapeHtml(USER_DISPLAY_NAME) + '</option><option value="partner"' + (f.person === "partner" ? " selected" : "") + '>' + escapeHtml(PARTNER_DISPLAY_NAME) + '</option></select>' +
-            (p.date ? '<input class="edit-input" type="date" data-pay-edit="date" value="' + escapeHtml(f.date) + '" style="min-width:140px;" />'
-                    : '<input class="edit-input amt" type="number" inputmode="numeric" min="1" max="31" data-pay-edit="day" placeholder="Day" value="' + escapeHtml(f.day) + '" />') +
-            '<input class="edit-input grow" type="number" inputmode="decimal" min="0" step="0.01" data-pay-edit="amount" placeholder="Paycheck amount" value="' + escapeHtml(f.amount) + '" />' +
-          '</div>' +
-          '<div class="edit-line" style="justify-content:flex-end;">' +
-            (f.error ? '<span class="error-text" style="margin-right:auto;">' + escapeHtml(f.error) + '</span>' : "") +
-            '<button class="small-btn" data-action="save-pay" style="background:' + cfg.accent + ';">Save</button>' +
-            '<button class="small-btn" data-action="cancel-pay" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Cancel</button>' +
-          '</div></div>';
-      }
-      var amt = Number(p.amount) || 0, away = payDaysAway(p), isPast = away === null;
-      var sub = escapeHtml(personLabel(p.person)) + (p.tentative ? " \u00B7 tentative" : "") + (isPast ? " \u00B7 past" : p.date ? " \u00B7 " + payAwayLabel(away) : " \u00B7 next " + fmtShort(nextPayDate(p)) + " (" + payAwayLabel(away) + ")");
-      return '<div class="pay-line' + (isPast ? " past" : "") + '">' +
-        '<div class="pay-line-main"><div class="pay-line-date">' + escapeHtml(paycheckLabel(p)) + '</div><div class="pay-line-sub">' + sub + '</div></div>' +
-        '<div class="pay-line-amt mono" style="color:' + cfg.accent + ';">' + (amt ? formatCurrency(amt) : "\u2014") + '</div>' +
-        '<div class="pay-btns">' +
-          (p.day && !p.date ? '<button class="small-btn pay-convert" data-action="convert-pay" data-id="' + p.id + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Pick dates</button>' : "") +
-          '<button class="icon-btn" data-action="edit-pay" data-id="' + p.id + '" aria-label="Edit paycheck">\u270E</button>' +
-          '<button class="icon-btn" data-action="delete-pay" data-id="' + p.id + '" aria-label="Delete paycheck">\u2715</button></div>' +
-      '</div>';
-    };
-    var LIMIT = 8, html = "";
-    var shown = payShowAll ? upcoming : upcoming.slice(0, LIMIT);
-    html += shown.map(row).join("");
-    if (upcoming.length > LIMIT) html += '<button class="link-btn" data-action="pay-toggle-all" style="color:' + cfg.accent + ';align-self:flex-start;">' + (payShowAll ? "Show fewer" : "Show all " + upcoming.length + " upcoming") + '</button>';
-    if (past.length) {
-      html += '<button class="link-btn" data-action="pay-toggle-past" style="color:var(--text-2);align-self:flex-start;">' + (payShowPast ? "Hide" : "Show") + ' ' + past.length + ' past ' + (past.length === 1 ? "date" : "dates") + '</button>';
-      if (payShowPast) html += past.map(row).join("") + '<button class="small-btn" data-action="pay-clear-past" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);align-self:flex-start;">Remove past dates</button>';
-    }
-    el.innerHTML = html;
-  }
-
-  function renderPayTiles() {
-    var el = document.getElementById("payTiles");
-    if (!el) return;
-    var list = paySoonestFirst();
-    if (!list.length) { el.innerHTML = ""; return; }
-    var next = list[0], nd = payDaysAway(next);
-    var income = { me: 0, partner: 0 }, nCount = 0;
-    buildPlan(["me", "partner"], 1).periods.forEach(function (pd) { pd.paychecks.forEach(function (pay) { income[pay.person === "partner" ? "partner" : "me"] += pay.amount; nCount++; }); });
-    var totalIncome = income.me + income.partner;
-    var nextPer = coverageFor(buildPlan([next.person === "partner" ? "partner" : "me"], 3), next.id);
-    // The total includes the per-paycheck gas/food set-asides; the bill count doesn't.
-    var bd = nextPer ? { bills: nextPer.bills.filter(function (b) { return !b.allowance; }), total: nextPer.billsTotal } : { bills: [], total: 0 };
-    var nextAmt = Number(next.amount) || 0;
-    var nextTile = _bentoTile("NEXT PAYCHECK", nd === 0 ? "Today" : nd + (nd === 1 ? " day" : " days"), cfg.accent, escapeHtml(personLabel(next.person)) + " &middot; " + nextPayDate(next).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + (nextAmt ? " &middot; " + formatCurrency(nextAmt) : ""));
-    var incomeTile = _bentoTile("NEXT MONTH'S INCOME", totalIncome ? formatCurrency(totalIncome) : "&mdash;", "#5BAE7A", nCount + (nCount === 1 ? " paycheck" : " paychecks") + (income.me && income.partner ? "<br>" + escapeHtml(USER_DISPLAY_NAME) + " " + formatCurrency(income.me) + " &middot; " + escapeHtml(PARTNER_DISPLAY_NAME) + " " + formatCurrency(income.partner) : ""));
-    var dueTile = _bentoTile("IT COVERS", formatCurrency(bd.total), bd.total ? "#FF8A5C" : "var(--text-3)", bd.bills.length ? bd.bills.length + (bd.bills.length === 1 ? " bill" : " bills") + " &middot; " + escapeHtml(personLabel(next.person)) : bd.total ? "just your per-paycheck budgets" : "nothing due until the next one");
-    var leftTile = nextAmt && bd.total
-      ? _bentoTile("LEFT AFTER BILLS", formatCurrency(nextAmt - bd.total), nextAmt - bd.total < 0 ? "#FF8A5C" : "#5BAE7A", "from the next paycheck", Math.max(0, Math.min(100, ((nextAmt - bd.total) / nextAmt) * 100)))
-      : _bentoTile("LEFT AFTER BILLS", "&mdash;", "var(--text-3)", nextAmt ? "no bills before it" : "add the paycheck amount");
-    el.innerHTML = nextTile + incomeTile + dueTile + leftTile;
-  }
-
-  var planEditKey = null, planEditVal = "";
-  var planNoteKey = null, planNoteDraft = ""; // the paycheck date whose note is being edited
-  var planAddOpen = false, planAddForm = { name: "", amount: "", date: "", owner: "" }, planAddError = "";
-  var allowEditOpen = false, allowDraft = [];
-  var planMoveKey = null; // the bill whose "move to another paycheck" picker is open
-
-  // "Set aside every paycheck" line: a summary with an Edit button, or the inline editor.
-  function allowancesHtml() {
-    var list = data.allowances || [], ghost = "background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);";
-    if (!allowEditOpen) {
-      return '<div style="margin:0 0 14px;font-size:13px;color:var(--text-2);">' +
-        (list.length ? 'Set aside every paycheck: ' + list.map(function (al) { return escapeHtml(al.name || "Unnamed") + ' <span class="mono" style="color:var(--text-1);">' + formatCurrency(Number(al.amount) || 0) + "</span>"; }).join(" &middot; ") : "Nothing set aside per paycheck.") +
-        ' <button class="link-btn" data-action="allow-open" style="color:' + cfg.accent + ';">' + (list.length ? "Edit" : "+ Add gas, food&hellip;") + "</button></div>";
-    }
-    return '<div class="card" style="background:var(--bg);margin:0 0 14px;"><div class="gauge-label mono" style="margin-bottom:8px;">SET ASIDE EVERY PAYCHECK</div>' +
-      allowDraft.map(function (al, i) {
-        return '<div class="row-gap" style="margin-bottom:8px;"><input class="small-input" data-allow-name="' + i + '" value="' + escapeHtml(al.name) + '" placeholder="e.g. Gas" style="flex:1;min-width:110px;" />' +
-          '<input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-allow-amt="' + i + '" value="' + escapeHtml(String(al.amount)) + '" placeholder="$" style="width:90px;" />' +
-          '<button class="icon-btn" data-action="allow-del" data-idx="' + i + '" aria-label="Remove">✕</button></div>';
-      }).join("") +
-      '<div class="row-gap"><button class="link-btn" data-action="allow-add" style="color:' + cfg.accent + ';">+ Add another</button>' +
-      '<button class="small-btn" data-action="allow-save" style="background:' + cfg.accent + ';margin-left:auto;">Save</button>' +
-      '<button class="small-btn" data-action="allow-cancel" style="' + ghost + '">Cancel</button></div></div>';
-  }
-
-  function renderPlanAhead() {
-    var el = document.getElementById("payPlan");
-    if (!el) return;
-    var months = data.planMonths || 3, view = data.spendView || "me", persons = personsInView();
-    var plan = buildPlan(persons, months);
-    var pill = function (attr, val, label, active) {
-      return '<button class="pill" ' + attr + '="' + val + '" style="background:' + (active ? cfg.accent : "transparent") + ";border-color:" + cfg.accent + ";color:" + (active ? "#12151A" : cfg.accent) + ';">' + label + "</button>";
-    };
-    var html = '<div class="gauge-top"><span class="gauge-label mono">PLAN AHEAD</span></div>' +
-      '<div style="color:var(--text-2);font-size:12px;margin-bottom:10px;">Your paychecks are the dates you add below; bills repeat on their due day each month. Each paycheck pays for the bills due from its date until the next paycheck, and a bill marked \u201Conly one per paycheck\u201D (like a mortgage) moves to the next paycheck if another already sits in this one. Tap a paycheck amount to change it for just that date.</div>' +
-      '<div class="pills" style="margin:0 0 8px;">' + [{ id: "me", label: USER_DISPLAY_NAME }, { id: "partner", label: PARTNER_DISPLAY_NAME }, { id: "both", label: "Both" }].map(function (o) { return pill("data-plan-view", o.id, escapeHtml(o.label), o.id === view); }).join("") + '</div>' +
-      '<div class="pills" style="margin:0 0 14px;">' + [1, 2, 3, 6].map(function (n) { return pill("data-plan-months", n, n + (n === 1 ? " month" : " months"), n === months); }).join("") + '</div>' +
-      allowancesHtml();
-    if (!plan.periods.length) {
-      html += '<div class="empty-state" style="padding:16px 8px;">' + (persons.length === 1 ? "No paychecks for " + escapeHtml(personLabel(persons[0])) + " yet." : "No paychecks yet.") + ' Add one below to see what each paycheck covers.</div>';
-    }
-    var billRow = function (b) {
-      return '<div class="plan-bill"><span class="plan-bd">' + (b.overdue ? '<span style="color:#D9667A;">Overdue</span>' : b.allowance ? '<span style="color:var(--text-3);">Budget</span>' : fmtShort(b.date)) + '</span><span class="plan-bn">' + escapeHtml(b.name) + (b.who ? " (" + escapeHtml(personLabel(b.who)) + ")" : "") + (b.allowance ? ' <span class="plan-tag">every paycheck</span>' : "") + (b.oneTime ? ' <span class="plan-tag">one-time</span>' : "") + (b.moved ? ' <span class="plan-tag">moved to this paycheck</span>' : "") + (b.movedByUser ? ' <span class="plan-tag">moved by you · due ' + fmtShort(b.date) + '</span>' : "") + (b.adjusted ? ' <span class="plan-tag">adjusted · usual ' + formatCurrency(b.usual) + '</span>' : (b.varies ? ' <span class="plan-tag">may vary</span>' : "")) + '</span><span class="mono plan-ba">' + ((b.varies && !b.adjusted) ? "~" : "") + + formatCurrency(b.amount) + '</span>' +
-        (b.key ? '<button class="icon-btn plan-x" data-action="bill-move-open" data-key="' + escapeHtml(b.key) + '" aria-label="Move to another paycheck" title="Move to another paycheck">⇄</button>' : "") +
-        (b.oneTime ? '<button class="icon-btn plan-x" data-action="plan-del-onetime" data-id="' + b.id + '" aria-label="Delete one-time bill">✕</button>' : "") + '</div>' +
-        (b.key && planMoveKey === b.key ? '<div class="plan-edit" style="margin:2px 0 6px;"><span class="plan-edit-l">Pay this bill from</span>' +
-          '<select class="edit-select" data-bill-move-select="' + escapeHtml(b.key) + '"><option value="">Choose a paycheck…</option>' +
-          plan.periods.map(function (pd) { var iso = isoOf(pd.date); return '<option value="' + iso + '">' + escapeHtml(pd.date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })) + "</option>"; }).join("") +
-          (b.movedByUser ? '<option value="__usual">Back to its usual paycheck</option>' : "") + '</select>' +
-          '<button class="icon-btn" data-action="plan-cancel" aria-label="Cancel">✕</button></div>' : "");
-    };
-    if (plan.head.length) {
-      html += '<div class="plan-period plan-head-block"><div class="plan-when">Before the first paycheck</div><div class="plan-cover">From money you already have · until ' + (plan.periods[0] ? fmtShort(new Date(plan.periods[0].date.getFullYear(), plan.periods[0].date.getMonth(), plan.periods[0].date.getDate() - 1)) : fmtShort(plan.end)) + '</div>' +
-        plan.head.map(billRow).join("") + '<div class="plan-foot"><span>Bills</span><span class="mono" style="color:#FF8A5C;">' + formatCurrency(plan.headTotal) + '</span></div></div>';
-    }
-    var lastMonth = "", income = 0, billsAll = plan.headTotal;
-    plan.periods.forEach(function (pd) {
-      income += pd.income; billsAll += pd.billsTotal;
-      var mk = pd.date.getFullYear() + "-" + pd.date.getMonth();
-      if (mk !== lastMonth) {
-        lastMonth = mk;
-        html += '<div class="plan-month">' + pd.date.toLocaleDateString(undefined, { month: "long", year: pd.date.getFullYear() === plan.today.getFullYear() ? undefined : "numeric" }) + '</div>';
-      }
-      var chips = pd.paychecks.map(function (pay) {
-        if (pay.key === planEditKey) {
-          return '<div class="plan-edit"><span class="plan-edit-l">' + escapeHtml(personLabel(pay.person)) + ' · this paycheck only</span>' +
-            '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-plan-input value="' + escapeHtml(planEditVal) + '" placeholder="Amount" />' +
-            '<button class="small-btn" data-action="plan-save" data-key="' + pay.key + '" style="background:' + cfg.accent + ';">Save</button>' +
-            '<button class="small-btn" data-action="plan-skip" data-key="' + pay.key + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Skip</button>' +
-            (pay.overridden ? '<button class="small-btn" data-action="plan-reset" data-key="' + pay.key + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Usual</button>' : "") +
-            '<button class="icon-btn" data-action="plan-cancel" aria-label="Cancel">✕</button></div>';
-        }
-        return '<button class="plan-pay' + (pay.overridden ? " edited" : "") + '" data-action="plan-edit" data-key="' + pay.key + '" data-amount="' + pay.amount + '">' +
-          '<span>' + escapeHtml(personLabel(pay.person)) + '</span><span class="mono">' + formatCurrency(pay.amount) + '</span><span class="plan-pen">✎</span>' +
-          (pay.tentative ? '<span class="plan-tag">tentative</span>' : "") + (pay.overridden ? '<span class="plan-tag">edited · usual ' + formatCurrency(pay.usual) + '</span>' : "") + '</button>';
-      }).join("");
-      html += '<div class="plan-period"><div class="plan-when">' + pd.date.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) + '</div>' +
-        '<div class="plan-cover">pays for ' + fmtShort(pd.date) + ' – ' + fmtShort(pd.end) + '</div>' +
-        '<div class="plan-chips">' + chips + '</div>' +
-        planNoteHtml(_isoLocal(pd.date)) +
-        (pd.bills.length ? pd.bills.map(billRow).join("") : '<div class="plan-none">Nothing due in this stretch ✨</div>') +
-        '<div class="plan-foot"><span>Bills <span class="mono">' + formatCurrency(pd.billsTotal) + '</span></span><span>Left <span class="mono" style="color:' + (pd.left < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + formatCurrency(pd.left) + '</span></span></div></div>';
-    });
-    if (plan.tail && plan.tail.length) {
-      html += '<div class="plan-period plan-head-block"><div class="plan-when">After your last paycheck date</div><div class="plan-cover">' + plan.tail.length + (plan.tail.length === 1 ? " bill" : " bills") + ' \u00B7 ' + formatCurrency(plan.tailTotal) + ' fall after ' + fmtShort(plan.periods[plan.periods.length - 1].end) + ' \u2014 add more paycheck dates to plan them.</div></div>';
-    }
-    if (plan.periods.length) {
-      var net = income - billsAll;
-      html += '<div class="plan-total"><div><span class="plan-tl">Next ' + months + (months === 1 ? " month" : " months") + '</span></div>' +
-        '<div class="plan-trow"><span>Paychecks</span><span class="mono">' + formatCurrency(income) + '</span></div>' +
-        '<div class="plan-trow"><span>Bills</span><span class="mono">' + formatCurrency(billsAll) + '</span></div>' +
-        '<div class="plan-trow plan-net"><span>Left over</span><span class="mono" style="color:' + (net < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + formatCurrency(net) + '</span></div></div>';
-    }
-    html += '<div class="plan-add">';
-    if (!planAddOpen) {
-      html += '<button class="link-btn" data-action="plan-add-open" style="color:' + cfg.accent + ';">+ Add a one-time bill (car registration, a trip deposit…)</button>';
-    } else {
-      var f = planAddForm;
-      html += '<div class="gauge-label mono" style="margin-bottom:8px;">ONE-TIME BILL</div>' +
-        '<div class="row-gap" style="margin-bottom:8px;"><input class="small-input" data-plan-add="name" placeholder="What is it?" value="' + escapeHtml(f.name) + '" style="flex:1;min-width:140px;" />' +
-        '<input class="small-input" data-plan-add="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Amount" value="' + escapeHtml(f.amount) + '" style="width:110px;" /></div>' +
-        '<div class="row-gap" style="margin-bottom:8px;"><input class="small-input" data-plan-add="date" type="date" value="' + escapeHtml(f.date) + '" style="flex:1;min-width:140px;" />' +
-        '<select class="edit-select" data-plan-add="owner"><option value=""' + (f.owner === "" ? " selected" : "") + '>Household (Both view)</option><option value="me"' + (f.owner === "me" ? " selected" : "") + '>' + escapeHtml(USER_DISPLAY_NAME) + '</option><option value="partner"' + (f.owner === "partner" ? " selected" : "") + '>' + escapeHtml(PARTNER_DISPLAY_NAME) + '</option></select></div>' +
-        (planAddError ? '<div class="error-text" style="margin-bottom:8px;">' + escapeHtml(planAddError) + '</div>' : "") +
-        '<div class="row-gap"><button class="small-btn" data-action="plan-add-save" style="background:' + cfg.accent + ';">Add bill</button><button class="small-btn" data-action="plan-add-cancel" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Cancel</button></div>';
-    }
-    html += '</div>';
-    el.innerHTML = html;
-  }
-
-  // Note for one paycheck: shows the text (tap to edit), an "add a note" link, or the editor.
-  function planNoteHtml(dateISO) {
-    var note = (data.payNotes || {})[dateISO] || "";
-    if (planNoteKey === dateISO) {
-      return '<div class="plan-note-edit"><textarea class="form-input" rows="3" data-plan-note placeholder="Notes for this paycheck — what it\u2019s for, things to remember\u2026" style="width:100%;resize:vertical;">' + escapeHtml(planNoteDraft) + '</textarea>' +
-        '<div class="row-gap" style="margin-top:6px;"><button class="small-btn" data-action="plan-note-save" data-date="' + dateISO + '" style="background:' + cfg.accent + ';">Save note</button>' +
-        '<button class="small-btn" data-action="plan-note-cancel" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Cancel</button>' +
-        (note ? '<button class="link-btn" data-action="plan-note-delete" data-date="' + dateISO + '" style="color:var(--text-2);">Delete</button>' : "") + '</div></div>';
-    }
-    if (note) return '<button class="plan-note" data-action="plan-note-edit" data-date="' + dateISO + '" aria-label="Edit note"><span class="plan-note-t">' + escapeHtml(note) + '</span><span class="plan-pen">\u270E</span></button>';
-    return '<button class="link-btn plan-note-add" data-action="plan-note-edit" data-date="' + dateISO + '" style="color:' + cfg.accent + ';">+ Add a note</button>';
-  }
 
   function planSaveOverride(key, amount) {
     var usual = 0;
     (data.payPeriods || []).forEach(function (pp) { if (key.indexOf(pp.id + "@") === 0) usual = Number(pp.amount) || 0; });
     if (amount === usual) delete data.payOverrides[key]; else data.payOverrides[key] = { amount: amount };
-    planEditKey = null; save(); refreshPay();
+    save(); refreshPay();
   }
-  function wirePlanAhead() {
-    var el = document.getElementById("payPlan");
-    if (!el) return;
-    el.addEventListener("click", function (e) {
-      var v = e.target.closest("[data-plan-view]"), m = e.target.closest("[data-plan-months]");
-      if (v) { data.spendView = v.getAttribute("data-plan-view"); save(); renderSpendViewPills(); applyBudgetView(); renderGlance(); renderPayTiles(); renderPayStrip(); renderPlanAhead(); return; }
-      if (m) { data.planMonths = Number(m.getAttribute("data-plan-months")); save(); renderPlanAhead(); return; }
-      var btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      var act = btn.getAttribute("data-action"), key = btn.getAttribute("data-key");
-      if (act === "plan-note-edit") { var nd = btn.getAttribute("data-date"); planNoteKey = nd; planNoteDraft = (data.payNotes || {})[nd] || ""; renderPlanAhead(); var nt = el.querySelector("[data-plan-note]"); if (nt) { nt.focus(); nt.setSelectionRange(nt.value.length, nt.value.length); } return; }
-      if (act === "plan-note-cancel") { planNoteKey = null; renderPlanAhead(); return; }
-      if (act === "plan-note-save" || act === "plan-note-delete") {
-        var sd = btn.getAttribute("data-date"), txt = act === "plan-note-delete" ? "" : planNoteDraft.trim();
-        if (txt) data.payNotes[sd] = txt; else delete data.payNotes[sd];
-        planNoteKey = null; save(); renderPlanAhead(); return;
-      }
-      if (act === "plan-edit") { planEditKey = key; planEditVal = btn.getAttribute("data-amount") || ""; renderPlanAhead(); var inp = el.querySelector("[data-plan-input]"); if (inp) { inp.focus(); inp.select(); } }
-      else if (act === "plan-cancel") { planEditKey = null; planMoveKey = null; renderPlanAhead(); }
-      else if (act === "bill-move-open") { planMoveKey = planMoveKey === key ? null : key; renderPlanAhead(); }
-      else if (act === "plan-save") { var n = planEditVal === "" ? 0 : Number(planEditVal); if (isNaN(n) || n < 0) return; planSaveOverride(key, n); }
-      else if (act === "plan-skip") planSaveOverride(key, 0);
-      else if (act === "plan-reset") { delete data.payOverrides[key]; planEditKey = null; save(); refreshPay(); }
-      else if (act === "plan-add-open") { planAddOpen = true; planAddError = ""; planAddForm = { name: "", amount: "", date: "", owner: (data.spendView || "me") === "both" ? "" : (data.spendView || "me") }; renderPlanAhead(); var ni = el.querySelector('[data-plan-add="name"]'); if (ni) ni.focus(); }
-      else if (act === "plan-add-cancel") { planAddOpen = false; renderPlanAhead(); }
-      else if (act === "allow-open") { allowEditOpen = true; allowDraft = (data.allowances || []).map(function (al) { return { id: al.id, name: al.name, amount: al.amount }; }); if (!allowDraft.length) allowDraft.push({ id: uid(), name: "", amount: "" }); renderPlanAhead(); }
-      else if (act === "allow-add") { allowDraft.push({ id: uid(), name: "", amount: "" }); renderPlanAhead(); }
-      else if (act === "allow-del") { allowDraft.splice(Number(btn.getAttribute("data-idx")), 1); renderPlanAhead(); }
-      else if (act === "allow-cancel") { allowEditOpen = false; renderPlanAhead(); }
-      else if (act === "allow-save") {
-        data.allowances = allowDraft.filter(function (al) { return String(al.name).trim() || Number(al.amount) > 0; }).map(function (al) { return { id: al.id, name: String(al.name).trim() || "Set aside", amount: Math.max(0, Number(al.amount) || 0) }; });
-        allowEditOpen = false; save(); refreshPay();
-      }
-      else if (act === "plan-add-save") {
-        var f = planAddForm;
-        if (!f.name.trim()) { planAddError = "Give it a name."; renderPlanAhead(); return; }
-        if (f.amount === "" || isNaN(Number(f.amount))) { planAddError = "Enter an amount."; renderPlanAhead(); return; }
-        var d = dateOfISO(f.date);
-        if (!f.date || !d) { planAddError = "Pick the date it's due."; renderPlanAhead(); return; }
-        data.oneTimeBills.push({ id: uid(), name: f.name.trim(), amount: Number(f.amount), date: f.date, owner: f.owner });
-        planAddOpen = false; save(); refreshPay();
-      }
-      else if (act === "plan-del-onetime") {
-        var id = btn.getAttribute("data-id");
-        var taken = _undoTake(data.oneTimeBills, function (b) { return b.id === id; });
-        data.oneTimeBills = data.oneTimeBills.filter(function (b) { return b.id !== id; });
-        save(); refreshPay();
-        if (taken) _offerUndo("“" + taken.item.name + "” removed", function () { _undoPut(data.oneTimeBills, taken); save(); refreshPay(); });
-      }
-    });
-    el.addEventListener("input", function (e) {
-      if (e.target.hasAttribute && e.target.hasAttribute("data-plan-input")) planEditVal = e.target.value;
-      if (e.target.hasAttribute && e.target.hasAttribute("data-plan-note")) planNoteDraft = e.target.value;
-      var f = e.target.getAttribute && e.target.getAttribute("data-plan-add");
-      if (f) planAddForm[f] = e.target.value;
-      var an = e.target.getAttribute && e.target.getAttribute("data-allow-name"), aa = e.target.getAttribute && e.target.getAttribute("data-allow-amt");
-      if (an !== null && an !== undefined && allowDraft[an]) allowDraft[an].name = e.target.value;
-      if (aa !== null && aa !== undefined && allowDraft[aa]) allowDraft[aa].amount = e.target.value;
-    });
-    el.addEventListener("change", function (e) {
-      var f = e.target.getAttribute && e.target.getAttribute("data-plan-add"); if (f) planAddForm[f] = e.target.value;
-      var mk = e.target.getAttribute && e.target.getAttribute("data-bill-move-select");
-      if (mk && e.target.value) {
-        if (e.target.value === "__usual") delete data.billMoves[mk]; else data.billMoves[mk] = e.target.value;
-        planMoveKey = null; save(); refreshPay();
-      }
-    });
-    el.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && e.target.hasAttribute && e.target.hasAttribute("data-plan-input")) { e.preventDefault(); var n = planEditVal === "" ? 0 : Number(planEditVal); if (!isNaN(n) && n >= 0) planSaveOverride(planEditKey, n); }
-      if (e.key === "Escape") { planEditKey = null; planAddOpen = false; renderPlanAhead(); }
-    });
-  }
-
 
   /* ---------------- Next paychecks strip (Budget > Overview) ----------------
      The next few paychecks side by side: paycheck, bills until the next one, what's left,
@@ -7246,7 +6924,10 @@ async function renderSpendTab(root, cfg) {
     var o = data.saveOverrides ? data.saveOverrides[iso] : undefined;
     return (o !== undefined && o !== null && !isNaN(Number(o))) ? Math.max(0, Number(o)) : stripUsualSave();
   }
-  var stripSel = null, stripAddOpen = false, stripAddForm = { person: "me", date: "", amount: "", tentative: true }, stripErr = "";
+  var stripSel = null, stripTool = null, stripErr = ""; // stripTool: "add" | "onetime" | "allow" | "notes" | null
+  var stripAddForm = { person: "me", date: "", amount: "", tentative: true, repeat: "once", count: 6 };
+  var stripOne = { name: "", amount: "", date: "", owner: "" };
+  var stripAllowDraft = [];
   function stripPayRecord(id) { return (data.payPeriods || []).filter(function (x) { return x.id === id; })[0]; }
   function stripDateLabel(d) { return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
   // Whole dollars in the columns (like the notebook); exact cents stay in the details.
@@ -7257,39 +6938,73 @@ async function renderSpendTab(root, cfg) {
     var el = document.getElementById("payStrip");
     if (!el) return;
     var plan = stripPlan(), periods = plan.periods.slice(0, STRIP_MAX);
-    var html = '<div class="gauge-top"><span class="gauge-label mono">NEXT PAYCHECKS</span>' +
-      '<button class="link-btn" data-ps="goto" style="color:' + cfg.accent + ';">All paychecks &rarr;</button></div>';
-    var addForm = function () {
-      var f = stripAddForm, ghost = "background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);";
-      return '<div class="ps-detail" style="margin-top:' + (periods.length ? 12 : 0) + 'px;">' +
-        '<div class="ps-dtitle">' + (periods.length ? "Add a paycheck" : "Add your next paycheck") + '</div>' +
+    var html = '<div class="gauge-top"><span class="gauge-label mono">NEXT PAYCHECKS</span></div>';
+    var ghost0 = "background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);";
+    var errHtml = function () { return stripErr ? '<div class="error-text" style="margin-bottom:8px;">' + escapeHtml(stripErr) + '</div>' : ""; };
+    var panelOpen = function (title) { return '<div class="ps-detail" style="margin-top:12px;"><div class="ps-dtitle">' + title + '</div>'; };
+    // Add one paycheck, or a whole run of them (every week, every 2 weeks...).
+    var addPanel = function () {
+      var f = stripAddForm, dates = f.repeat === "once" ? [] : payRepeatDates(f.date, f.repeat, f.count);
+      return '<div class="ps-detail" style="margin-top:' + (periods.length ? 12 : 0) + 'px;"><div class="ps-dtitle">' + (periods.length ? "Add paychecks" : "Add your next paycheck") + '</div>' +
         (periods.length ? "" : '<div style="color:var(--text-2);font-size:12px;margin-bottom:8px;">Add the date and roughly what you expect. Once it is here you can mark it tentative, move it, or move bills around it.</div>') +
         '<div class="row-gap" style="margin-bottom:8px;">' +
           '<select class="edit-select" data-ps-add="person"><option value="me"' + (f.person === "me" ? " selected" : "") + '>' + escapeHtml(USER_DISPLAY_NAME) + '</option><option value="partner"' + (f.person === "partner" ? " selected" : "") + '>' + escapeHtml(PARTNER_DISPLAY_NAME) + '</option></select>' +
           '<input class="small-input" type="date" data-ps-add="date" value="' + escapeHtml(f.date) + '" style="flex:1;min-width:130px;" />' +
           '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-add="amount" placeholder="Amount" value="' + escapeHtml(f.amount) + '" style="width:104px;" /></div>' +
-        '<label class="one-per" style="margin:0 0 8px;"><input type="checkbox" data-ps-add="tentative"' + (f.tentative ? " checked" : "") + ' /> Tentative (the date or amount may change)</label>' +
-        (stripErr ? '<div class="error-text" style="margin-bottom:8px;">' + escapeHtml(stripErr) + '</div>' : "") +
-        '<div class="row-gap"><button class="small-btn" data-ps="add-save" style="background:' + cfg.accent + ';">Add paycheck</button>' +
-        (periods.length ? '<button class="small-btn" data-ps="add-cancel" style="' + ghost + '">Cancel</button>' : "") + '</div></div>';
+        '<div class="row-gap" style="margin-bottom:8px;align-items:center;"><select class="edit-select" data-ps-add="repeat" aria-label="Repeat">' +
+          [["once", "Just this date"], ["weekly", "Every week"], ["biweekly", "Every 2 weeks"], ["fourweekly", "Every 4 weeks"], ["monthly", "Monthly (same day)"]].map(function (o) { return '<option value="' + o[0] + '"' + (f.repeat === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select>' +
+          (f.repeat !== "once" ? '<span style="display:flex;align-items:center;gap:6px;color:var(--text-2);font-size:12px;"><input class="small-input" type="number" inputmode="numeric" min="2" max="60" data-ps-add="count" value="' + escapeHtml(String(f.count)) + '" style="width:64px;" /> paychecks</span>' : "") + '</div>' +
+        '<div data-ps-addhint style="color:var(--text-3);font-size:12px;min-height:16px;margin-bottom:6px;">' + (dates.length > 1 ? "Adds " + dates.length + " paychecks: " + escapeHtml(fmtShort(_dateFromISO(dates[0]))) + " \u2192 " + escapeHtml(fmtShort(_dateFromISO(dates[dates.length - 1]))) + ". Each one stays its own date you can change." : "") + '</div>' +
+        '<label class="one-per" style="margin:0 0 8px;"><input type="checkbox" data-ps-add="tentative"' + (f.tentative ? " checked" : "") + ' /> Tentative (the date or amount may change)</label>' + errHtml() +
+        '<div class="row-gap"><button class="small-btn" data-ps="add-save" style="background:' + cfg.accent + ';">' + (f.repeat === "once" ? "Add paycheck" : "Add paychecks") + '</button>' +
+        (periods.length ? '<button class="small-btn" data-ps="tool-close" style="' + ghost0 + '">Cancel</button>' : "") + '</div></div>';
     };
-    if (!periods.length) { el.innerHTML = html + addForm(); return; }
+    // A bill that only happens once (car registration, a trip deposit).
+    var onePanel = function () {
+      var f = stripOne;
+      return panelOpen("One-time bill") +
+        '<div class="row-gap" style="margin-bottom:8px;"><input class="small-input" data-ps-one="name" placeholder="What is it?" value="' + escapeHtml(f.name) + '" style="flex:1;min-width:140px;" />' +
+          '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-one="amount" placeholder="Amount" value="' + escapeHtml(f.amount) + '" style="width:104px;" /></div>' +
+        '<div class="row-gap" style="margin-bottom:8px;"><input class="small-input" type="date" data-ps-one="date" value="' + escapeHtml(f.date) + '" style="flex:1;min-width:130px;" />' +
+          '<select class="edit-select" data-ps-one="owner"><option value=""' + (f.owner === "" ? " selected" : "") + '>Household (Both view)</option><option value="me"' + (f.owner === "me" ? " selected" : "") + '>' + escapeHtml(USER_DISPLAY_NAME) + '</option><option value="partner"' + (f.owner === "partner" ? " selected" : "") + '>' + escapeHtml(PARTNER_DISPLAY_NAME) + '</option></select></div>' + errHtml() +
+        '<div class="row-gap"><button class="small-btn" data-ps="one-save" style="background:' + cfg.accent + ';">Add bill</button><button class="small-btn" data-ps="tool-close" style="' + ghost0 + '">Cancel</button></div></div>';
+    };
+    // Money set aside from every paycheck (gas, food...).
+    var allowPanel = function () {
+      return panelOpen("Set aside every paycheck") + '<div style="color:var(--text-2);font-size:12px;margin-bottom:8px;">These come out of every paycheck before it shows what is left.</div>' +
+        stripAllowDraft.map(function (al, i) {
+          return '<div class="row-gap" style="margin-bottom:8px;"><input class="small-input" data-ps-allowname="' + i + '" value="' + escapeHtml(al.name) + '" placeholder="e.g. Gas" style="flex:1;min-width:110px;" />' +
+            '<input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-allowamt="' + i + '" value="' + escapeHtml(String(al.amount)) + '" placeholder="$" style="width:90px;" />' +
+            '<button class="icon-btn" data-ps="allow-del" data-idx="' + i + '" aria-label="Remove">\u2715</button></div>';
+        }).join("") +
+        '<div class="row-gap"><button class="link-btn" data-ps="allow-add" style="color:' + cfg.accent + ';">+ Add another</button>' +
+          '<button class="small-btn" data-ps="allow-save" style="background:' + cfg.accent + ';margin-left:auto;">Save</button><button class="small-btn" data-ps="tool-close" style="' + ghost0 + '">Cancel</button></div></div>';
+    };
+    // Free-form notes about your paychecks (each paycheck also has its own note in its details).
+    var notesPanel = function () {
+      return panelOpen("General notes") + '<div style="color:var(--text-2);font-size:12px;margin-bottom:8px;">Jot down how you want to allocate your upcoming paychecks. (Each paycheck also has its own note when you tap it.)</div>' +
+        '<textarea class="form-input" data-ps-gnotes style="width:100%;min-height:110px;resize:vertical;line-height:1.5;" placeholder="e.g. Dec 18: extra on the mortgage, rest to savings">' + escapeHtml(data.paycheckNotes || "") + '</textarea>' +
+        '<div class="row-gap" style="margin-top:8px;"><button class="small-btn" data-ps="tool-close" style="' + ghost0 + '">Done</button></div></div>';
+    };
+    if (!periods.length) { el.innerHTML = html + addPanel(); return; }
 
     html += '<div class="ps-cols">' + periods.map(function (pd) {
       var iso = isoOf(pd.date), tent = pd.paychecks.some(function (pay) { var r = stripPayRecord(pay.id); return r && r.tentative; });
       var est = pd.paychecks.some(function (pay) { var r = stripPayRecord(pay.id); return r && r.estimate; });
       var n = pd.bills.filter(function (b) { return !b.allowance; }).length;
       var tgt = stripSaveFor(iso), custom = !!(data.saveOverrides && data.saveOverrides[iso] !== undefined);
-      var short = tgt > 0 ? tgt - pd.left : 0;
+      var after = pd.left - tgt;
       var est2 = pd.bills.some(function (b) { return b.varies && !b.adjusted; }); // a bill that may vary is still an estimate
       return '<button type="button" class="ps-col' + (stripSel === iso ? " sel" : "") + (tent ? " tent" : "") + '" data-ps="sel" data-date="' + iso + '" aria-expanded="' + (stripSel === iso) + '">' +
-        '<div class="ps-date">' + escapeHtml(stripDateLabel(pd.date)) + '</div>' +
+        '<div class="ps-date">' + escapeHtml(stripDateLabel(pd.date)) + ((data.payNotes && data.payNotes[iso]) ? ' <span class="ps-note-dot" title="Has a note">&bull;</span>' : "") + '</div>' +
         (tent ? '<span class="ps-tag">tentative</span>' : "") +
         '<div class="ps-row"><span>Pay</span><span class="mono" style="color:var(--text-1);">' + (est ? "~" : "") + stripMoney(pd.income) + '</span></div>' +
         '<div class="ps-row" title="' + n + (n === 1 ? " bill" : " bills") + ' plus any set-asides"><span>Bills</span><span class="mono" data-num="bills" data-val="' + pd.billsTotal + '" data-pre="&minus;' + (est2 ? "~" : "") + '" style="color:#FF8A5C;">&minus;' + (est2 ? "~" : "") + stripMoney(pd.billsTotal).replace("-", "") + '</span></div>' +
         '<div class="ps-lab" style="margin:8px 0 0;border-top:1px dashed var(--border-2);padding-top:6px;">Left</div>' +
         '<div class="ps-left mono" data-num="left" data-val="' + pd.left + '" data-pre="' + (est2 ? "~" : "") + '" style="color:' + (pd.left < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + (est2 ? "~" : "") + stripMoney(pd.left) + '</div>' +
-        (tgt > 0 ? '<div class="ps-save' + (custom ? " custom" : "") + '" style="color:' + (short <= 0 ? "#5BAE7A" : "#FF8A5C") + ';" title="' + (custom ? "Saving amount set for this paycheck" : "Usual saving amount") + '">' + (short <= 0 ? "&#10003; Can save " + stripMoney(tgt) : "Short " + stripMoney(short)) + (custom ? " *" : "") + '</div>' : "") +
+        (tgt > 0 ? '<div class="ps-row" title="' + (custom ? "Saving amount set for this paycheck" : "Usual saving amount") + '"><span>Save</span><span class="mono" style="color:#5B8FA8;">&minus;' + stripMoney(tgt) + (custom ? "*" : "") + '</span></div>' +
+          '<div class="ps-lab" style="margin:6px 0 0;border-top:1px dashed var(--border-2);padding-top:5px;">After saving</div>' +
+          '<div class="ps-after mono" data-num="after" data-val="' + after + '" data-pre="' + (est2 ? "~" : "") + '" style="color:' + (after < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + (est2 ? "~" : "") + stripMoney(after) + '</div>' : "") +
       '</button>';
     }).join("") + '</div>' +
       (periods.length > 3 ? '<div class="ps-swipe">&larr; swipe for more &rarr; &middot; ' + periods.length + ' paychecks</div>' : "");
@@ -7304,9 +7019,10 @@ async function renderSpendTab(root, cfg) {
           var rec = stripPayRecord(pay.id), dated = !!(rec && rec.date), est = (rec && rec.estimate) || {};
           if (!rec) return "";
           return '<div class="ps-pay" data-pp="' + rec.id + '" data-date="' + isoOf(sel.date) + '">' +
-            '<div class="ps-lab" style="margin-top:0;">' + escapeHtml(personLabel(pay.person)) + '</div>' +
+            (dated ? '<select class="edit-select" data-ps-person aria-label="Whose paycheck" style="margin:0 0 8px;"><option value="me"' + (pay.person === "me" ? " selected" : "") + '>' + escapeHtml(USER_DISPLAY_NAME) + '</option><option value="partner"' + (pay.person === "partner" ? " selected" : "") + '>' + escapeHtml(PARTNER_DISPLAY_NAME) + '</option></select>' : '<div class="ps-lab" style="margin-top:0;">' + escapeHtml(personLabel(pay.person)) + '</div>') +
             '<div class="row-gap"><input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-amount value="' + (pay.amount ? escapeHtml(String(pay.amount)) : "") + '" placeholder="Amount" style="width:112px;" />' +
-              (dated ? '<input class="small-input" type="date" data-ps-pdate value="' + isoOf(sel.date) + '" style="flex:1;min-width:130px;" />' : '<span style="font-size:12px;color:var(--text-3);">Repeating paycheck: use Pick dates in the Paychecks tab to move it.</span>') + '</div>' +
+              (dated ? '<input class="small-input" type="date" data-ps-pdate value="' + isoOf(sel.date) + '" style="flex:1;min-width:130px;" />' : '<span style="font-size:12px;color:var(--text-3);">A repeating paycheck (same day every month).</span>') + '</div>' +
+            (dated ? "" : '<button type="button" class="small-btn" data-ps="pay-convert" data-id="' + rec.id + '" style="margin-top:8px;background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Turn into separate dated paychecks</button>') +
             (dated ? '<label class="one-per" style="margin:8px 0 0;"><input type="checkbox" data-ps-tent' + (rec.tentative ? " checked" : "") + ' /> Tentative (the date or amount may change)</label>' +
               '<button type="button" class="link-btn" data-ps="est-toggle" style="color:' + cfg.accent + ';margin-top:6px;">Estimate from hours</button>' +
               '<div class="ps-est' + (rec.estimate ? " open" : "") + '"><input class="small-input" type="number" inputmode="decimal" min="0" step="0.25" data-ps-est="hours" placeholder="Hours" value="' + (est.hours != null ? escapeHtml(String(est.hours)) : "") + '" />&times;' +
@@ -7314,14 +7030,18 @@ async function renderSpendTab(root, cfg) {
                 '<input class="small-input" type="number" inputmode="decimal" min="0" max="100" step="1" data-ps-est="pct" placeholder="Take-home %" value="' + (est.pct != null ? escapeHtml(String(est.pct)) : "80") + '" style="width:104px;" />' +
                 '<span data-ps-estout class="mono" style="color:var(--text-1);"></span></div>' : "") +
             '<div class="row-gap" style="margin-top:10px;"><button class="small-btn" data-ps="pay-save" style="background:' + cfg.accent + ';">Save paycheck</button>' +
-              (pay.overridden ? '<button class="small-btn" data-ps="pay-usual" data-key="' + escapeHtml(pay.key) + '" style="' + ghost + '">Back to usual ' + stripExact(pay.usual) + '</button>' : "") + '</div></div>';
+              (pay.overridden ? '<button class="small-btn" data-ps="pay-usual" data-key="' + escapeHtml(pay.key) + '" style="' + ghost + '">Back to usual ' + stripExact(pay.usual) + '</button>' : "") +
+              '<button type="button" class="link-btn" data-ps="pay-delete" data-id="' + rec.id + '" style="color:#FF8A5C;margin-left:auto;">Delete paycheck</button></div></div>';
         }).join("") +
         (function () {
           var iso = isoOf(sel.date), tgt = stripSaveFor(iso), custom = !!(data.saveOverrides && data.saveOverrides[iso] !== undefined);
           return '<div class="ps-pay" style="border-bottom:0;padding-bottom:2px;"><div class="ps-lab" style="margin-top:0;">Save from this paycheck</div>' +
             '<div class="row-gap" style="align-items:center;"><input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-saveamt data-date="' + iso + '" value="' + tgt + '" placeholder="0" style="width:104px;" />' +
-            (custom ? '<button class="small-btn" data-ps="save-usual" data-date="' + iso + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Usual ' + stripExact(stripUsualSave()) + '</button>' : '<span style="font-size:12px;color:var(--text-3);">usual ' + stripExact(stripUsualSave()) + ' &middot; change it for just this paycheck</span>') + '</div></div>';
+            (custom ? '<button class="small-btn" data-ps="save-usual" data-date="' + iso + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Usual ' + stripExact(stripUsualSave()) + '</button>' : '<span style="font-size:12px;color:var(--text-3);">usual ' + stripExact(stripUsualSave()) + ' &middot; change it for just this paycheck</span>') + '</div>' +
+            (tgt > 0 ? '<div style="font-size:13px;color:var(--text-2);margin-top:8px;">After saving ' + stripExact(tgt) + ', you would have <b style="color:' + (sel.left - tgt < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + stripExact(sel.left - tgt) + '</b> left.</div>' : '') + '</div>';
         })() +
+        '<div class="ps-lab">Note for this paycheck</div>' +
+        '<textarea class="form-input" rows="2" data-ps-note data-date="' + isoOf(sel.date) + '" placeholder="What is this paycheck for? e.g. extra on the mortgage" style="width:100%;resize:vertical;margin-bottom:6px;">' + escapeHtml((data.payNotes || {})[isoOf(sel.date)] || "") + '</textarea>' +
         '<div class="ps-lab">Bills in this stretch</div>' +
         '<div style="font-size:12px;color:var(--text-3);margin:-2px 0 6px;">Already paid one? Tap its circle. Tap an amount to change it for this paycheck only (the amount on the Bills tab stays the same).</div>' +
         (sel.bills.length ? sel.bills.map(function (b) {
@@ -7339,7 +7059,8 @@ async function renderSpendTab(root, cfg) {
           return '<div class="ps-bill">' + (b.key ? '<button type="button" class="ps-chk" data-ps="bill-paid" data-key="' + escapeHtml(b.key) + '" aria-label="Mark ' + escapeHtml(b.name) + ' as paid" title="Already paid? Tap to mark it paid"></button>' : '<span style="width:24px;flex-shrink:0;"></span>') + '<span class="d">' + (b.overdue ? '<span style="color:#D9667A;">Overdue</span>' : b.allowance ? "Budget" : fmtShort(b.date)) + '</span>' +
             '<span class="n">' + escapeHtml(b.name) + (b.who ? " (" + escapeHtml(personLabel(b.who)) + ")" : "") + (b.movedByUser ? ' <span class="plan-tag">moved</span>' : "") + (b.adjusted ? ' <span class="plan-tag" title="Usual ' + escapeHtml(stripExact(b.usual)) + '">adjusted</span>' : (b.varies ? ' <span class="plan-tag">may vary</span>' : "")) + '</span>' +
             (b.key ? '<button type="button" class="mono ps-amt' + (b.adjusted ? " adj" : "") + '" data-ps="bill-edit" data-key="' + escapeHtml(b.key) + '" title="Change the amount for this paycheck only">' + ((b.varies && !b.adjusted) ? "~" : "") + stripExact(b.amount) + '</button>' : '<span class="mono">' + stripExact(b.amount) + '</span>') +
-            (b.key ? '<select class="edit-select" data-ps-move="' + escapeHtml(b.key) + '" aria-label="Move this bill to another paycheck">' + opts + '</select>' : "") + '</div>';
+            (b.key ? '<select class="edit-select" data-ps-move="' + escapeHtml(b.key) + '" aria-label="Move this bill to another paycheck">' + opts + '</select>' : "") +
+            (b.oneTime ? '<button type="button" class="icon-btn plan-x" data-ps="onetime-del" data-id="' + escapeHtml(String(b.id)) + '" aria-label="Delete one-time bill" title="Delete this one-time bill">\u2715</button>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
         (sel.paid && sel.paid.length ? '<div class="ps-lab">Paid already (not counted above)</div>' + sel.paid.map(function (b) {
           return '<div class="ps-bill paid"><button type="button" class="ps-chk done" data-ps="bill-paid" data-key="' + escapeHtml(b.key) + '" aria-label="Mark ' + escapeHtml(b.name) + ' as not paid" title="Tap to undo">&#10003;</button>' +
@@ -7348,10 +7069,17 @@ async function renderSpendTab(root, cfg) {
         '</div>';
     }
 
+    var toolLink = function (id, label) { return '<button type="button" class="link-btn ps-tool' + (stripTool === id ? " on" : "") + '" data-ps="tool" data-tool="' + id + '" style="color:' + cfg.accent + ';">' + label + '</button>'; };
+    var allowTotal = (data.allowances || []).reduce(function (t, al) { return t + (Number(al.amount) || 0); }, 0);
+    var pastCount = payPastList().length;
     html += '<div class="row-gap" style="margin-top:12px;align-items:center;flex-wrap:wrap;">' +
-      '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);">Usually save <input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-target placeholder="$ 50" value="' + (stripUsualSave() ? stripUsualSave() : "") + '" style="width:84px;" /> from each paycheck</label>' +
-      (stripAddOpen ? "" : '<button class="link-btn" data-ps="add-open" style="color:' + cfg.accent + ';margin-left:auto;">+ Add a paycheck</button>') + '</div>';
-    if (stripAddOpen) html += addForm();
+      '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);">Usually save <input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-target placeholder="$ 50" value="' + (stripUsualSave() ? stripUsualSave() : "") + '" style="width:84px;" /> from each paycheck</label></div>' +
+      '<div class="ps-links">' + toolLink("add", "+ Add paychecks") + toolLink("onetime", "+ One-time bill") + toolLink("allow", "Set-asides" + (allowTotal ? " (" + stripMoney(allowTotal) + ")" : "")) + toolLink("notes", "Notes") +
+        (pastCount ? '<button type="button" class="link-btn" data-ps="clear-past" style="color:var(--text-3);">Remove ' + pastCount + " past date" + (pastCount === 1 ? "" : "s") + '</button>' : "") + '</div>';
+    if (stripTool === "add") html += addPanel();
+    else if (stripTool === "onetime") html += onePanel();
+    else if (stripTool === "allow") html += allowPanel();
+    else if (stripTool === "notes") html += notesPanel();
     var oldCols = el.querySelector(".ps-cols"), keepLeft = oldCols ? oldCols.scrollLeft : 0;
     el.innerHTML = html;
     var newCols = el.querySelector(".ps-cols");
@@ -7400,6 +7128,8 @@ async function renderSpendTab(root, cfg) {
     var amt = amtEl.value === "" ? 0 : Number(amtEl.value);
     if (isNaN(amt) || amt < 0) { amtEl.focus(); return; }
     if (dateEl && !_dateFromISO(dateEl.value)) { dateEl.focus(); return; }
+    var perEl = payBox.querySelector("[data-ps-person]");
+    if (perEl) rec.person = perEl.value === "partner" ? "partner" : "me";
     if (rec.date) {
       // This is one dated paycheck, so its amount lives on the paycheck itself.
       delete data.payOverrides[rec.id + "@" + rec.date];
@@ -7423,7 +7153,7 @@ async function renderSpendTab(root, cfg) {
      then the column's Bills and Left count to their new values. ---- */
   function stripSnapshot() {
     var snap = {};
-    stripPlan().periods.slice(0, STRIP_MAX).forEach(function (pd) { snap[isoOf(pd.date)] = { bills: pd.billsTotal, left: pd.left }; });
+    stripPlan().periods.slice(0, STRIP_MAX).forEach(function (pd) { snap[isoOf(pd.date)] = { bills: pd.billsTotal, left: pd.left, after: pd.left - stripSaveFor(isoOf(pd.date)) }; });
     return snap;
   }
   function stripBurst(btn) {
@@ -7471,7 +7201,7 @@ async function renderSpendTab(root, cfg) {
         var pre = n.getAttribute("data-pre") || "", t0 = null, dur = 650;
         var text = function (v) { return pre + (kind === "bills" ? stripMoney(v).replace("-", "") : stripMoney(v)); };
         n.textContent = text(f);
-        if (kind === "left") n.classList.add("ps-pulse");
+        if (kind === "left" || kind === "after") n.classList.add("ps-pulse");
         var step = function (t) {
           if (t0 === null) t0 = t;
           var k = Math.min(1, (t - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
@@ -7520,17 +7250,48 @@ async function renderSpendTab(root, cfg) {
       var b = e.target.closest("[data-ps]");
       if (!b) return;
       var act = b.getAttribute("data-ps");
-      if (act === "goto") { _budgetSection = "pay"; renderBudgetSectionPills(); applyBudgetView(); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (x) { window.scrollTo(0, 0); } return; }
       if (act === "sel") { var d = b.getAttribute("data-date"); stripSel = stripSel === d ? null : d; renderPayStrip(); return; }
-      if (act === "add-open") { stripAddOpen = true; stripErr = ""; stripAddForm.person = (data.spendView || "me") === "partner" ? "partner" : "me"; renderPayStrip(); return; }
-      if (act === "add-cancel") { stripAddOpen = false; stripErr = ""; renderPayStrip(); return; }
+      if (act === "tool") {
+        var tl = b.getAttribute("data-tool"); stripTool = stripTool === tl ? null : tl; stripErr = "";
+        var viewP = (data.spendView || "me") === "partner" ? "partner" : "me";
+        if (stripTool === "add") stripAddForm.person = viewP;
+        if (stripTool === "onetime") stripOne.owner = (data.spendView || "me") === "both" ? "" : viewP;
+        if (stripTool === "allow") stripAllowDraft = (data.allowances || []).map(function (al) { return { id: al.id, name: al.name, amount: al.amount }; }).concat((data.allowances || []).length ? [] : [{ id: uid(), name: "", amount: "" }]);
+        renderPayStrip(); return;
+      }
+      if (act === "tool-close") { stripTool = null; stripErr = ""; renderPayStrip(); return; }
       if (act === "add-save") {
         var f = stripAddForm, amt = f.amount === "" ? 0 : Number(f.amount);
         if (!_dateFromISO(f.date)) { stripErr = "Pick the date you expect to be paid."; renderPayStrip(); return; }
         if (isNaN(amt) || amt < 0) { stripErr = "Enter a valid amount."; renderPayStrip(); return; }
-        data.payPeriods.push({ id: uid(), person: f.person, date: f.date, amount: amt, tentative: !!f.tentative });
-        stripSel = f.date; stripAddOpen = false; stripErr = ""; stripAddForm = { person: f.person, date: "", amount: "", tentative: true };
+        payRepeatDates(f.date, f.repeat, f.count).forEach(function (iso) { data.payPeriods.push({ id: uid(), person: f.person, date: iso, amount: amt, tentative: !!f.tentative }); });
+        stripSel = f.date; stripTool = null; stripErr = ""; stripAddForm = { person: f.person, date: "", amount: "", tentative: true, repeat: "once", count: 6 };
         save(); refreshPay(); return;
+      }
+      if (act === "one-save") {
+        var o = stripOne, oamt = o.amount === "" ? NaN : Number(o.amount);
+        if (!o.name.trim()) { stripErr = "Give it a name."; renderPayStrip(); return; }
+        if (isNaN(oamt) || oamt < 0) { stripErr = "Enter an amount."; renderPayStrip(); return; }
+        if (!dateOfISO(o.date) || !o.date) { stripErr = "Pick the date it is due."; renderPayStrip(); return; }
+        data.oneTimeBills.push({ id: uid(), name: o.name.trim(), amount: oamt, date: o.date, owner: o.owner });
+        stripOne = { name: "", amount: "", date: "", owner: o.owner }; stripTool = null; stripErr = "";
+        save(); refreshPay(); return;
+      }
+      if (act === "allow-add") { stripAllowDraft.push({ id: uid(), name: "", amount: "" }); renderPayStrip(); return; }
+      if (act === "allow-del") { stripAllowDraft.splice(Number(b.getAttribute("data-idx")), 1); renderPayStrip(); return; }
+      if (act === "allow-save") {
+        data.allowances = stripAllowDraft.filter(function (al) { return String(al.name).trim() || Number(al.amount) > 0; }).map(function (al) { return { id: al.id, name: String(al.name).trim() || "Set aside", amount: Math.max(0, Number(al.amount) || 0) }; });
+        stripTool = null; save(); refreshPay(); return;
+      }
+      if (act === "clear-past") { handleClearPastPay(); return; }
+      if (act === "pay-delete") { stripSel = null; handleDeletePayPeriod(b.getAttribute("data-id")); return; }
+      if (act === "pay-convert") { handleConvertPay(b.getAttribute("data-id")); return; }
+      if (act === "onetime-del") {
+        var oid = b.getAttribute("data-id"), takenOne = _undoTake(data.oneTimeBills, function (x) { return x.id === oid; });
+        data.oneTimeBills = data.oneTimeBills.filter(function (x) { return x.id !== oid; });
+        save(); refreshPay();
+        if (takenOne) _offerUndo("\u201C" + takenOne.item.name + "\u201D removed", function () { _undoPut(data.oneTimeBills, takenOne); save(); refreshPay(); });
+        return;
       }
       if (act === "est-toggle") { var box = b.closest(".ps-pay").querySelector(".ps-est"); box.classList.toggle("open"); if (box.classList.contains("open")) stripEstUpdate(b.closest(".ps-pay"), false); return; }
       if (act === "bill-paid") { stripPaidWithFx(b); return; }
@@ -7544,12 +7305,36 @@ async function renderSpendTab(root, cfg) {
     });
     el.addEventListener("input", function (e) {
       var t = e.target, af = t.getAttribute && t.getAttribute("data-ps-add");
-      if (af) { stripAddForm[af] = t.type === "checkbox" ? t.checked : t.value; return; }
+      if (af) {
+        stripAddForm[af] = t.type === "checkbox" ? t.checked : t.value;
+        if (af === "date" || af === "count") { // keep the "Adds N paychecks" line current without redrawing the form
+          var hint = el.querySelector("[data-ps-addhint]"), ds = stripAddForm.repeat === "once" ? [] : payRepeatDates(stripAddForm.date, stripAddForm.repeat, stripAddForm.count);
+          if (hint) hint.textContent = ds.length > 1 ? "Adds " + ds.length + " paychecks: " + fmtShort(_dateFromISO(ds[0])) + " \u2192 " + fmtShort(_dateFromISO(ds[ds.length - 1])) + ". Each one stays its own date you can change." : "";
+        }
+        return;
+      }
+      var of = t.getAttribute && t.getAttribute("data-ps-one");
+      if (of) { stripOne[of] = t.value; return; }
+      var an = t.getAttribute && t.getAttribute("data-ps-allowname"), aa = t.getAttribute && t.getAttribute("data-ps-allowamt");
+      if (an !== null && an !== undefined && stripAllowDraft[an]) { stripAllowDraft[an].name = t.value; return; }
+      if (aa !== null && aa !== undefined && stripAllowDraft[aa]) { stripAllowDraft[aa].amount = t.value; return; }
+      if (t.hasAttribute && t.hasAttribute("data-ps-gnotes")) { data.paycheckNotes = t.value; save(); return; }
       if (t.getAttribute && t.getAttribute("data-ps-est")) stripEstUpdate(t.closest(".ps-pay"), true);
     });
     el.addEventListener("change", function (e) {
       var t = e.target, af = t.getAttribute && t.getAttribute("data-ps-add");
-      if (af) { stripAddForm[af] = t.type === "checkbox" ? t.checked : t.value; return; }
+      if (af) {
+        stripAddForm[af] = t.type === "checkbox" ? t.checked : t.value;
+        if (af === "repeat") renderPayStrip(); // shows or hides the "how many" box
+        return;
+      }
+      var of2 = t.getAttribute && t.getAttribute("data-ps-one");
+      if (of2) { stripOne[of2] = t.value; return; }
+      if (t.hasAttribute && t.hasAttribute("data-ps-note")) { // a note for one paycheck
+        var nd = t.getAttribute("data-date"), nv = t.value.trim();
+        if (nv) data.payNotes[nd] = nv; else delete data.payNotes[nd];
+        save(); return;
+      }
       var mk = t.getAttribute && t.getAttribute("data-ps-move");
       if (mk && t.value) {
         if (t.value === "__usual") delete data.billMoves[mk]; else data.billMoves[mk] = t.value;
@@ -7580,9 +7365,6 @@ async function renderSpendTab(root, cfg) {
   // Re-draw everything that depends on the pay schedule.
   function refreshPay() {
     renderPayStrip();
-    renderPayPeriodsList();
-    renderPayTiles();
-    renderPlanAhead();
     renderBeforePayFor("me");
     renderBeforePayFor("partner");
     if (billsPersonFilter) renderList();
@@ -7605,64 +7387,12 @@ async function renderSpendTab(root, cfg) {
     }
     return out;
   }
-  function renderPayAddHint() {
-    var hint = document.getElementById("payAddHint"), mode = document.getElementById("payRepeat").value;
-    var countWrap = document.getElementById("payCountWrap");
-    countWrap.style.display = mode === "once" ? "none" : "";
-    var dates = payRepeatDates(document.getElementById("payDateInput").value, mode, document.getElementById("payCountInput").value);
-    hint.textContent = dates.length > 1 ? "Adds " + dates.length + " paychecks: " + fmtShort(_dateFromISO(dates[0])) + " \u2192 " + fmtShort(_dateFromISO(dates[dates.length - 1])) + ". Each one stays a separate date you can edit." : "";
-  }
-  function handleAddPayPeriod() {
-    var dateEl = document.getElementById("payDateInput");
-    var amtEl = document.getElementById("payAmountInput");
-    var mode = document.getElementById("payRepeat").value;
-    var amt = amtEl.value === "" ? 0 : Number(amtEl.value);
-    if (!_dateFromISO(dateEl.value)) { dateEl.focus(); document.getElementById("payAddHint").textContent = "Pick the date you get paid."; return; }
-    if (isNaN(amt) || amt < 0) { amtEl.focus(); return; }
-    payRepeatDates(dateEl.value, mode, document.getElementById("payCountInput").value).forEach(function (iso) {
-      data.payPeriods.push({ id: uid(), person: payPersonChoice, date: iso, amount: amt });
-    });
-    save();
-    dateEl.value = "";
-    amtEl.value = "";
-    document.getElementById("payRepeat").value = "once";
-    renderPayAddHint();
-    refreshPay();
-  }
   function handleDeletePayPeriod(id) {
     var taken = _undoTake(data.payPeriods, function (p) { return p.id === id; });
     data.payPeriods = (data.payPeriods || []).filter(function (p) { return p.id !== id; });
-    if (payEditId === id) payEditId = null;
     save();
     refreshPay();
     if (taken) _offerUndo(personLabel(taken.item.person) + "\u2019s paycheck (" + paycheckLabel(taken.item) + ") deleted", function () { _undoPut(data.payPeriods, taken); save(); refreshPay(); });
-  }
-  function handleStartEditPay(id) {
-    var p = (data.payPeriods || []).find(function (x) { return x.id === id; });
-    if (!p) return;
-    payEditId = id;
-    payEditForm = { person: p.person === "partner" ? "partner" : "me", date: p.date || "", day: p.day != null ? String(p.day) : "", amount: p.amount === 0 || p.amount === "" || p.amount == null ? "" : String(p.amount), error: "" };
-    renderPayPeriodsList();
-    var amtEl = document.querySelector('#payPeriodsList [data-pay-edit="amount"]');
-    if (amtEl) { amtEl.focus(); amtEl.select(); }
-  }
-  function handleSavePay() {
-    var p = (data.payPeriods || []).find(function (x) { return x.id === payEditId; });
-    if (!p) { payEditId = null; renderPayPeriodsList(); return; }
-    var amt = payEditForm.amount === "" ? 0 : Number(payEditForm.amount);
-    if (isNaN(amt) || amt < 0) { payEditForm.error = "Enter a valid amount."; renderPayPeriodsList(); return; }
-    if (p.date) {
-      if (!_dateFromISO(payEditForm.date)) { payEditForm.error = "Pick a date."; renderPayPeriodsList(); return; }
-      p.date = payEditForm.date;
-    } else {
-      var day = Number(payEditForm.day);
-      if (!day || day < 1 || day > 31 || isNaN(day) || day !== Math.floor(day)) { payEditForm.error = "Pay day is 1\u201331."; renderPayPeriodsList(); return; }
-      p.day = day;
-    }
-    p.person = payEditForm.person; p.amount = amt;
-    payEditId = null;
-    save();
-    refreshPay();
   }
   // Older monthly repeaters -> separate dated paychecks for the next 6 months.
   function handleConvertPay(id) {
@@ -7689,8 +7419,6 @@ async function renderSpendTab(root, cfg) {
     save(); refreshPay();
     _offerUndo(past.length + " past paycheck " + (past.length === 1 ? "date" : "dates") + " removed", function () { data.payPeriods = data.payPeriods.concat(past); save(); refreshPay(); });
   }
-  function handleCancelPay() { payEditId = null; renderPayPeriodsList(); }
-
   // soonest "days from today" among a person's paydays, or null if they
   // haven't added one yet
   function personNextPaydayCutoff(person) {
@@ -7698,7 +7426,6 @@ async function renderSpendTab(root, cfg) {
     if (periods.length === 0) return null;
     return Math.min.apply(null, periods.map(function (p) { return payDaysAway(p); }));
   }
-
   function renderPersonFilterRow() {
     var el = document.getElementById("stPersonFilterRow");
     if (!el) return;
@@ -8554,8 +8281,6 @@ async function renderSpendTab(root, cfg) {
     if (!cfg.showSavingsGoal) return;
     renderGlance();
     renderBillsProgress();
-    if (payEditId === null) { renderPayPeriodsList(); renderPayTiles(); }
-    if (planEditKey === null && !planAddOpen) renderPlanAhead();
     renderPayStrip();
   }
 
@@ -8575,7 +8300,6 @@ async function renderSpendTab(root, cfg) {
     tag(collapseCardFor("addExpenseColl"), "bills");
     [".sort-row", ".footer-row", ".bottom-row"].forEach(function (q) { tag(root.querySelector(q), "bills"); });
     tag(budgetCard("svGoalsList"), "goals"); tag(budgetCard("dtDebtsList"), "goals"); tag(budgetCard("plannedGroups"), "goals");
-    tag(document.getElementById("payTiles"), "pay"); tag(document.getElementById("payPlan"), "pay"); tag(budgetCard("payPeriodsList"), "pay"); tag(budgetCard("stPaycheckNotes"), "pay");
 
     // Landed via a bookmarked #budget/<section> link.
     var pend = _pendingSectionByPage.budget;
@@ -8596,7 +8320,7 @@ async function renderSpendTab(root, cfg) {
       var b = e.target.closest("[data-spend-view]");
       if (!b) return;
       data.spendView = b.getAttribute("data-spend-view");
-      save(); renderSpendViewPills(); applyBudgetView(); renderGlance(); renderPayStrip(); renderPlanAhead();
+      save(); renderSpendViewPills(); applyBudgetView(); renderGlance(); renderPayStrip();
     });
 
     // ---- Quick add: a floating + that logs a purchase from anywhere on the page
@@ -8789,14 +8513,12 @@ async function renderSpendTab(root, cfg) {
     confirmReset = false;
     document.getElementById("stTitle").value = data.title;
     if (cfg.showSavingsGoal) {
-      document.getElementById("stPaycheckNotes").value = "";
       ["me", "partner"].forEach(function (person) {
         document.getElementById("psEntryAmountInput-" + person).value = "";
         document.getElementById("psTargetInput-" + person).value = "";
       });
     }
     resetForm();
-    renderPayPeriodsList();
     renderDynamic();
     syncCollapseUI();
   }
@@ -9000,7 +8722,6 @@ async function renderSpendTab(root, cfg) {
   }
 
   document.getElementById("stTitle").addEventListener("input", function (e) { data.title = e.target.value; save(); });
-  if (cfg.showSavingsGoal) document.getElementById("stPaycheckNotes").addEventListener("input", function (e) { data.paycheckNotes = e.target.value; save(); });
   document.getElementById("stExportCsvBtn").addEventListener("click", downloadBudgetCsv);
   document.getElementById("stImportCsvBtn").addEventListener("click", function () { document.getElementById("stImportCsvInput").click(); });
   document.getElementById("stImportCsvInput").addEventListener("change", function (e) {
@@ -9093,48 +8814,6 @@ async function renderSpendTab(root, cfg) {
   wireCollapseToggle("addExpenseColl", function () { return data.addExpenseCollapsed; }, function (v) { data.addExpenseCollapsed = v; });
 
   if (cfg.showSavingsGoal) {
-    document.getElementById("addPayPeriodBtn").addEventListener("click", handleAddPayPeriod);
-    ["payDateInput", "payAmountInput", "payCountInput"].forEach(function (id) {
-      document.getElementById(id).addEventListener("keydown", function (e) { if (e.key === "Enter") handleAddPayPeriod(); });
-    });
-    ["payDateInput", "payRepeat", "payCountInput"].forEach(function (id) {
-      var ev = id === "payRepeat" ? "change" : "input";
-      document.getElementById(id).addEventListener(ev, renderPayAddHint);
-      document.getElementById(id).addEventListener("change", renderPayAddHint);
-    });
-    renderPayAddHint();
-    var payListEl = document.getElementById("payPeriodsList");
-    payListEl.addEventListener("click", function (e) {
-      var btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      var act = btn.getAttribute("data-action");
-      if (act === "delete-pay") handleDeletePayPeriod(btn.getAttribute("data-id"));
-      else if (act === "edit-pay") handleStartEditPay(btn.getAttribute("data-id"));
-      else if (act === "save-pay") handleSavePay();
-      else if (act === "cancel-pay") handleCancelPay();
-      else if (act === "convert-pay") handleConvertPay(btn.getAttribute("data-id"));
-      else if (act === "pay-toggle-all") { payShowAll = !payShowAll; renderPayPeriodsList(); }
-      else if (act === "pay-toggle-past") { payShowPast = !payShowPast; renderPayPeriodsList(); }
-      else if (act === "pay-clear-past") handleClearPastPay();
-    });
-    payListEl.addEventListener("input", function (e) {
-      var f = e.target.getAttribute && e.target.getAttribute("data-pay-edit");
-      if (f) payEditForm[f] = e.target.value;
-    });
-    payListEl.addEventListener("change", function (e) {
-      var f = e.target.getAttribute && e.target.getAttribute("data-pay-edit");
-      if (f) payEditForm[f] = e.target.value;
-    });
-    payListEl.addEventListener("keydown", function (e) {
-      if (!e.target.getAttribute || !e.target.getAttribute("data-pay-edit")) return;
-      if (e.key === "Enter") { e.preventDefault(); handleSavePay(); }
-      if (e.key === "Escape") handleCancelPay();
-    });
-    renderPayPersonPills();
-    renderPayPeriodsList();
-    renderPayTiles();
-    renderPlanAhead();
-    wirePlanAhead();
     renderPayStrip();
     wirePayStrip();
 
