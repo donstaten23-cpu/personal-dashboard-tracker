@@ -992,7 +992,7 @@
   .ps-row { display: flex; justify-content: space-between; gap: 4px; font-size: 12px; color: var(--text-2); padding-top: 4px; white-space: nowrap; }
   .ps-row .mono { font-size: 12px; }
   .ps-left { font-size: 19px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
-  .ps-save { font-size: 11.5px; font-weight: 700; margin-top: 3px; }
+  .ps-save { font-size: 11.5px; font-weight: 700; margin-top: 3px; white-space: nowrap; }
   .ps-detail { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-2); border-radius: 14px; background: var(--bg); }
   .ps-dtitle { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
   .ps-pay { padding: 8px 0 10px; border-bottom: 1px solid var(--border-2); margin-bottom: 8px; }
@@ -6085,6 +6085,7 @@ async function renderSpendTab(root, cfg) {
   if (!data.billMoves || typeof data.billMoves !== "object") data.billMoves = {};
   if (!data.billOverrides || typeof data.billOverrides !== "object") data.billOverrides = {}; // amounts changed for one paycheck only
   if (!data.varyingBills || typeof data.varyingBills !== "object") data.varyingBills = {};   // bills flagged "amount may vary" (plan only)
+  if (!data.saveOverrides || typeof data.saveOverrides !== "object") data.saveOverrides = {}; // savings amount for one paycheck (by its date)
   if (!data.paidBills || typeof data.paidBills !== "object") data.paidBills = {};            // bills already paid, by paycheck-plan occurrence
   if (!data.payOverrides || typeof data.payOverrides !== "object") data.payOverrides = {};
   // A free-text note per paycheck date (YYYY-MM-DD -> text).
@@ -7240,6 +7241,11 @@ async function renderSpendTab(root, cfg) {
   var stripBusy = false; // true while the paid animation is playing
   var STRIP_MAX = 12;    // paychecks shown in the strip (swipe sideways)
   function stripPlan() { return buildPlan(personsInView(), 6); }
+  function stripUsualSave() { return Math.max(0, Number(data.saveTarget) || 0); }
+  function stripSaveFor(iso) {
+    var o = data.saveOverrides ? data.saveOverrides[iso] : undefined;
+    return (o !== undefined && o !== null && !isNaN(Number(o))) ? Math.max(0, Number(o)) : stripUsualSave();
+  }
   var stripSel = null, stripAddOpen = false, stripAddForm = { person: "me", date: "", amount: "", tentative: true }, stripErr = "";
   function stripPayRecord(id) { return (data.payPeriods || []).filter(function (x) { return x.id === id; })[0]; }
   function stripDateLabel(d) { return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
@@ -7251,7 +7257,6 @@ async function renderSpendTab(root, cfg) {
     var el = document.getElementById("payStrip");
     if (!el) return;
     var plan = stripPlan(), periods = plan.periods.slice(0, STRIP_MAX);
-    var target = Math.max(0, Number(data.saveTarget) || 0);
     var html = '<div class="gauge-top"><span class="gauge-label mono">NEXT PAYCHECKS</span>' +
       '<button class="link-btn" data-ps="goto" style="color:' + cfg.accent + ';">All paychecks &rarr;</button></div>';
     var addForm = function () {
@@ -7274,7 +7279,8 @@ async function renderSpendTab(root, cfg) {
       var iso = isoOf(pd.date), tent = pd.paychecks.some(function (pay) { var r = stripPayRecord(pay.id); return r && r.tentative; });
       var est = pd.paychecks.some(function (pay) { var r = stripPayRecord(pay.id); return r && r.estimate; });
       var n = pd.bills.filter(function (b) { return !b.allowance; }).length;
-      var short = target > 0 ? target - pd.left : 0;
+      var tgt = stripSaveFor(iso), custom = !!(data.saveOverrides && data.saveOverrides[iso] !== undefined);
+      var short = tgt > 0 ? tgt - pd.left : 0;
       var est2 = pd.bills.some(function (b) { return b.varies && !b.adjusted; }); // a bill that may vary is still an estimate
       return '<button type="button" class="ps-col' + (stripSel === iso ? " sel" : "") + (tent ? " tent" : "") + '" data-ps="sel" data-date="' + iso + '" aria-expanded="' + (stripSel === iso) + '">' +
         '<div class="ps-date">' + escapeHtml(stripDateLabel(pd.date)) + '</div>' +
@@ -7283,7 +7289,7 @@ async function renderSpendTab(root, cfg) {
         '<div class="ps-row" title="' + n + (n === 1 ? " bill" : " bills") + ' plus any set-asides"><span>Bills</span><span class="mono" data-num="bills" data-val="' + pd.billsTotal + '" data-pre="&minus;' + (est2 ? "~" : "") + '" style="color:#FF8A5C;">&minus;' + (est2 ? "~" : "") + stripMoney(pd.billsTotal).replace("-", "") + '</span></div>' +
         '<div class="ps-lab" style="margin:8px 0 0;border-top:1px dashed var(--border-2);padding-top:6px;">Left</div>' +
         '<div class="ps-left mono" data-num="left" data-val="' + pd.left + '" data-pre="' + (est2 ? "~" : "") + '" style="color:' + (pd.left < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + (est2 ? "~" : "") + stripMoney(pd.left) + '</div>' +
-        (target > 0 ? '<div class="ps-save" style="color:' + (short <= 0 ? "#5BAE7A" : "#FF8A5C") + ';">' + (short <= 0 ? "&#10003; Can save " + stripMoney(target) : "Short " + stripMoney(short)) + '</div>' : "") +
+        (tgt > 0 ? '<div class="ps-save' + (custom ? " custom" : "") + '" style="color:' + (short <= 0 ? "#5BAE7A" : "#FF8A5C") + ';" title="' + (custom ? "Saving amount set for this paycheck" : "Usual saving amount") + '">' + (short <= 0 ? "&#10003; Can save " + stripMoney(tgt) : "Short " + stripMoney(short)) + (custom ? " *" : "") + '</div>' : "") +
       '</button>';
     }).join("") + '</div>' +
       (periods.length > 3 ? '<div class="ps-swipe">&larr; swipe for more &rarr; &middot; ' + periods.length + ' paychecks</div>' : "");
@@ -7310,6 +7316,12 @@ async function renderSpendTab(root, cfg) {
             '<div class="row-gap" style="margin-top:10px;"><button class="small-btn" data-ps="pay-save" style="background:' + cfg.accent + ';">Save paycheck</button>' +
               (pay.overridden ? '<button class="small-btn" data-ps="pay-usual" data-key="' + escapeHtml(pay.key) + '" style="' + ghost + '">Back to usual ' + stripExact(pay.usual) + '</button>' : "") + '</div></div>';
         }).join("") +
+        (function () {
+          var iso = isoOf(sel.date), tgt = stripSaveFor(iso), custom = !!(data.saveOverrides && data.saveOverrides[iso] !== undefined);
+          return '<div class="ps-pay" style="border-bottom:0;padding-bottom:2px;"><div class="ps-lab" style="margin-top:0;">Save from this paycheck</div>' +
+            '<div class="row-gap" style="align-items:center;"><input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-saveamt data-date="' + iso + '" value="' + tgt + '" placeholder="0" style="width:104px;" />' +
+            (custom ? '<button class="small-btn" data-ps="save-usual" data-date="' + iso + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Usual ' + stripExact(stripUsualSave()) + '</button>' : '<span style="font-size:12px;color:var(--text-3);">usual ' + stripExact(stripUsualSave()) + ' &middot; change it for just this paycheck</span>') + '</div></div>';
+        })() +
         '<div class="ps-lab">Bills in this stretch</div>' +
         '<div style="font-size:12px;color:var(--text-3);margin:-2px 0 6px;">Already paid one? Tap its circle. Tap an amount to change it for this paycheck only (the amount on the Bills tab stays the same).</div>' +
         (sel.bills.length ? sel.bills.map(function (b) {
@@ -7337,7 +7349,7 @@ async function renderSpendTab(root, cfg) {
     }
 
     html += '<div class="row-gap" style="margin-top:12px;align-items:center;flex-wrap:wrap;">' +
-      '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);">Save at least <input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-target placeholder="$ 50" value="' + (target ? target : "") + '" style="width:84px;" /> from each paycheck</label>' +
+      '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);">Usually save <input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-target placeholder="$ 50" value="' + (stripUsualSave() ? stripUsualSave() : "") + '" style="width:84px;" /> from each paycheck</label>' +
       (stripAddOpen ? "" : '<button class="link-btn" data-ps="add-open" style="color:' + cfg.accent + ';margin-left:auto;">+ Add a paycheck</button>') + '</div>';
     if (stripAddOpen) html += addForm();
     var oldCols = el.querySelector(".ps-cols"), keepLeft = oldCols ? oldCols.scrollLeft : 0;
@@ -7377,6 +7389,7 @@ async function renderSpendTab(root, cfg) {
     if (!stillThere) {
       Object.keys(data.billMoves || {}).forEach(function (k) { if (data.billMoves[k] === oldISO) data.billMoves[k] = newISO; });
       if (data.payNotes && data.payNotes[oldISO] !== undefined && data.payNotes[newISO] === undefined) { data.payNotes[newISO] = data.payNotes[oldISO]; delete data.payNotes[oldISO]; }
+      if (data.saveOverrides && data.saveOverrides[oldISO] !== undefined && data.saveOverrides[newISO] === undefined) { data.saveOverrides[newISO] = data.saveOverrides[oldISO]; delete data.saveOverrides[oldISO]; }
     }
     if (stripSel === oldISO) stripSel = newISO;
   }
@@ -7521,6 +7534,7 @@ async function renderSpendTab(root, cfg) {
       }
       if (act === "est-toggle") { var box = b.closest(".ps-pay").querySelector(".ps-est"); box.classList.toggle("open"); if (box.classList.contains("open")) stripEstUpdate(b.closest(".ps-pay"), false); return; }
       if (act === "bill-paid") { stripPaidWithFx(b); return; }
+      if (act === "save-usual") { delete data.saveOverrides[b.getAttribute("data-date")]; save(); renderPayStrip(); return; }
       if (act === "bill-edit") { stripBillEdit = b.getAttribute("data-key"); renderPayStrip(); var bi = el.querySelector("[data-ps-bamt]"); if (bi) { bi.focus(); bi.select(); } return; }
       if (act === "bill-cancel") { stripBillEdit = null; renderPayStrip(); return; }
       if (act === "bill-reset") { delete data.billOverrides[b.getAttribute("data-key")]; stripBillEdit = null; save(); refreshPay(); return; }
@@ -7541,6 +7555,11 @@ async function renderSpendTab(root, cfg) {
         if (t.value === "__usual") delete data.billMoves[mk]; else data.billMoves[mk] = t.value;
         save(); refreshPay(); return;
       }
+      if (t.hasAttribute && t.hasAttribute("data-ps-saveamt")) {
+        var sd = t.getAttribute("data-date"), sv = t.value === "" ? null : Number(t.value);
+        if (sv === null || isNaN(sv) || sv < 0 || sv === stripUsualSave()) delete data.saveOverrides[sd]; else data.saveOverrides[sd] = sv;
+        save(); renderPayStrip(); return;
+      }
       if (t.hasAttribute && t.hasAttribute("data-ps-target")) {
         var n = t.value === "" ? 0 : Number(t.value);
         data.saveTarget = isNaN(n) || n < 0 ? 0 : n;
@@ -7548,6 +7567,7 @@ async function renderSpendTab(root, cfg) {
       }
     });
     el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && e.target.hasAttribute && e.target.hasAttribute("data-ps-saveamt")) { e.preventDefault(); e.target.blur(); return; }
       if (e.target.hasAttribute && e.target.hasAttribute("data-ps-bamt")) {
         if (e.key === "Enter") { e.preventDefault(); stripSaveBill(e.target.getAttribute("data-key")); }
         else if (e.key === "Escape") { stripBillEdit = null; renderPayStrip(); }
