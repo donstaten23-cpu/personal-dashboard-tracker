@@ -55,6 +55,9 @@ section[id] { scroll-margin-top: calc(var(--head) + 16px); }
 .hero .lead { font-size: 19px; color: var(--ink-2); max-width: 28em; margin-bottom: 30px; }
 .hero-img { width: 100%; padding: 0; border: 0; background: var(--soft); cursor: zoom-in; display: block; }
 .hero-img img { width: 100%; height: auto; }
+.hero-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.hero-pair.one { grid-template-columns: 1fr; }
+.hero-pair:not(.one) .hero-item:nth-child(2) { margin-top: 48px; }
 .hero-cap { font-size: 13px; color: var(--ink-3); margin-top: 10px; }
 .block { padding-top: 24px; padding-bottom: 72px; }
 .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 28px; }
@@ -62,7 +65,7 @@ section[id] { scroll-margin-top: calc(var(--head) + 16px); }
 .feature { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
 .feature .piece img { aspect-ratio: 4 / 5; object-fit: cover; }
 .feature .piece.sq img { aspect-ratio: 1 / 1; } /* square pieces such as logos are never cropped */
-.services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--ink); }
+.services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--ink); }
 .service { padding: 26px 28px 30px 0; }
 .service + .service { padding-left: 28px; border-left: 1px solid var(--line); }
 .service h3 { font-size: 22px; letter-spacing: -.01em; }
@@ -119,7 +122,7 @@ section[id] { scroll-margin-top: calc(var(--head) + 16px); }
 .pcell { border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
 .pcell .size { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .pcell .amt { font-size: 46px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
-.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
 .card { border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
 .card h3 { font-size: 19px; letter-spacing: -.01em; }
 .card .price { font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin: 2px 0 14px; }
@@ -159,6 +162,7 @@ ul.terms li:last-child { border-bottom: 1px solid var(--line); }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 40px; padding-bottom: 48px; }
+  .hero-pair:not(.one) .hero-item:nth-child(2) { margin-top: 28px; }
   .feature { grid-template-columns: 1fr; gap: 36px; }
   .services { grid-template-columns: 1fr; }
   .service, .service + .service { padding: 22px 0; border-left: 0; }
