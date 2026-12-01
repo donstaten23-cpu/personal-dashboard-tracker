@@ -5005,11 +5005,45 @@ function _npCommit() {
   var inp = _np.input;
   if (inp && inp.value !== _np.start) { _npFire(inp, "change"); _np.start = inp.value; }
 }
+// On the Reps box of a set row, the pad's Next key saves the set and drops straight back into
+// that lift's Weight box (already filled with the same numbers), so logging a set is:
+// weight, Next, reps, Add set. A brand-new lift's Reps box does the same once it has a name.
+function _npSubmit(inp) {
+  var item = inp.getAttribute("data-item");
+  if (!item) return false;
+  var lift = inp.getAttribute("data-lift"), btn, back;
+  if (inp.getAttribute("data-set-field") === "reps" && lift) {
+    btn = document.querySelector('[data-action="add-set"][data-item="' + item + '"][data-lift="' + lift + '"]');
+    back = function () { return document.querySelector('[data-set-field="weight"][data-item="' + item + '"][data-lift="' + lift + '"]'); };
+  } else if (inp.getAttribute("data-lift-field") === "reps") {
+    var nameEl = document.querySelector('[data-lift-field="name"][data-item="' + item + '"]');
+    var wEl = document.querySelector('[data-lift-field="weight"][data-item="' + item + '"]');
+    if (!nameEl || !nameEl.value.trim() || !wEl) return false; // needs a name; strength lifts only
+    btn = document.querySelector('[data-action="add-lift"][data-item="' + item + '"]');
+    back = function () { var all = document.querySelectorAll('[data-set-field="weight"][data-item="' + item + '"]'); return all[all.length - 1]; };
+  }
+  if (!btn) return false;
+  _npCommit(); _np.input = null;
+  btn.click();
+  var w = back();
+  if (w) { _npPrep(w); w.focus(); } else _npClose(); // set the new box up for the pad before focusing it
+  return true;
+}
+function _npNextLabel(input) {
+  if (input.getAttribute("data-set-field") === "reps") return "Add set";
+  if (input.getAttribute("data-lift-field") === "reps") {
+    var item = input.getAttribute("data-item");
+    var nameEl = document.querySelector('[data-lift-field="name"][data-item="' + item + '"]');
+    if (nameEl && nameEl.value.trim() && document.querySelector('[data-lift-field="weight"][data-item="' + item + '"]')) return "Add lift";
+  }
+  return "Next";
+}
 function _npKey(k) {
   var inp = _np.input; if (!inp) return;
   var dec = inp.getAttribute("data-np") === "dec", v = inp.value;
   if (k === "done") { _npClose(); return; }
   if (k === "next") {
+    if (_npSubmit(inp)) return;
     _npCommit();
     var all = Array.prototype.filter.call(document.querySelectorAll("#page-workouts input[data-np]"), function (x) { return x.offsetParent && !x.disabled && !x.readOnly; });
     var nx = all[all.indexOf(inp) + 1];
@@ -5034,6 +5068,7 @@ function _npOpen(input) {
   if (_np.input && _np.input !== input) _npCommit();
   _np.input = input; _np.fresh = input.value !== ""; _np.start = input.value;
   var dot = el.querySelector('[data-npk="."]'); if (dot) dot.disabled = input.getAttribute("data-np") !== "dec";
+  var nxKey = el.querySelector('[data-npk="next"]'); if (nxKey) nxKey.textContent = _npNextLabel(input);
   el.classList.add("show");
   document.body.classList.add("np-open");
   document.body.style.setProperty("--np-h", el.offsetHeight + "px");
