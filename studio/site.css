@@ -65,7 +65,7 @@ section[id] { scroll-margin-top: calc(var(--head) + 16px); }
 .feature { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; align-items: start; }
 .feature .piece img { aspect-ratio: 4 / 5; object-fit: cover; }
 .feature .piece.sq img { aspect-ratio: 1 / 1; } /* square pieces such as logos are never cropped */
-.services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--ink); }
+.services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--ink); }
 .service { padding: 26px 28px 30px 0; }
 .service + .service { padding-left: 28px; border-left: 1px solid var(--line); }
 .service h3 { font-size: 22px; letter-spacing: -.01em; }
@@ -94,6 +94,7 @@ section[id] { scroll-margin-top: calc(var(--head) + 16px); }
 .pill .n { opacity: .55; margin-left: 6px; font-weight: 500; }
 .masonry { columns: 2; column-gap: 36px; }
 .piece { break-inside: avoid; margin-bottom: 48px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 36px; align-items: start; }
 .piece-btn { display: block; width: 100%; padding: 0; border: 0; background: var(--soft); cursor: zoom-in; }
 .piece img { width: 100%; height: auto; }
 .piece figcaption { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; }
@@ -122,7 +123,7 @@ section[id] { scroll-margin-top: calc(var(--head) + 16px); }
 .pcell { border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
 .pcell .size { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .pcell .amt { font-size: 46px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
-.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
 .card { border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
 .card h3 { font-size: 19px; letter-spacing: -.01em; }
 .card .price { font-size: 32px; font-weight: 800; letter-spacing: -.03em; margin: 2px 0 14px; }
@@ -178,6 +179,7 @@ ul.terms li:last-child { border-bottom: 1px solid var(--line); }
   .menu-btn { display: inline-block; }
   .brand { margin-right: auto; font-size: 20px; }
   .masonry { columns: 1; }
+  .gallery-grid { grid-template-columns: 1fr; }
   .piece { margin-bottom: 40px; }
   .page-head { padding-top: 36px; }
   .block { padding-bottom: 56px; }
