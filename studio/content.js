@@ -29,9 +29,9 @@ var NAV = [
   { id: "about",       label: "About",       href: "about.html" }
 ];
 
-// Home page: the big picture at the top and the three featured pieces (file names from GALLERY below).
+// Home page: the big pictures at the top (one or two file names from GALLERY below) and the three featured pieces.
 var HOME = {
-  hero: "portrait-06.jpg",
+  hero: ["portrait-01.jpg", "portrait-03.jpg"],
   featured: ["portrait-04.jpg", "digital-02.jpg", "logo-04.jpg"]
 };
 

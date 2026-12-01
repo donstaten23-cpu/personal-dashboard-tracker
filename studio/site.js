@@ -117,15 +117,19 @@
   var main = document.getElementById("main");
 
   function renderHome() {
-    var hero = byFile(HOME.hero) || GALLERY[0];
+    var heroList = [].concat(HOME.hero).map(byFile).filter(Boolean);
+    if (!heroList.length) heroList = [GALLERY[0]];
     var feat = HOME.featured.map(byFile).filter(Boolean);
     main.innerHTML =
       '<section class="wrap hero"><div>' + statusBadge() +
         '<h1>Commissions<br>' + (isOpen ? "open" : "closed") + "</h1>" +
         '<p class="lead">' + esc(SITE.pitch) + ".</p>" +
         '<div class="btn-row">' + requestBtn() + '<a class="btn ghost" href="work.html">View the work</a></div></div>' +
-        '<div><button type="button" class="hero-img" data-hero="1" aria-label="View larger: ' + esc(hero.caption) + '">' + pic(hero, "(min-width: 861px) 560px, calc(100vw - 40px)").replace('loading="lazy"', 'loading="eager"') + "</button>" +
-        '<p class="hero-cap">' + esc(hero.caption) + "</p></div></section>" +
+        '<div class="hero-pair' + (heroList.length === 1 ? " one" : "") + '">' + heroList.map(function (h, i) {
+          return '<div class="hero-item"><button type="button" class="hero-img" data-hero="' + i + '" aria-label="View larger: ' + esc(h.caption) + '">' +
+            pic(h, heroList.length === 1 ? "(min-width: 861px) 560px, calc(100vw - 40px)" : "(min-width: 861px) 270px, calc(50vw - 28px)").replace('loading="lazy"', 'loading="eager"') + "</button>" +
+            '<p class="hero-cap">' + esc(h.caption) + "</p></div>";
+        }).join("") + "</div></section>" +
       '<section class="wrap block"><div class="sec-head"><h2>Selected work</h2><a class="arrow-link" href="work.html">See all work →</a></div>' +
         '<div class="feature">' + feat.map(function (it, i) { return figure(it, i, "(min-width: 861px) 360px, calc(100vw - 40px)"); }).join("") + "</div></section>" +
       '<section class="wrap block"><div class="sec-head"><h2>What I make</h2><a class="arrow-link" href="commissions.html#prices">Prices →</a></div>' +
@@ -144,7 +148,7 @@
     main.addEventListener("click", function (e) {
       var b = e.target.closest("[data-lb]"), h = e.target.closest("[data-hero]");
       if (b) lbOpen(featList, +b.getAttribute("data-lb"), b);
-      else if (h) lbOpen([hero], 0, h);
+      else if (h) lbOpen(heroList, +h.getAttribute("data-hero"), h);
     });
   }
 
