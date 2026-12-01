@@ -1495,6 +1495,26 @@
     background: rgba(255,255,255,0.06) !important; backdrop-filter: blur(20px) saturate(140%);
     border-color: rgba(255,255,255,0.10) !important; box-shadow: 0 2px 24px rgba(0,0,0,.28);
   }
+  /* Workouts > This Week: one card per day */
+  .wkp-week { display: grid; gap: 10px; margin-bottom: 16px; }
+  .wkp-day { border: 1px solid var(--border-2); border-radius: 16px; padding: 12px 14px; background: var(--bg); min-width: 0; }
+  .wkp-day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .wkp-day.past:not(.today) { opacity: .72; }
+  .wkp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .wkp-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+  .wkp-dow { font-size: 17px; font-weight: 800; color: var(--text-1); }
+  .wkp-date { font-size: 13px; color: var(--text-3); }
+  .wkp-today { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 2px 8px; align-self: center; }
+  .wkp-add { flex-shrink: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: transparent; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wkp-usual { font-size: 13px; color: var(--text-3); margin-top: 4px; line-height: 1.4; overflow-wrap: anywhere; }
+  .wkp-entry { display: flex; align-items: center; gap: 10px; padding: 9px 0 3px; margin-top: 8px; border-top: 1px solid var(--border-2); }
+  .wkp-check { width: 22px; height: 22px; flex-shrink: 0; margin: 0; cursor: pointer; }
+  .wkp-done { width: 22px; flex-shrink: 0; text-align: center; font-weight: 800; color: #5BAE7A; }
+  .wkp-glyph { flex-shrink: 0; font-size: 14px; }
+  .wkp-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--text-1); line-height: 1.35; overflow-wrap: anywhere; }
+  .wkp-entry.logged .wkp-name { color: var(--text-2); }
+  .wkp-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: #5BAE7A; border: 1px solid color-mix(in srgb, #5BAE7A 50%, transparent); border-radius: 999px; padding: 0 7px; margin-left: 4px; vertical-align: 1px; }
+  .wkp-acts { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 </style>
 <script>
   // Apply the last-used theme before first paint (mirrored by applySettings),
@@ -4985,11 +5005,45 @@ function _npCommit() {
   var inp = _np.input;
   if (inp && inp.value !== _np.start) { _npFire(inp, "change"); _np.start = inp.value; }
 }
+// On the Reps box of a set row, the pad's Next key saves the set and drops straight back into
+// that lift's Weight box (already filled with the same numbers), so logging a set is:
+// weight, Next, reps, Add set. A brand-new lift's Reps box does the same once it has a name.
+function _npSubmit(inp) {
+  var item = inp.getAttribute("data-item");
+  if (!item) return false;
+  var lift = inp.getAttribute("data-lift"), btn, back;
+  if (inp.getAttribute("data-set-field") === "reps" && lift) {
+    btn = document.querySelector('[data-action="add-set"][data-item="' + item + '"][data-lift="' + lift + '"]');
+    back = function () { return document.querySelector('[data-set-field="weight"][data-item="' + item + '"][data-lift="' + lift + '"]'); };
+  } else if (inp.getAttribute("data-lift-field") === "reps") {
+    var nameEl = document.querySelector('[data-lift-field="name"][data-item="' + item + '"]');
+    var wEl = document.querySelector('[data-lift-field="weight"][data-item="' + item + '"]');
+    if (!nameEl || !nameEl.value.trim() || !wEl) return false; // needs a name; strength lifts only
+    btn = document.querySelector('[data-action="add-lift"][data-item="' + item + '"]');
+    back = function () { var all = document.querySelectorAll('[data-set-field="weight"][data-item="' + item + '"]'); return all[all.length - 1]; };
+  }
+  if (!btn) return false;
+  _npCommit(); _np.input = null;
+  btn.click();
+  var w = back();
+  if (w) { _npPrep(w); w.focus(); } else _npClose(); // set the new box up for the pad before focusing it
+  return true;
+}
+function _npNextLabel(input) {
+  if (input.getAttribute("data-set-field") === "reps") return "Add set";
+  if (input.getAttribute("data-lift-field") === "reps") {
+    var item = input.getAttribute("data-item");
+    var nameEl = document.querySelector('[data-lift-field="name"][data-item="' + item + '"]');
+    if (nameEl && nameEl.value.trim() && document.querySelector('[data-lift-field="weight"][data-item="' + item + '"]')) return "Add lift";
+  }
+  return "Next";
+}
 function _npKey(k) {
   var inp = _np.input; if (!inp) return;
   var dec = inp.getAttribute("data-np") === "dec", v = inp.value;
   if (k === "done") { _npClose(); return; }
   if (k === "next") {
+    if (_npSubmit(inp)) return;
     _npCommit();
     var all = Array.prototype.filter.call(document.querySelectorAll("#page-workouts input[data-np]"), function (x) { return x.offsetParent && !x.disabled && !x.readOnly; });
     var nx = all[all.indexOf(inp) + 1];
@@ -5014,6 +5068,7 @@ function _npOpen(input) {
   if (_np.input && _np.input !== input) _npCommit();
   _np.input = input; _np.fresh = input.value !== ""; _np.start = input.value;
   var dot = el.querySelector('[data-npk="."]'); if (dot) dot.disabled = input.getAttribute("data-np") !== "dec";
+  var nxKey = el.querySelector('[data-npk="next"]'); if (nxKey) nxKey.textContent = _npNextLabel(input);
   el.classList.add("show");
   document.body.classList.add("np-open");
   document.body.style.setProperty("--np-h", el.offsetHeight + "px");
@@ -11165,48 +11220,42 @@ async function renderWorkoutsTab(root) {
     var monday = currentWeekMonday();
     var weekDates = dayKeys.map(function (dk, i) { return addDaysISO(monday, i); });
 
+    // One card per day: the date and an Add button on top, then one line per workout
+    // (names wrap instead of getting cut off). The usual split shows only on days with
+    // nothing in them, so a planned day isn't buried in repeated labels.
     function dayRowHtml(dateISO, dk) {
       var isToday = dateISO === todayISO();
       var loggedForDay = data.items.filter(function (it) { return it.date === dateISO; });
       var plans = plansFor(dateISO);
       var total = loggedForDay.length + plans.length;
       var hint = splitsData.days[dk];
-      var first = loggedForDay.length ? categoryById(WORKOUT_CATEGORIES, loggedForDay[0].category) : plans.length ? categoryById(WORKOUT_CATEGORIES, plans[0].category) : null;
-      var barColor = first ? first.color : "var(--border-2)", glyphColor = first ? first.color : "var(--text-3)", glyph = first ? first.glyph : "·";
-      var subText = total
-        ? total + " workout" + (total === 1 ? "" : "s") + (hint ? " · Usual: " + escapeHtml(hint) : "")
-        : (hint ? "Usual split: " + escapeHtml(hint) : "Nothing planned");
+      var plusLabel = total ? "+ Add another" : "+ Plan";
 
-      // One header row per day (its + adds another workout), then one row per workout.
-      var html = '<div class="item-row"><div class="item-display">' +
-        '<span class="item-bar" style="background:' + barColor + ';"></span>' +
-        '<span class="item-glyph" style="color:' + glyphColor + ';">' + glyph + "</span>" +
-        '<div class="item-main"><div class="item-name">' + dayLabels[dk] + (isToday ? " · Today" : " · " + formatDateShort(dateISO)) + "</div>" +
-        '<div class="item-sub">' + subText + "</div></div>" +
-        '<div class="item-actions"><button class="icon-btn" data-action="plan-add" data-date="' + dateISO + '" title="' + (total ? "Add another workout" : "Plan a workout") + '">+</button></div>' +
-      "</div></div>";
+      var html = '<div class="wkp-day' + (isToday ? " today" : "") + (dateISO < todayISO() ? " past" : "") + '">' +
+        '<div class="wkp-head"><div class="wkp-when"><span class="wkp-dow">' + dayLabels[dk] + '</span><span class="wkp-date">' + formatDateShort(dateISO) + "</span>" +
+          (isToday ? '<span class="wkp-today">Today</span>' : "") + "</div>" +
+          '<button class="wkp-add" data-action="plan-add" data-date="' + dateISO + '" title="' + (total ? "Add another workout" : "Plan a workout") + '">' + plusLabel + "</button></div>" +
+        (!total ? '<div class="wkp-usual">' + (hint ? "Usual: " + escapeHtml(hint) : "Nothing planned") + "</div>" : "");
 
-      function entryRow(color, g, name, sub, actions) {
-        return '<div class="item-row"><div class="item-display" style="padding-left:14px;">' +
-          '<span class="item-bar" style="background:' + color + ';"></span>' +
-          '<span class="item-glyph" style="color:' + color + ';">' + g + "</span>" +
-          '<div class="item-main"><div class="item-name" style="font-size:14px;">' + escapeHtml(name) + '</div><div class="item-sub">' + sub + "</div></div>" +
-          '<div class="item-actions">' + actions + "</div></div></div>";
-      }
       loggedForDay.forEach(function (it) {
         var lc = categoryById(WORKOUT_CATEGORIES, it.category);
-        html += entryRow(lc.color, lc.glyph, it.name, "logged", '<button class="icon-btn" data-action="plan-view" data-id="' + it.id + '" title="View">›</button>');
+        html += '<div class="wkp-entry logged"><span class="wkp-done" title="Logged">&#10003;</span>' +
+          '<span class="wkp-glyph" style="color:' + lc.color + ';">' + lc.glyph + "</span>" +
+          '<div class="wkp-name">' + escapeHtml(it.name) + ' <span class="wkp-tag">Logged</span></div>' +
+          '<div class="wkp-acts"><button class="icon-btn" data-action="plan-view" data-id="' + it.id + '" title="View">&rsaquo;</button></div></div>';
       });
       plans.forEach(function (pl) {
         var pc = categoryById(WORKOUT_CATEGORIES, pl.category);
-        html += entryRow(pc.color, pc.glyph, pl.name, "planned",
-          '<input type="checkbox" class="plan-check" data-action="plan-start" data-date="' + dateISO + '" data-pid="' + pl.id + '" title="Check off as completed" style="width:18px;height:18px;accent-color:' + accent + ';cursor:pointer;margin-right:2px;" />' +
-          '<button class="icon-btn" data-action="plan-edit" data-date="' + dateISO + '" data-pid="' + pl.id + '" title="Edit">✎</button>' +
-          '<button class="icon-btn" data-action="plan-remove" data-date="' + dateISO + '" data-pid="' + pl.id + '" title="Remove">✕</button>');
+        html += '<div class="wkp-entry">' +
+          '<input type="checkbox" class="plan-check wkp-check" data-action="plan-start" data-date="' + dateISO + '" data-pid="' + pl.id + '" title="Check off as completed" style="accent-color:' + accent + ';" />' +
+          '<span class="wkp-glyph" style="color:' + pc.color + ';">' + pc.glyph + "</span>" +
+          '<div class="wkp-name">' + escapeHtml(pl.name) + "</div>" +
+          '<div class="wkp-acts"><button class="icon-btn" data-action="plan-edit" data-date="' + dateISO + '" data-pid="' + pl.id + '" title="Edit">&#9998;</button>' +
+          '<button class="icon-btn" data-action="plan-remove" data-date="' + dateISO + '" data-pid="' + pl.id + '" title="Remove">&#10005;</button></div></div>';
         if (planEditingDay === dateISO && planEditingId === pl.id) html += '<div id="wkPlanFormSlot">' + planFormHtml(dateISO, dk) + "</div>";
       });
       if (planEditingDay === dateISO && !planEditingId) html += '<div id="wkPlanFormSlot">' + planFormHtml(dateISO, dk) + "</div>";
-      return html;
+      return html + "</div>";
     }
 
     // Opens right under the day that was tapped (it used to render below the
@@ -11220,7 +11269,7 @@ async function renderWorkoutsTab(root) {
           return '<button class="pill" data-plan-template="' + t.id + '" style="border-color:' + tc.color + ';color:' + tc.color + ';">' + tc.glyph + " " + escapeHtml(t.name) + "</button>";
         }).join("") + "</div>" :
         '<div style="color:var(--text-3);font-size:12px;margin-bottom:12px;">No templates yet — add some under Templates, or type a name below.</div>';
-      return '<div style="padding:14px 16px;border-bottom:1px solid var(--border-2);">' +
+      return '<div style="padding:12px 0 2px;margin-top:8px;border-top:1px solid var(--border-2);">' +
         tplHtml +
         '<div style="color:var(--text-3);font-size:12px;margin-bottom:6px;">Or something else</div>' +
         '<div class="pills" id="wkPlanCatPills" style="margin-bottom:10px;">' + WORKOUT_CATEGORIES.map(function (c) {
@@ -11236,7 +11285,7 @@ async function renderWorkoutsTab(root) {
 
     bodyEl.innerHTML =
       '<div style="color:var(--text-3);font-size:12px;margin-bottom:12px;">Plan what you’re training this week. Set your usual recurring split in <a href="#" id="wkPlanSplitLink" style="color:' + accent + ';">Calendar &amp; Splits</a>.</div>' +
-      '<div class="list-card" style="margin-bottom:16px;">' + weekDates.map(function (dISO, i) { return dayRowHtml(dISO, dayKeys[i]); }).join("") + "</div>";
+      '<div class="wkp-week">' + weekDates.map(function (dISO, i) { return dayRowHtml(dISO, dayKeys[i]); }).join("") + "</div>";
     var _slot = document.getElementById("wkPlanFormSlot");
     if (_slot && planScrollToForm) { planScrollToForm = false; try { _slot.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { _slot.scrollIntoView(); } }
 
