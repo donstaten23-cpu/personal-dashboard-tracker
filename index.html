@@ -1004,6 +1004,10 @@
   .ps-amt { font-size: inherit; color: inherit; background: none; border: 0; border-bottom: 1px dashed var(--text-3); padding: 0 0 1px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .ps-amt.adj { color: #D9A441; border-bottom-color: #D9A441; }
   .ps-bill.editing { display: block; }
+  .ps-bill .d { width: 46px; }
+  .ps-chk { width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--text-3); background: none; padding: 0; cursor: pointer; color: #fff; font-size: 13px; line-height: 1; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+  .ps-chk.done { background: #5BAE7A; border-color: #5BAE7A; }
+  .ps-bill.paid { opacity: .7; }
 
 
   /* Paychecks section */
@@ -6060,6 +6064,7 @@ async function renderSpendTab(root, cfg) {
   if (!data.billMoves || typeof data.billMoves !== "object") data.billMoves = {};
   if (!data.billOverrides || typeof data.billOverrides !== "object") data.billOverrides = {}; // amounts changed for one paycheck only
   if (!data.varyingBills || typeof data.varyingBills !== "object") data.varyingBills = {};   // bills flagged "amount may vary" (plan only)
+  if (!data.paidBills || typeof data.paidBills !== "object") data.paidBills = {};            // bills already paid, by paycheck-plan occurrence
   if (!data.payOverrides || typeof data.payOverrides !== "object") data.payOverrides = {};
   // A free-text note per paycheck date (YYYY-MM-DD -> text).
   if (!data.payNotes || typeof data.payNotes !== "object") data.payNotes = {};
@@ -6837,26 +6842,33 @@ async function renderSpendTab(root, cfg) {
       });
     });
     pays.sort(function (x, y) { return x.date - y.date; });
-    var bills = [];
+    var bills = [], paidList = [], paidMap = data.paidBills || {};
+    var addBill = function (bl) { if (bl.paid) paidList.push(bl); else bills.push(bl); };
     (data.items || []).forEach(function (it) {
       if (it.category === "savings" || it.dueDay === "" || it.dueDay == null || !mine(it.owner || "")) return;
       var day = Number(it.dueDay), amt = Number(it.amount) || 0;
       var one = isOnePerPaycheck(it);
-      if (day < today.getDate() && !isCurrentlyPaid(it)) bills.push({ name: it.name, amount: amt, date: today, overdue: true, onePer: one, vid: it.id, key: it.id + "@" + isoOf(today) });
-      monthlyDates(day, today, end).forEach(function (d) {
-        if (d.getTime() === today.getTime() && isCurrentlyPaid(it)) return;
-        bills.push({ name: it.name, amount: amt, date: d, onePer: one, vid: it.id, key: it.id + "@" + isoOf(d) });
+      // This month's due date has passed and it was not paid: it still has to come out of the next paycheck.
+      if (day < today.getDate()) {
+        var okey = it.id + "@" + isoOf(new Date(today.getFullYear(), today.getMonth(), day));
+        addBill({ name: it.name, amount: amt, date: today, overdue: true, onePer: one, vid: it.id, key: okey, current: true, paid: isCurrentlyPaid(it) || !!paidMap[okey] });
+      }
+      monthlyDates(day, today, end).forEach(function (d, idx) {
+        var key = it.id + "@" + isoOf(d);
+        // The first upcoming due date is the one the Bills tab's paid mark refers to.
+        var cur = idx === 0 && day >= today.getDate();
+        addBill({ name: it.name, amount: amt, date: d, onePer: one, vid: it.id, key: key, current: cur, paid: !!paidMap[key] || (cur && isCurrentlyPaid(it)) });
       });
     });
     (data.oneTimeBills || []).forEach(function (ob) {
       var d = dateOfISO(ob.date);
       if (!d || d < today || d > end || !mine(ob.owner || "")) return;
-      bills.push({ name: ob.name, amount: Number(ob.amount) || 0, date: d, oneTime: true, id: ob.id, vid: "one-" + ob.id, key: "one-" + ob.id });
+      addBill({ name: ob.name, amount: Number(ob.amount) || 0, date: d, oneTime: true, id: ob.id, vid: "one-" + ob.id, key: "one-" + ob.id, paid: !!paidMap["one-" + ob.id] });
     });
     bills.sort(function (x, y) { return x.date - y.date; });
     // An amount changed for one paycheck only (interest that varies, a bill that came in different).
     // It lives in data.billOverrides, so the bill on the Bills tab keeps its usual amount.
-    bills.forEach(function (bl) {
+    bills.concat(paidList).forEach(function (bl) {
       var adj = data.billOverrides ? data.billOverrides[bl.key] : undefined;
       if (adj !== undefined && adj !== null && adj !== "" && !isNaN(Number(adj))) { bl.usual = bl.amount; bl.amount = Number(adj); bl.adjusted = true; }
       // Flagged "amount may vary": shown as an estimate until you enter the real amount.
@@ -6874,6 +6886,12 @@ async function renderSpendTab(root, cfg) {
     periods.forEach(function (pd, i) {
       var cap = new Date(pd.date.getFullYear(), pd.date.getMonth(), pd.date.getDate() + 34);
       pd.end = i + 1 < periods.length ? new Date(periods[i + 1].date.getFullYear(), periods[i + 1].date.getMonth(), periods[i + 1].date.getDate() - 1) : (cap < end ? cap : end);
+    });
+    // Bills that are already paid are not counted against a paycheck, but stay listed under it so they can be un-marked.
+    paidList.sort(function (x, y) { return x.date - y.date; }).forEach(function (bl) {
+      var host = null;
+      periods.forEach(function (pd) { if (pd.date <= bl.date) host = pd; });
+      if (host && bl.date <= host.end) (host.paid || (host.paid = [])).push(bl);
     });
     var head = [], tail = [];
     bills.forEach(function (bl) {
@@ -7268,7 +7286,7 @@ async function renderSpendTab(root, cfg) {
               (pay.overridden ? '<button class="small-btn" data-ps="pay-usual" data-key="' + escapeHtml(pay.key) + '" style="' + ghost + '">Back to usual ' + stripExact(pay.usual) + '</button>' : "") + '</div></div>';
         }).join("") +
         '<div class="ps-lab">Bills in this stretch</div>' +
-        '<div style="font-size:12px;color:var(--text-3);margin:-2px 0 6px;">Tap an amount to change it for this paycheck only. Your Bills tab stays the same.</div>' +
+        '<div style="font-size:12px;color:var(--text-3);margin:-2px 0 6px;">Already paid one? Tap its circle. Tap an amount to change it for this paycheck only (the amount on the Bills tab stays the same).</div>' +
         (sel.bills.length ? sel.bills.map(function (b) {
           if (b.key && stripBillEdit === b.key) {
             var usualAmt = b.adjusted ? b.usual : b.amount;
@@ -7281,11 +7299,15 @@ async function renderSpendTab(root, cfg) {
               '<div style="font-size:12px;color:var(--text-3);margin-top:6px;">The bill stays at ' + stripExact(usualAmt) + ' on your Bills tab.</div></div></div>';
           }
           var opts = '<option value="">Move&hellip;</option>' + plan.periods.map(function (pd) { return '<option value="' + isoOf(pd.date) + '">' + escapeHtml(fmtShort(pd.date)) + '</option>'; }).join("") + (b.movedByUser ? '<option value="__usual">Usual</option>' : "");
-          return '<div class="ps-bill"><span class="d">' + (b.overdue ? '<span style="color:#D9667A;">Overdue</span>' : b.allowance ? "Budget" : fmtShort(b.date)) + '</span>' +
+          return '<div class="ps-bill">' + (b.key ? '<button type="button" class="ps-chk" data-ps="bill-paid" data-key="' + escapeHtml(b.key) + '" aria-label="Mark ' + escapeHtml(b.name) + ' as paid" title="Already paid? Tap to mark it paid"></button>' : '<span style="width:24px;flex-shrink:0;"></span>') + '<span class="d">' + (b.overdue ? '<span style="color:#D9667A;">Overdue</span>' : b.allowance ? "Budget" : fmtShort(b.date)) + '</span>' +
             '<span class="n">' + escapeHtml(b.name) + (b.who ? " (" + escapeHtml(personLabel(b.who)) + ")" : "") + (b.movedByUser ? ' <span class="plan-tag">moved</span>' : "") + (b.adjusted ? ' <span class="plan-tag" title="Usual ' + escapeHtml(stripExact(b.usual)) + '">adjusted</span>' : (b.varies ? ' <span class="plan-tag">may vary</span>' : "")) + '</span>' +
             (b.key ? '<button type="button" class="mono ps-amt' + (b.adjusted ? " adj" : "") + '" data-ps="bill-edit" data-key="' + escapeHtml(b.key) + '" title="Change the amount for this paycheck only">' + ((b.varies && !b.adjusted) ? "~" : "") + stripExact(b.amount) + '</button>' : '<span class="mono">' + stripExact(b.amount) + '</span>') +
             (b.key ? '<select class="edit-select" data-ps-move="' + escapeHtml(b.key) + '" aria-label="Move this bill to another paycheck">' + opts + '</select>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
+        (sel.paid && sel.paid.length ? '<div class="ps-lab">Paid already (not counted above)</div>' + sel.paid.map(function (b) {
+          return '<div class="ps-bill paid"><button type="button" class="ps-chk done" data-ps="bill-paid" data-key="' + escapeHtml(b.key) + '" aria-label="Mark ' + escapeHtml(b.name) + ' as not paid" title="Tap to undo">&#10003;</button>' +
+            '<span class="d">' + (b.overdue ? "Overdue" : fmtShort(b.date)) + '</span><span class="n"><s>' + escapeHtml(b.name) + '</s> <span class="plan-tag">paid</span></span><span class="mono">' + stripExact(b.amount) + '</span></div>';
+        }).join("") : "") +
         '</div>';
     }
 
@@ -7349,6 +7371,23 @@ async function renderSpendTab(root, cfg) {
     save(); refreshPay();
   }
 
+  // Mark a bill paid (or not) from the paycheck plan. The bill's next due date is also marked on the
+  // Bills tab (the same date its swipe-to-pay uses), so the two never disagree.
+  function stripTogglePaid(key) {
+    var found = null;
+    buildPlan(personsInView(), 3).periods.forEach(function (pd) { pd.bills.concat(pd.paid || []).forEach(function (b) { if (b.key === key) found = b; }); });
+    if (!found) return;
+    var item = found.vid && !/^one-/.test(found.vid) ? (data.items || []).find(function (it) { return it.id === found.vid; }) : null;
+    if (found.paid) {
+      delete data.paidBills[key];
+      if (item && found.current) item.paidOn = "";
+    } else {
+      data.paidBills[key] = todayISO();
+      if (item && found.current) item.paidOn = todayISO();
+    }
+    save(); refreshPay(); renderDynamic();
+  }
+
   // Save a bill's amount for one paycheck only. The bill itself (Bills tab) is never touched.
   function stripSaveBill(key) {
     var input = document.querySelector('#payStrip [data-ps-bamt]');
@@ -7382,6 +7421,7 @@ async function renderSpendTab(root, cfg) {
         save(); refreshPay(); return;
       }
       if (act === "est-toggle") { var box = b.closest(".ps-pay").querySelector(".ps-est"); box.classList.toggle("open"); if (box.classList.contains("open")) stripEstUpdate(b.closest(".ps-pay"), false); return; }
+      if (act === "bill-paid") { stripTogglePaid(b.getAttribute("data-key")); return; }
       if (act === "bill-edit") { stripBillEdit = b.getAttribute("data-key"); renderPayStrip(); var bi = el.querySelector("[data-ps-bamt]"); if (bi) { bi.focus(); bi.select(); } return; }
       if (act === "bill-cancel") { stripBillEdit = null; renderPayStrip(); return; }
       if (act === "bill-reset") { delete data.billOverrides[b.getAttribute("data-key")]; stripBillEdit = null; save(); refreshPay(); return; }
