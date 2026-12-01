@@ -1538,6 +1538,17 @@
   .wkp-entry.logged .wkp-name { color: var(--text-2); }
   .wkp-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: #5BAE7A; border: 1px solid color-mix(in srgb, #5BAE7A 50%, transparent); border-radius: 999px; padding: 0 7px; margin-left: 4px; vertical-align: 1px; }
   .wkp-acts { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  /* Workouts > Log: the same cards, one per day */
+  .wkl-list { margin-bottom: 12px; }
+  .wkl-open { cursor: pointer; }
+  .wkl-meta { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-3); margin-top: 2px; line-height: 1.4; }
+  .wkl-notes { font-style: italic; }
+  .wkl-count { font-size: 12px; font-weight: 500; color: var(--text-3); }
+  .wkl-month { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-1); margin: 16px 2px 10px; }
+  .wkl-mh { padding: 14px 2px 10px !important; border: 0 !important; }
+  .wkl-mlabel { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-1); }
+  .wkl-edit { padding: 8px 0 2px; margin-top: 8px; border-top: 1px solid var(--border-2); }
+  .wkl-edit .item-edit { padding: 0; }
 </style>
 <script>
   // Apply the last-used theme before first paint (mirrored by applySettings),
@@ -10420,7 +10431,7 @@ async function renderWorkoutsTab(root) {
         '<div class="form-actions"><span class="error-text" id="wkFormError"></span><button class="add-btn" id="wkAddBtn" style="background:' + accent + ';">+ Add</button></div>' +
       "</div>" +
       '<div class="sort-row"><span class="entry-count mono" id="wkEntryCount"></span><div class="sort-toggle"><button class="sort-btn active" id="wkSortDate">By date</button><button class="sort-btn" id="wkSortCat">By type</button></div></div>' +
-      '<div class="list-card" id="wkList"></div>' +
+      '<div class="wkl-list" id="wkList"></div>' +
       '<div class="footer-row"><span class="footer-label">Total logged</span><span class="footer-total mono" id="wkFooterTotal"></span></div>' +
       '<div class="bottom-row"><button class="link-btn" id="wkResetBtn" style="color:var(--text-2);">Clear this tab</button></div>';
 
@@ -10778,11 +10789,12 @@ async function renderWorkoutsTab(root) {
       return y === new Date().getFullYear() ? label : label + " " + y;
     }
 
-    function renderWorkoutRowHtml(item) {
+    // One workout as a line inside a day card (same look as the This Week planner).
+    function logEntryHtml(item) {
       var cat = categoryById(WORKOUT_CATEGORIES, item.category);
       if (item.id === editRowId) {
         var f = editRowForm;
-        return '<div class="item-row"><div class="item-edit">' +
+        return '<div class="wkl-edit"><div class="item-edit">' +
           '<div class="edit-line">' +
           '<select class="edit-select" data-edit="category">' + WORKOUT_CATEGORIES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === f.category ? " selected" : "") + ">" + escapeHtml(c.label) + "</option>"; }).join("") + "</select>" +
           '<input class="edit-input grow" data-edit="name" placeholder="Name" value="' + escapeHtml(f.name) + '" />' +
@@ -10792,24 +10804,49 @@ async function renderWorkoutsTab(root) {
           '<input class="edit-input amt" type="number" min="0" data-edit="duration" placeholder="Minutes" value="' + escapeHtml(f.duration) + '" />' +
           '<input class="edit-input grow" data-edit="notes" placeholder="Notes" value="' + escapeHtml(f.notes) + '" />' +
           (editRowError ? '<span class="error-text">' + escapeHtml(editRowError) + "</span>" : "") +
-          '<button class="icon-btn" data-action="save-row" style="color:' + accent + ';">\u2713</button>' +
-          '<button class="icon-btn" data-action="cancel-row">\u2715</button>' +
+          '<button class="icon-btn" data-action="save-row" style="color:' + accent + ';">✓</button>' +
+          '<button class="icon-btn" data-action="cancel-row">✕</button>' +
           "</div></div></div>";
       }
       var lifts = item.lifts || [];
-      var liftSummary = lifts.length > 0 ? lifts.length + (lifts.length === 1 ? " lift logged" : " lifts logged") : "no lifts logged";
       var cal = estimateCalories(item, currentBodyWeight());
-      var displayRow = '<div class="item-display">' +
-        '<span class="item-bar" style="background:' + cat.color + ';"></span>' +
-        '<span class="item-glyph" style="color:' + cat.color + ';">' + cat.glyph + "</span>" +
-        '<div class="item-main" data-action="view-workout" data-id="' + item.id + '" style="cursor:pointer;"><div class="item-name">' + escapeHtml(item.name) + "</div>" +
-        '<div class="item-sub">' + formatDateShort(item.date) + (item.duration !== "" && item.duration != null ? " \u00B7 " + item.duration + " min" : "") + (cal ? " \u00B7 ~" + cal + " cal" : "") + " \u00B7 " + liftSummary + (item.notes ? " \u00B7 " + escapeHtml(item.notes) : "") + "</div></div>" +
-        '<div class="item-actions">' +
-        '<button class="icon-btn" data-action="view-workout" data-id="' + item.id + '" title="View workout">\u203A</button>' +
-        '<button class="icon-btn" data-action="edit" data-id="' + item.id + '">\u270E</button>' +
-        '<button class="icon-btn" data-action="delete" data-id="' + item.id + '">\u2715</button></div>' +
+      var bits = [];
+      if (lifts.length) bits.push(lifts.length + (lifts.length === 1 ? " lift" : " lifts"));
+      else if (item.category === "strength") bits.push("no lifts logged");
+      if (item.duration !== "" && item.duration != null) bits.push(item.duration + " min");
+      if (cal) bits.push("~" + cal + " cal");
+      return '<div class="wkp-entry">' +
+        '<span class="wkp-glyph" style="color:' + cat.color + ';">' + cat.glyph + "</span>" +
+        '<div class="wkp-name wkl-open" data-action="view-workout" data-id="' + item.id + '">' + escapeHtml(item.name) +
+          (bits.length ? '<span class="wkl-meta">' + escapeHtml(bits.join(" · ")) + "</span>" : "") +
+          (item.notes ? '<span class="wkl-meta wkl-notes">' + escapeHtml(item.notes) + "</span>" : "") + "</div>" +
+        '<div class="wkp-acts">' +
+          '<button class="icon-btn" data-action="view-workout" data-id="' + item.id + '" title="View workout">›</button>' +
+          '<button class="icon-btn" data-action="edit" data-id="' + item.id + '" title="Edit">✎</button>' +
+          '<button class="icon-btn" data-action="delete" data-id="' + item.id + '" title="Delete">✕</button></div>' +
         "</div>";
-      return '<div class="item-row">' + displayRow + "</div>";
+    }
+
+    // One card per day, with that day's workouts inside it.
+    function logDayCardHtml(dateISO, items) {
+      var isToday = dateISO && dateISO === todayISO();
+      var d = dateISO ? new Date(dateISO + "T00:00:00") : null;
+      var dow = d && !isNaN(d.getTime()) ? d.toLocaleDateString("en-US", { weekday: "long" }) : "No date";
+      return '<div class="wkp-day' + (isToday ? " today" : "") + '">' +
+        '<div class="wkp-head"><div class="wkp-when"><span class="wkp-dow">' + escapeHtml(dow) + "</span>" +
+          (dateISO ? '<span class="wkp-date">' + escapeHtml(formatDateShort(dateISO)) + "</span>" : "") +
+          (isToday ? '<span class="wkp-today">Today</span>' : "") + "</div>" +
+          (items.length > 1 ? '<span class="wkl-count">' + items.length + " workouts</span>" : "") + "</div>" +
+        items.map(logEntryHtml).join("") + "</div>";
+    }
+    function logCardsHtml(items) {
+      var days = [], byDate = {};
+      items.forEach(function (it) {
+        var k = it.date || "";
+        if (!byDate[k]) { byDate[k] = { date: k, items: [] }; days.push(byDate[k]); }
+        byDate[k].items.push(it);
+      });
+      return '<div class="wkp-week">' + days.map(function (g) { return logDayCardHtml(g.date, g.items); }).join("") + "</div>";
     }
 
     function renderList() {
@@ -10821,10 +10858,16 @@ async function renderWorkoutsTab(root) {
         return;
       }
 
-      // Category sort stays a flat list \u2014 month grouping only makes sense for the
-      // chronological (by date) view.
+      // By type: a section per kind of workout (month folding only makes sense chronologically).
       if (sortBy !== "date") {
-        listEl.innerHTML = sorted.map(renderWorkoutRowHtml).join("");
+        var secs = [], byCat = {};
+        sorted.forEach(function (it) {
+          if (!byCat[it.category]) { byCat[it.category] = { cat: categoryById(WORKOUT_CATEGORIES, it.category), items: [] }; secs.push(byCat[it.category]); }
+          byCat[it.category].items.push(it);
+        });
+        listEl.innerHTML = secs.map(function (sec) {
+          return '<div class="wkl-month"><span style="color:' + sec.cat.color + ';">' + sec.cat.glyph + "</span><span>" + escapeHtml(sec.cat.label) + '</span><span class="wkl-count">' + sec.items.length + "</span></div>" + logCardsHtml(sec.items);
+        }).join("");
         return;
       }
 
@@ -10836,20 +10879,20 @@ async function renderWorkoutsTab(root) {
         byKey[key].items.push(item);
       });
 
-      // Only the current month starts open \u2014 everything else (past or, rarely,
+      // Only the current month starts open — everything else (past or, rarely,
       // future-dated) starts folded, since that's what "already passed" means here.
       var curKey = _wkMonthKey(todayISO());
       if (!openMonthKeys) openMonthKeys = new Set([curKey]);
 
-      listEl.innerHTML = groups.map(function (g, gi) {
+      listEl.innerHTML = groups.map(function (g) {
         var isOpen = openMonthKeys.has(g.key);
-        return '<div class="collapse-header' + (isOpen ? " open" : "") + '" data-month-toggle="' + g.key + '" style="padding:10px 0;' + (gi > 0 ? "border-top:1px solid var(--border-2);" : "") + '">' +
-            '<div class="collapse-header-left"><span class="gauge-label mono" style="color:var(--text-1);">' + escapeHtml(_wkMonthLabel(g.key)) + '</span>' +
-              '<span style="color:var(--text-3);font-size:12px;">' + g.items.length + (g.items.length === 1 ? " workout" : " workouts") + "</span></div>" +
-            '<span class="collapse-chevron">\u25B8</span>' +
+        return '<div class="collapse-header wkl-mh' + (isOpen ? " open" : "") + '" data-month-toggle="' + g.key + '">' +
+            '<div class="collapse-header-left"><span class="wkl-mlabel">' + escapeHtml(_wkMonthLabel(g.key)) + '</span>' +
+              '<span class="wkl-count">' + g.items.length + (g.items.length === 1 ? " workout" : " workouts") + "</span></div>" +
+            '<span class="collapse-chevron">▸</span>' +
           "</div>" +
           '<div class="collapse-body' + (isOpen ? " open" : "") + '" data-month-body="' + g.key + '">' +
-            '<div class="collapse-body-inner" style="padding-top:0;">' + g.items.map(renderWorkoutRowHtml).join("") + "</div>" +
+            '<div class="collapse-body-inner" style="padding-top:0;padding-bottom:6px;">' + logCardsHtml(g.items) + "</div>" +
           "</div>";
       }).join("");
 
