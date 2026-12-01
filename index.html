@@ -980,8 +980,11 @@
   .plan-net { font-weight: 700; color: var(--text-1); border-top: 1px dashed var(--border-2); margin-top: 6px; }
   .plan-add { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-2); }
   /* Budget > Overview: the next few paychecks side by side */
-  .ps-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .ps-col { text-align: left; font: inherit; color: var(--text-1); background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; padding: 9px 7px 10px; cursor: pointer; min-width: 0; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .ps-cols { display: flex; gap: 6px; position: relative; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .ps-cols::-webkit-scrollbar { display: none; }
+  .ps-swipe { text-align: center; font-size: 11.5px; color: var(--text-3); margin-top: 6px; }
+  .ps-col { flex: 0 0 calc((100% - 12px) / 3.25); scroll-snap-align: start; text-align: left; font: inherit; color: var(--text-1); background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; padding: 9px 7px 10px; cursor: pointer; min-width: 0; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  @media (min-width: 700px) { .ps-col { flex-basis: calc((100% - 24px) / 5.25); } }
   .ps-col.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .ps-col.tent { border-style: dashed; }
   .ps-date { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; }
@@ -7235,6 +7238,8 @@ async function renderSpendTab(root, cfg) {
      from hours, and any bill can be moved to a different paycheck. */
   var stripBillEdit = null; // the bill (this paycheck's copy) whose amount is being changed
   var stripBusy = false; // true while the paid animation is playing
+  var STRIP_MAX = 12;    // paychecks shown in the strip (swipe sideways)
+  function stripPlan() { return buildPlan(personsInView(), 6); }
   var stripSel = null, stripAddOpen = false, stripAddForm = { person: "me", date: "", amount: "", tentative: true }, stripErr = "";
   function stripPayRecord(id) { return (data.payPeriods || []).filter(function (x) { return x.id === id; })[0]; }
   function stripDateLabel(d) { return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }); }
@@ -7245,7 +7250,7 @@ async function renderSpendTab(root, cfg) {
   function renderPayStrip() {
     var el = document.getElementById("payStrip");
     if (!el) return;
-    var plan = buildPlan(personsInView(), 3), periods = plan.periods.slice(0, 3);
+    var plan = stripPlan(), periods = plan.periods.slice(0, STRIP_MAX);
     var target = Math.max(0, Number(data.saveTarget) || 0);
     var html = '<div class="gauge-top"><span class="gauge-label mono">NEXT PAYCHECKS</span>' +
       '<button class="link-btn" data-ps="goto" style="color:' + cfg.accent + ';">All paychecks &rarr;</button></div>';
@@ -7280,7 +7285,8 @@ async function renderSpendTab(root, cfg) {
         '<div class="ps-left mono" data-num="left" data-val="' + pd.left + '" data-pre="' + (est2 ? "~" : "") + '" style="color:' + (pd.left < 0 ? "#FF8A5C" : "#5BAE7A") + ';">' + (est2 ? "~" : "") + stripMoney(pd.left) + '</div>' +
         (target > 0 ? '<div class="ps-save" style="color:' + (short <= 0 ? "#5BAE7A" : "#FF8A5C") + ';">' + (short <= 0 ? "&#10003; Can save " + stripMoney(target) : "Short " + stripMoney(short)) + '</div>' : "") +
       '</button>';
-    }).join("") + '</div>';
+    }).join("") + '</div>' +
+      (periods.length > 3 ? '<div class="ps-swipe">&larr; swipe for more &rarr; &middot; ' + periods.length + ' paychecks</div>' : "");
 
     // The details for the tapped paycheck.
     var sel = stripSel ? periods.filter(function (pd) { return isoOf(pd.date) === stripSel; })[0] : null;
@@ -7334,7 +7340,17 @@ async function renderSpendTab(root, cfg) {
       '<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);">Save at least <input class="small-input" type="number" inputmode="decimal" min="0" step="1" data-ps-target placeholder="$ 50" value="' + (target ? target : "") + '" style="width:84px;" /> from each paycheck</label>' +
       (stripAddOpen ? "" : '<button class="link-btn" data-ps="add-open" style="color:' + cfg.accent + ';margin-left:auto;">+ Add a paycheck</button>') + '</div>';
     if (stripAddOpen) html += addForm();
+    var oldCols = el.querySelector(".ps-cols"), keepLeft = oldCols ? oldCols.scrollLeft : 0;
     el.innerHTML = html;
+    var newCols = el.querySelector(".ps-cols");
+    if (newCols) {
+      newCols.scrollLeft = keepLeft;
+      var selCol = newCols.querySelector(".ps-col.sel");
+      if (selCol) {
+        if (selCol.offsetLeft < newCols.scrollLeft) newCols.scrollLeft = Math.max(0, selCol.offsetLeft - 4);
+        else if (selCol.offsetLeft + selCol.offsetWidth > newCols.scrollLeft + newCols.clientWidth) newCols.scrollLeft = selCol.offsetLeft + selCol.offsetWidth - newCols.clientWidth + 4;
+      }
+    }
     // Show the estimate for any open estimate rows.
     el.querySelectorAll(".ps-est.open").forEach(function (box) { stripEstUpdate(box.closest(".ps-pay"), false); });
   }
@@ -7394,7 +7410,7 @@ async function renderSpendTab(root, cfg) {
      then the column's Bills and Left count to their new values. ---- */
   function stripSnapshot() {
     var snap = {};
-    buildPlan(personsInView(), 3).periods.slice(0, 3).forEach(function (pd) { snap[isoOf(pd.date)] = { bills: pd.billsTotal, left: pd.left }; });
+    stripPlan().periods.slice(0, STRIP_MAX).forEach(function (pd) { snap[isoOf(pd.date)] = { bills: pd.billsTotal, left: pd.left }; });
     return snap;
   }
   function stripBurst(btn) {
@@ -7458,7 +7474,7 @@ async function renderSpendTab(root, cfg) {
   // Bills tab (the same date its swipe-to-pay uses), so the two never disagree.
   function stripTogglePaid(key) {
     var found = null;
-    buildPlan(personsInView(), 3).periods.forEach(function (pd) { pd.bills.concat(pd.paid || []).forEach(function (b) { if (b.key === key) found = b; }); });
+    stripPlan().periods.forEach(function (pd) { pd.bills.concat(pd.paid || []).forEach(function (b) { if (b.key === key) found = b; }); });
     if (!found) return;
     var item = found.vid && !/^one-/.test(found.vid) ? (data.items || []).find(function (it) { return it.id === found.vid; }) : null;
     if (found.paid) {
@@ -7477,7 +7493,7 @@ async function renderSpendTab(root, cfg) {
     var n = input && input.value !== "" ? Number(input.value) : NaN;
     if (isNaN(n) || n < 0) { if (input) input.focus(); return; }
     var usual = null, vid = null;
-    buildPlan(personsInView(), 3).periods.forEach(function (pd) { pd.bills.forEach(function (b) { if (b.key === key) { usual = b.adjusted ? b.usual : b.amount; vid = b.vid; } }); });
+    stripPlan().periods.forEach(function (pd) { pd.bills.forEach(function (b) { if (b.key === key) { usual = b.adjusted ? b.usual : b.amount; vid = b.vid; } }); });
     if (usual !== null && Math.abs(n - usual) < 0.005) delete data.billOverrides[key]; else data.billOverrides[key] = n;
     var varEl = document.querySelector('#payStrip [data-ps-bvar]');
     if (varEl && vid) { if (varEl.checked) data.varyingBills[vid] = true; else delete data.varyingBills[vid]; }
