@@ -6860,8 +6860,15 @@ async function renderSpendTab(root, cfg) {
     // With paychecks picked by date there's no "next paycheck" after the last one,
     // so the last period covers at most five weeks; bills after that are listed
     // separately as not covered yet.
+    // The last paycheck only covers about as long as your usual gap between paychecks
+    // (two weeks if you are paid every two weeks), so it does not swallow a whole month.
+    var lastGap = 34;
+    if (periods.length > 1) {
+      var pa = periods[periods.length - 2].date, pb2 = periods[periods.length - 1].date;
+      lastGap = Math.min(34, Math.max(7, Math.round((pb2 - pa) / 86400000) - 1));
+    }
     periods.forEach(function (pd, i) {
-      var cap = new Date(pd.date.getFullYear(), pd.date.getMonth(), pd.date.getDate() + 34);
+      var cap = new Date(pd.date.getFullYear(), pd.date.getMonth(), pd.date.getDate() + lastGap);
       pd.end = i + 1 < periods.length ? new Date(periods[i + 1].date.getFullYear(), periods[i + 1].date.getMonth(), periods[i + 1].date.getDate() - 1) : (cap < end ? cap : end);
     });
     // Bills that are already paid are not counted against a paycheck, but stay listed under it so they can be un-marked.
@@ -7086,6 +7093,15 @@ async function renderSpendTab(root, cfg) {
             (b.oneTime ? '<button type="button" class="icon-btn plan-x" data-ps="onetime-del" data-id="' + escapeHtml(String(b.id)) + '" aria-label="Delete one-time bill" title="Delete this one-time bill">\u2715</button>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
         (function () {
+          var lastPd = plan.periods[plan.periods.length - 1];
+          if (!lastPd || lastPd !== sel || !plan.tail.length) return "";
+          var nextD = new Date(sel.end.getFullYear(), sel.end.getMonth(), sel.end.getDate() + 1);
+          var soon = plan.tail.slice(0, 4).map(function (t) { return escapeHtml(t.name); }).join(", ");
+          return '<div class="ps-uncovered" style="margin-top:10px;padding:12px;border:1px solid #FF8A5C;border-radius:12px;"><div class="ps-dtitle">Not covered yet</div>' +
+            '<div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px;">This is your last paycheck in the plan, so it only covers through ' + escapeHtml(fmtShort(sel.end)) + '. Bills after that (' + soon + (plan.tail.length > 4 ? "\u2026" : "") + ') are not on any paycheck yet.</div>' +
+            '<button class="small-btn" data-ps="tool" data-tool="add" data-next="' + isoOf(nextD) + '" style="background:' + cfg.accent + ';">+ Add your next paychecks</button></div>';
+        })() +
+        (function () {
           if (!stripHere.open) return '<button type="button" class="link-btn" data-ps="here-toggle" style="color:' + cfg.accent + ';margin-top:8px;">+ Add a bill to this paycheck</button>';
           var billOpts = '<option value="">Something else&hellip;</option>' + (data.items || []).filter(function (it) { return it.category !== "savings"; }).map(function (it) { return '<option value="' + escapeHtml(String(it.id)) + '"' + (stripHere.pick === String(it.id) ? " selected" : "") + '>' + escapeHtml(it.name) + '</option>'; }).join("");
           return '<div class="ps-detail" style="margin-top:10px;"><div class="ps-dtitle">Add a bill to this paycheck</div>' +
@@ -7295,7 +7311,7 @@ async function renderSpendTab(root, cfg) {
       if (act === "tool") {
         var tl = b.getAttribute("data-tool"); stripTool = stripTool === tl ? null : tl; stripErr = "";
         var viewP = (data.spendView || "me") === "partner" ? "partner" : "me";
-        if (stripTool === "add") stripAddForm.person = viewP;
+        if (stripTool === "add") { stripAddForm.person = viewP; if (b.getAttribute("data-next")) { stripAddForm.date = b.getAttribute("data-next"); stripAddForm.repeat = "biweekly"; } }
         if (stripTool === "onetime") stripOne.owner = (data.spendView || "me") === "both" ? "" : viewP;
         if (stripTool === "allow") stripAllowDraft = (data.allowances || []).map(function (al) { return { id: al.id, name: al.name, amount: al.amount }; }).concat((data.allowances || []).length ? [] : [{ id: uid(), name: "", amount: "" }]);
         renderPayStrip(); return;
