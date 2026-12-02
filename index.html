@@ -6291,7 +6291,6 @@ async function renderSpendTab(root, cfg) {
     (cfg.showSavingsGoal ?
       '<div class="pills" id="stSpendViewPills" style="margin:0;"></div>' +
       '<div class="card" id="payStrip"></div>' +
-      '<div class="card" id="splitCard" style="display:none;"></div>' +
       '<div class="bento-body" id="stGlance" style="margin-bottom:0;"></div>'
     : "") +
     (cfg.showSavingsGoal ?
@@ -7100,6 +7099,17 @@ async function renderSpendTab(root, cfg) {
             (b.oneTime ? '<button type="button" class="icon-btn plan-x" data-ps="onetime-del" data-id="' + escapeHtml(String(b.id)) + '" aria-label="Delete one-time bill" title="Delete this one-time bill">\u2715</button>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
         (function () {
+          var tg = stripSplitTargets(plan), iso = isoOf(sel.date);
+          if (!tg.length) return "";
+          return '<div class="ps-lab" style="margin-top:10px;">Toward your mortgage</div>' + tg.map(function (bl) {
+            var rows = data.billSplits[bl.key] || [], sum = rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0), left = bl.amount - sum;
+            var mine = rows.filter(function (r) { return r.date === iso; }).reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0);
+            return '<div class="row-gap" style="margin-bottom:4px;align-items:center;"><span style="flex:1;font-size:13px;">' + escapeHtml(bl.name) + ' <span style="color:var(--text-3);font-size:12px;">due ' + escapeHtml(bl.overdue ? "now" : fmtShort(bl.date)) + '</span></span>' +
+              '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-toward="' + escapeHtml(bl.key) + '" data-date="' + iso + '" placeholder="$0" value="' + (mine ? escapeHtml(String(mine)) : "") + '" aria-label="Amount from this paycheck toward ' + escapeHtml(bl.name) + '" style="width:104px;" /></div>' +
+              '<div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px;"><b>' + escapeHtml(stripExact(sum)) + '</b> of ' + escapeHtml(stripExact(bl.amount)) + ' covered' + (left > 0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(left)) + ' to go</span>' : left < -0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(-left)) + ' over</span>' : ' \u00B7 <span style="color:#5BAE7A;">all covered</span>') + '</div>';
+          }).join("") + '<div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">Type what this paycheck puts toward it. Open another paycheck to add the rest. Anything not covered stays on the paycheck it is due in.</div>';
+        })() +
+        (function () {
           if (!stripHere.open) return '<button type="button" class="link-btn" data-ps="here-toggle" style="color:' + cfg.accent + ';margin-top:8px;">+ Add a bill to this paycheck</button>';
           var billOpts = '<option value="">Something else&hellip;</option>' + (data.items || []).filter(function (it) { return it.category !== "savings"; }).map(function (it) { return '<option value="' + escapeHtml(String(it.id)) + '"' + (stripHere.pick === String(it.id) ? " selected" : "") + '>' + escapeHtml(it.name) + '</option>'; }).join("");
           return '<div class="ps-detail" style="margin-top:10px;"><div class="ps-dtitle">Add a bill to this paycheck</div>' +
@@ -7294,84 +7304,17 @@ async function renderSpendTab(root, cfg) {
     stripBillEdit = null; save(); refreshPay();
   }
 
-  /* ---- "Pay a bill in parts" card (below the paycheck strip) ----
-     Pick a bill (the mortgage by default) and the month it is due, then list the payments:
-     which paycheck each one comes from and how much. Stored in data.billSplits. */
-  var splitBillId = null, splitOccKey = null;
-  function renderSplitCard() {
-    var card = document.getElementById("splitCard");
-    if (!card) return;
-    var plan = stripPlan();
-    var occs = Object.keys(plan.parents).map(function (k) { return plan.parents[k]; }).filter(function (bl) { return bl.vid && !bl.oneTime; });
-    if (!plan.periods.length || !occs.length) { card.style.display = "none"; card.innerHTML = ""; return; }
-    var byVid = {}; occs.forEach(function (bl) { if (!byVid[bl.vid]) byVid[bl.vid] = bl.name; });
-    var vids = Object.keys(byVid);
-    if (!splitBillId || !byVid[splitBillId]) {
-      splitBillId = vids.filter(function (v) { return /mortgage/i.test(byVid[v]); })[0] || vids[0];
-    }
-    var mine = occs.filter(function (bl) { return bl.vid === splitBillId; }).sort(function (x, y) { return x.date - y.date; });
-    var cur = mine.filter(function (bl) { return bl.key === splitOccKey; })[0] || mine[0];
-    splitOccKey = cur.key;
-    var rows = data.billSplits[cur.key] || [];
-    var paidSum = rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0), togo = cur.amount - paidSum;
-    var line = function () { return '<b>' + escapeHtml(stripExact(paidSum)) + '</b> of ' + escapeHtml(stripExact(cur.amount)) + (togo > 0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(togo)) + ' to go</span>' : togo < -0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(-togo)) + ' over</span>' : ' \u00B7 <span style="color:#5BAE7A;">all covered</span>'); };
-    var periodOpts = function (sel) {
-      var o = plan.periods.slice(0, STRIP_MAX).map(function (pd) { var iso = isoOf(pd.date); return '<option value="' + iso + '"' + (iso === sel ? " selected" : "") + '>' + escapeHtml(stripDateLabel(pd.date)) + '</option>'; }).join("");
-      if (sel && o.indexOf('value="' + sel + '"') < 0) o = '<option value="' + escapeHtml(sel) + '" selected>' + escapeHtml(sel) + '</option>' + o;
-      return o;
-    };
-    card.style.display = "";
-    card.innerHTML = '<div class="gauge-top"><span class="gauge-label mono">PAY A BILL IN PARTS</span></div>' +
-      '<div class="row-gap" style="margin-bottom:8px;"><select class="edit-select" data-sp="bill" aria-label="Which bill" style="flex:1;min-width:120px;">' + vids.map(function (v) { return '<option value="' + escapeHtml(v) + '"' + (v === splitBillId ? " selected" : "") + '>' + escapeHtml(byVid[v]) + '</option>'; }).join("") + '</select>' +
-        '<select class="edit-select" data-sp="occ" aria-label="Which due date">' + mine.map(function (bl) { return '<option value="' + escapeHtml(bl.key) + '"' + (bl.key === cur.key ? " selected" : "") + '>due ' + escapeHtml(bl.overdue ? "now" : fmtShort(bl.date)) + '</option>'; }).join("") + '</select></div>' +
-      '<div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">Add a payment for each paycheck that goes toward it. Pick the paycheck and type the amount.</div>' +
-      rows.map(function (r, i) {
-        return '<div class="row-gap" style="margin-bottom:8px;align-items:center;"><select class="edit-select" data-sp-date="' + i + '" aria-label="Paid from which paycheck" style="flex:1;min-width:120px;">' + periodOpts(r.date) + '</select>' +
-          '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-sp-amt="' + i + '" value="' + escapeHtml(String(r.amount)) + '" placeholder="$" style="width:100px;" />' +
-          '<button class="icon-btn" data-sp="del" data-i="' + i + '" aria-label="Remove this payment">\u2715</button></div>';
-      }).join("") +
-      '<div class="row-gap" style="align-items:center;"><button type="button" class="link-btn" data-sp="add" style="color:' + cfg.accent + ';">+ Add a payment</button><span data-sp-total style="margin-left:auto;font-size:13px;color:var(--text-2);">' + line() + '</span></div>';
-    card._line = line;
-  }
-  function wireSplitCard() {
-    var card = document.getElementById("splitCard");
-    if (!card) return;
-    var curRows = function () { return data.billSplits[splitOccKey] || (data.billSplits[splitOccKey] = []); };
-    var clean = function () { if (data.billSplits[splitOccKey] && !data.billSplits[splitOccKey].length) delete data.billSplits[splitOccKey]; };
-    card.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-sp]");
-      if (!b) return;
-      var act = b.getAttribute("data-sp");
-      if (act === "add") {
-        var plan = stripPlan(), cur = plan.parents[splitOccKey], rows = curRows();
-        var used = rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0);
-        var taken = rows.map(function (r) { return r.date; });
-        var next = plan.periods.slice(0, STRIP_MAX).filter(function (pd) { return taken.indexOf(isoOf(pd.date)) < 0; })[0] || plan.periods[0];
-        rows.push({ date: isoOf(next.date), amount: Math.max(0, Math.round(((cur ? cur.amount : 0) - used) * 100) / 100) });
-        delete data.billMoves[splitOccKey];
-        save(); refreshPay();
-      } else if (act === "del") {
-        curRows().splice(Number(b.getAttribute("data-i")), 1); clean(); save(); refreshPay();
-      }
+  // The mortgage(s) you pay in parts: the next one that is not fully covered and paid yet.
+  function stripSplitTargets(plan) {
+    var by = {};
+    Object.keys(plan.parents).map(function (k) { return plan.parents[k]; }).filter(function (bl) { return bl.vid && !bl.oneTime && /mortgage/i.test(bl.name); }).sort(function (x, y) { return x.date - y.date; }).forEach(function (bl) {
+      if (by[bl.vid]) return;
+      var rows = data.billSplits[bl.key] || [], sum = rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0);
+      var allPaid = rows.length && rows.every(function (r) { return data.paidBills[bl.key + ">" + r.date]; });
+      if (sum >= bl.amount - 0.005 && allPaid) return;
+      by[bl.vid] = bl;
     });
-    card.addEventListener("input", function (e) {
-      var i = e.target.getAttribute && e.target.getAttribute("data-sp-amt");
-      if (i === null || i === undefined) return;
-      var rows = curRows(); if (!rows[i]) return;
-      rows[i].amount = Number(e.target.value) || 0;
-      save(); renderPayStrip();
-      var cur = stripPlan().parents[splitOccKey], sum = rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0);
-      var tot = card.querySelector("[data-sp-total]");
-      if (tot && cur) { var left = cur.amount - sum; tot.innerHTML = '<b>' + escapeHtml(stripExact(sum)) + '</b> of ' + escapeHtml(stripExact(cur.amount)) + (left > 0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(left)) + ' to go</span>' : left < -0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(-left)) + ' over</span>' : ' \u00B7 <span style="color:#5BAE7A;">all covered</span>'); }
-    });
-    card.addEventListener("change", function (e) {
-      var t = e.target, kind = t.getAttribute && t.getAttribute("data-sp");
-      if (kind === "bill") { splitBillId = t.value; splitOccKey = null; renderSplitCard(); return; }
-      if (kind === "occ") { splitOccKey = t.value; renderSplitCard(); return; }
-      var d = t.getAttribute && t.getAttribute("data-sp-date");
-      if (d !== null && d !== undefined) { var rows = curRows(); if (rows[d]) { rows[d].date = t.value; save(); refreshPay(); } return; }
-      if (t.getAttribute && t.getAttribute("data-sp-amt") !== null) { clean(); save(); refreshPay(); }
-    });
+    return Object.keys(by).map(function (v) { return by[v]; });
   }
 
   function wirePayStrip() {
@@ -7486,6 +7429,16 @@ async function renderSpendTab(root, cfg) {
         if (nv) data.payNotes[nd] = nv; else delete data.payNotes[nd];
         save(); return;
       }
+      var tw = t.getAttribute && t.getAttribute("data-ps-toward");
+      if (tw) {
+        var td = t.getAttribute("data-date"), tv = Number(t.value) || 0;
+        var trows = (data.billSplits[tw] || []).filter(function (r) { return r.date !== td; });
+        if (tv > 0) trows.push({ date: td, amount: Math.round(tv * 100) / 100 });
+        trows.sort(function (x, y) { return x.date < y.date ? -1 : 1; });
+        if (trows.length) data.billSplits[tw] = trows; else delete data.billSplits[tw];
+        delete data.billMoves[tw];
+        save(); refreshPay(); return;
+      }
       var ae = t.getAttribute && t.getAttribute("data-ps-alloweach");
       if (ae) {
         var av = Math.max(0, Number(t.value) || 0);
@@ -7522,7 +7475,6 @@ async function renderSpendTab(root, cfg) {
   // Re-draw everything that depends on the pay schedule.
   function refreshPay() {
     renderPayStrip();
-    renderSplitCard();
     renderBeforePayFor("me");
     renderBeforePayFor("partner");
     if (billsPersonFilter) renderList();
@@ -8449,7 +8401,6 @@ async function renderSpendTab(root, cfg) {
     tag(document.getElementById("stSpendViewPills"), "overview");
     tag(document.getElementById("stGlance"), "overview");
     tag(document.getElementById("payStrip"), "overview");
-    tag(document.getElementById("splitCard"), "overview");
     tag(document.getElementById("stBillsProgress"), "bills");
     tag(document.getElementById("stLimitsCard"), "limits");
     // Once the limits have loaded, redraw the purchase lists so they can show which limit each counts toward.
@@ -8975,8 +8926,6 @@ async function renderSpendTab(root, cfg) {
   if (cfg.showSavingsGoal) {
     renderPayStrip();
     wirePayStrip();
-    wireSplitCard();
-    renderSplitCard();
 
     document.getElementById("addPlannedGroupBtn").addEventListener("click", handleAddPlannedGroup);
     document.getElementById("plannedGroupNameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") handleAddPlannedGroup(); });
