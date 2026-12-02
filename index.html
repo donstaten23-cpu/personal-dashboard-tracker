@@ -6873,28 +6873,6 @@ async function renderSpendTab(root, cfg) {
     var head = [], tail = [], parents = {};
     bills.forEach(function (bl) {
       parents[bl.key] = bl;
-      // Paid in parts: each part goes to the paycheck you picked; whatever is left stays where the bill falls.
-      var spl = data.billSplits && data.billSplits[bl.key];
-      if (spl && spl.length && !bl.oneTime) {
-        var placed = 0, orig = bl;
-        var byDate = {};
-        spl.forEach(function (sp) { byDate[sp.date] = (byDate[sp.date] || 0) + (Number(sp.amount) || 0); });
-        Object.keys(byDate).sort().forEach(function (dk) {
-          var sp = { date: dk, amount: byDate[dk] };
-          var h = periods.filter(function (pd) { return isoOf(pd.date) === sp.date; })[0], amt = Number(sp.amount) || 0;
-          if (!h || amt <= 0) return;
-          var pk = orig.key + ">" + sp.date, piece = { name: orig.name, amount: amt, date: orig.date, key: pk, vid: orig.vid, onePer: false, splitOf: orig.key, part: true, parent: orig, varies: orig.varies, paid: !!paidMap[pk] };
-          placed += amt;
-          if (piece.paid) (h.paid || (h.paid = [])).push(piece); else h.bills.push(piece);
-        });
-        if (placed > 0) {
-          var rest = orig.amount - placed;
-          if (rest < 0.005) return;
-          var rk = orig.key + ">rest", rb = { name: orig.name, amount: rest, date: orig.date, key: rk, vid: orig.vid, onePer: false, splitOf: orig.key, rest: true, parent: orig, varies: orig.varies, overdue: orig.overdue, paid: !!paidMap[rk] };
-          if (rb.paid) { var h2 = null; periods.forEach(function (pd) { if (pd.date <= rb.date) h2 = pd; }); if (h2) (h2.paid || (h2.paid = [])).push(rb); return; }
-          bl = rb;
-        }
-      }
       // A bill you moved goes straight to the paycheck you picked (if that paycheck is still in view).
       var movedTo = data.billMoves && data.billMoves[bl.key];
       var forced = movedTo ? periods.filter(function (pd) { return isoOf(pd.date) === movedTo; })[0] : null;
@@ -7108,17 +7086,6 @@ async function renderSpendTab(root, cfg) {
             (b.oneTime ? '<button type="button" class="icon-btn plan-x" data-ps="onetime-del" data-id="' + escapeHtml(String(b.id)) + '" aria-label="Delete one-time bill" title="Delete this one-time bill">\u2715</button>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
         (function () {
-          var tg = stripSplitTargets(plan), iso = isoOf(sel.date);
-          if (!tg.length) return "";
-          return '<div class="ps-lab" style="margin-top:10px;">Toward your mortgage</div>' + tg.map(function (bl) {
-            var rows = data.billSplits[bl.key] || [], sum = rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0), left = bl.amount - sum;
-            var mine = rows.filter(function (r) { return r.date === iso; }).reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0);
-            return '<div class="row-gap" style="margin-bottom:4px;align-items:center;"><span style="flex:1;font-size:13px;">' + escapeHtml(bl.name) + ' <span style="color:var(--text-3);font-size:12px;">due ' + escapeHtml(bl.overdue ? "now" : fmtShort(bl.date)) + '</span></span>' +
-              '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-toward="' + escapeHtml(bl.key) + '" data-date="' + iso + '" placeholder="$0" value="' + (mine ? escapeHtml(String(mine)) : "") + '" aria-label="Amount from this paycheck toward ' + escapeHtml(bl.name) + '" style="width:104px;" /></div>' +
-              '<div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px;"><b>' + escapeHtml(stripExact(sum)) + '</b> of ' + escapeHtml(stripExact(bl.amount)) + ' covered' + (left > 0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(left)) + ' to go</span>' : left < -0.005 ? ' \u00B7 <span style="color:#FF8A5C;">' + escapeHtml(stripExact(-left)) + ' over</span>' : ' \u00B7 <span style="color:#5BAE7A;">all covered</span>') + '</div>';
-          }).join("") + '<div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">Type what this paycheck puts toward it. Open another paycheck to add the rest. Anything not covered stays on the paycheck it is due in.</div>';
-        })() +
-        (function () {
           if (!stripHere.open) return '<button type="button" class="link-btn" data-ps="here-toggle" style="color:' + cfg.accent + ';margin-top:8px;">+ Add a bill to this paycheck</button>';
           var billOpts = '<option value="">Something else&hellip;</option>' + (data.items || []).filter(function (it) { return it.category !== "savings"; }).map(function (it) { return '<option value="' + escapeHtml(String(it.id)) + '"' + (stripHere.pick === String(it.id) ? " selected" : "") + '>' + escapeHtml(it.name) + '</option>'; }).join("");
           return '<div class="ps-detail" style="margin-top:10px;"><div class="ps-dtitle">Add a bill to this paycheck</div>' +
@@ -7317,19 +7284,6 @@ async function renderSpendTab(root, cfg) {
     stripBillEdit = null; save(); refreshPay();
   }
 
-  // The mortgage(s) you pay in parts: the next one that is not fully covered and paid yet.
-  function stripSplitTargets(plan) {
-    var by = {};
-    Object.keys(plan.parents).map(function (k) { return plan.parents[k]; }).filter(function (bl) { return bl.vid && !bl.oneTime && /mortgage/i.test(bl.name); }).sort(function (x, y) { return x.date - y.date; }).forEach(function (bl) {
-      if (by[bl.vid]) return;
-      var rows = data.billSplits[bl.key] || [], sum = rows.reduce(function (t, r) { return t + (Number(r.amount) || 0); }, 0);
-      var allPaid = rows.length && rows.every(function (r) { return data.paidBills[bl.key + ">" + r.date]; });
-      if (sum >= bl.amount - 0.005 && allPaid) return;
-      by[bl.vid] = bl;
-    });
-    return Object.keys(by).map(function (v) { return by[v]; });
-  }
-
   function wirePayStrip() {
     var el = document.getElementById("payStrip");
     if (!el) return;
@@ -7442,16 +7396,6 @@ async function renderSpendTab(root, cfg) {
         var nd = t.getAttribute("data-date"), nv = t.value.trim();
         if (nv) data.payNotes[nd] = nv; else delete data.payNotes[nd];
         save(); return;
-      }
-      var tw = t.getAttribute && t.getAttribute("data-ps-toward");
-      if (tw) {
-        var td = t.getAttribute("data-date"), tv = Number(t.value) || 0;
-        var trows = (data.billSplits[tw] || []).filter(function (r) { return r.date !== td; });
-        if (tv > 0) trows.push({ date: td, amount: Math.round(tv * 100) / 100 });
-        trows.sort(function (x, y) { return x.date < y.date ? -1 : 1; });
-        if (trows.length) data.billSplits[tw] = trows; else delete data.billSplits[tw];
-        delete data.billMoves[tw];
-        save(); refreshPay(); return;
       }
       var ae = t.getAttribute && t.getAttribute("data-ps-alloweach");
       if (ae) {
