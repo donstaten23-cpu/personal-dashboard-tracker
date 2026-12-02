@@ -6091,6 +6091,7 @@ async function renderSpendTab(root, cfg) {
   if (!data.saveOverrides || typeof data.saveOverrides !== "object") data.saveOverrides = {}; // savings amount for one paycheck (by its date)
   if (!data.paidBills || typeof data.paidBills !== "object") data.paidBills = {};            // bills already paid, by paycheck-plan occurrence
   if (!data.payOverrides || typeof data.payOverrides !== "object") data.payOverrides = {};
+  if (!data.billSplits || typeof data.billSplits !== "object") data.billSplits = {}; // a bill paid in parts from different paychecks: "<bill id>@<due date>" -> [{date, amount}]
   if (!data.hiddenBills || typeof data.hiddenBills !== "object") data.hiddenBills = {}; // bills left out of the paycheck list (covered by a set-aside instead)
   // A free-text note per paycheck date (YYYY-MM-DD -> text).
   if (!data.payNotes || typeof data.payNotes !== "object") data.payNotes = {};
@@ -6863,8 +6864,28 @@ async function renderSpendTab(root, cfg) {
       periods.forEach(function (pd) { if (pd.date <= bl.date) host = pd; });
       if (host && bl.date <= host.end) (host.paid || (host.paid = [])).push(bl);
     });
-    var head = [], tail = [];
+    var head = [], tail = [], parents = {};
     bills.forEach(function (bl) {
+      parents[bl.key] = bl;
+      // Paid in parts: each part goes to the paycheck you picked; whatever is left stays where the bill falls.
+      var spl = data.billSplits && data.billSplits[bl.key];
+      if (spl && spl.length && !bl.oneTime) {
+        var placed = 0, orig = bl;
+        spl.forEach(function (sp) {
+          var h = periods.filter(function (pd) { return isoOf(pd.date) === sp.date; })[0], amt = Number(sp.amount) || 0;
+          if (!h || amt <= 0) return;
+          var pk = orig.key + ">" + sp.date, piece = { name: orig.name, amount: amt, date: orig.date, key: pk, vid: orig.vid, onePer: false, splitOf: orig.key, part: true, parent: orig, varies: orig.varies, paid: !!paidMap[pk] };
+          placed += amt;
+          if (piece.paid) (h.paid || (h.paid = [])).push(piece); else h.bills.push(piece);
+        });
+        if (placed > 0) {
+          var rest = orig.amount - placed;
+          if (rest < 0.005) return;
+          var rk = orig.key + ">rest", rb = { name: orig.name, amount: rest, date: orig.date, key: rk, vid: orig.vid, onePer: false, splitOf: orig.key, rest: true, parent: orig, varies: orig.varies, overdue: orig.overdue, paid: !!paidMap[rk] };
+          if (rb.paid) { var h2 = null; periods.forEach(function (pd) { if (pd.date <= rb.date) h2 = pd; }); if (h2) (h2.paid || (h2.paid = [])).push(rb); return; }
+          bl = rb;
+        }
+      }
       // A bill you moved goes straight to the paycheck you picked (if that paycheck is still in view).
       var movedTo = data.billMoves && data.billMoves[bl.key];
       var forced = movedTo ? periods.filter(function (pd) { return isoOf(pd.date) === movedTo; })[0] : null;
@@ -6902,7 +6923,7 @@ async function renderSpendTab(root, cfg) {
       pd.billsTotal = sum(pd.bills, function (x) { return x.amount; });
       pd.left = pd.income - pd.billsTotal;
     });
-    return { today: today, end: end, periods: periods, head: head, headTotal: sum(head, function (x) { return x.amount; }), tail: tail, tailTotal: sum(tail, function (x) { return x.amount; }) };
+    return { today: today, end: end, periods: periods, head: head, headTotal: sum(head, function (x) { return x.amount; }), tail: tail, tailTotal: sum(tail, function (x) { return x.amount; }), parents: parents };
   }
 
   function planSaveOverride(key, amount) {
@@ -6917,6 +6938,33 @@ async function renderSpendTab(root, cfg) {
      and whether that covers your savings target. Tap a column to adjust it: paychecks are
      often tentative, so each one can be flagged tentative, moved to another date, estimated
      from hours, and any bill can be moved to a different paycheck. */
+  var editShown = {};   // which bill editor has already been drawn in this render
+  var stripSplit = null; // draft of "split across paychecks": { key, total, vals: { dateISO: "amount" } }
+  function stripSplitSum(vals) { return Object.keys(vals).reduce(function (t, k) { return t + (Number(vals[k]) > 0 ? Number(vals[k]) : 0); }, 0); }
+  function stripSplitLine(sp) {
+    var sum = stripSplitSum(sp.vals), left = sp.total - sum;
+    return "Assigned " + stripExact(sum) + " of " + stripExact(sp.total) + (left > 0.005 ? " \u00B7 " + stripExact(left) + " still on the paycheck it is due in" : left < -0.005 ? " \u00B7 " + stripExact(-left) + " more than the bill" : " \u00B7 all covered");
+  }
+  function splitEditor(eb) {
+    if (!eb.vid || eb.oneTime || eb.allowance) return "";
+    if (!stripSplit || stripSplit.key !== eb.key) {
+      var vals = {};
+      (data.billSplits[eb.key] || []).forEach(function (sp) { vals[sp.date] = String(sp.amount); });
+      stripSplit = { key: eb.key, total: eb.amount, vals: vals };
+    }
+    stripSplit.total = eb.amount;
+    var plan = stripPlan();
+    return '<div class="ps-lab" style="margin-top:12px;">Pay it in parts</div>' +
+      '<div style="font-size:12px;color:var(--text-3);margin-bottom:6px;">Choose how much each paycheck puts toward this bill. Anything you leave out stays on the paycheck it is due in.</div>' +
+      plan.periods.slice(0, STRIP_MAX).map(function (pd) {
+        var iso = isoOf(pd.date);
+        return '<div class="row-gap" style="margin-bottom:6px;align-items:center;"><span style="flex:1;font-size:13px;">' + escapeHtml(stripDateLabel(pd.date)) + '</span>' +
+          '<input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-splitamt="' + iso + '" placeholder="$0" value="' + escapeHtml(stripSplit.vals[iso] || "") + '" style="width:104px;" /></div>';
+      }).join("") +
+      '<div data-ps-splitsum style="font-size:12.5px;color:var(--text-2);margin:6px 0 8px;">' + escapeHtml(stripSplitLine(stripSplit)) + '</div>' +
+      '<div class="row-gap"><button class="small-btn" data-ps="split-save" data-key="' + escapeHtml(eb.key) + '" style="background:' + cfg.accent + ';">Save the parts</button>' +
+      (data.billSplits[eb.key] ? '<button class="small-btn" data-ps="split-clear" data-key="' + escapeHtml(eb.key) + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Back to one payment</button>' : "") + '</div>';
+  }
   var stripBillEdit = null; // the bill (this paycheck's copy) whose amount is being changed
   var stripBusy = false; // true while the paid animation is playing
   var STRIP_MAX = 12;    // paychecks shown in the strip (swipe sideways)
@@ -7051,23 +7099,27 @@ async function renderSpendTab(root, cfg) {
         '<textarea class="form-input" rows="2" data-ps-note data-date="' + isoOf(sel.date) + '" placeholder="What is this paycheck for? e.g. extra on the mortgage" style="width:100%;resize:vertical;margin-bottom:6px;">' + escapeHtml((data.payNotes || {})[isoOf(sel.date)] || "") + '</textarea>' +
         '<div class="ps-lab">Bills in this stretch</div>' +
         '<div style="font-size:12px;color:var(--text-3);margin:-2px 0 6px;">Already paid one? Tap its circle. Tap an amount to change it for this paycheck only (the amount on the Bills tab stays the same).</div>' +
+        (editShown = {}, "") +
         (sel.bills.length ? sel.bills.map(function (b) {
-          if (b.key && stripBillEdit === b.key) {
-            var usualAmt = b.adjusted ? b.usual : b.amount;
-            return '<div class="ps-bill editing"><div class="ps-bedit"><div class="n" style="margin-bottom:6px;"><b>' + escapeHtml(b.name) + '</b> <span style="color:var(--text-3);font-size:12px;">this paycheck only</span></div>' +
-              '<div class="row-gap"><input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-bamt data-key="' + escapeHtml(b.key) + '" value="' + escapeHtml(String(b.amount)) + '" style="width:112px;" />' +
-              '<button class="small-btn" data-ps="bill-save" data-key="' + escapeHtml(b.key) + '" style="background:' + cfg.accent + ';">Save</button>' +
-              (b.adjusted ? '<button class="small-btn" data-ps="bill-reset" data-key="' + escapeHtml(b.key) + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Usual ' + stripExact(usualAmt) + '</button>' : "") +
+          var eb = b.parent || b;
+          if (eb.key && stripBillEdit === eb.key && !editShown[eb.key]) {
+            editShown[eb.key] = true;
+            var usualAmt = eb.adjusted ? eb.usual : eb.amount;
+            return '<div class="ps-bill editing"><div class="ps-bedit"><div class="n" style="margin-bottom:6px;"><b>' + escapeHtml(eb.name) + '</b> <span style="color:var(--text-3);font-size:12px;">total amount, this month only</span></div>' +
+              '<div class="row-gap"><input class="small-input" type="number" inputmode="decimal" min="0" step="0.01" data-ps-bamt data-key="' + escapeHtml(eb.key) + '" value="' + escapeHtml(String(eb.amount)) + '" style="width:112px;" />' +
+              '<button class="small-btn" data-ps="bill-save" data-key="' + escapeHtml(eb.key) + '" style="background:' + cfg.accent + ';">Save</button>' +
+              (eb.adjusted ? '<button class="small-btn" data-ps="bill-reset" data-key="' + escapeHtml(eb.key) + '" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Usual ' + stripExact(usualAmt) + '</button>' : "") +
               '<button class="icon-btn" data-ps="bill-cancel" aria-label="Cancel">\u2715</button></div>' +
-              '<label class="one-per" style="margin:8px 0 0;"><input type="checkbox" data-ps-bvar' + (b.varies ? " checked" : "") + ' /> Amount may vary (shows as an estimate until you enter the real one)</label>' +
-              (b.vid && !b.oneTime && !b.allowance ? '<button type="button" class="link-btn" data-ps="bill-hide" data-vid="' + escapeHtml(String(b.vid)) + '" style="color:var(--text-2);margin-top:8px;">Leave this bill out of the paycheck list</button><div style="font-size:12px;color:var(--text-3);">Use it for things your set-aside already covers, like gas and food. It stays on your Bills tab.</div>' : "") +
+              '<label class="one-per" style="margin:8px 0 0;"><input type="checkbox" data-ps-bvar' + (eb.varies ? " checked" : "") + ' /> Amount may vary (shows as an estimate until you enter the real one)</label>' +
+              (eb.vid && !eb.oneTime && !eb.allowance ? '<button type="button" class="link-btn" data-ps="bill-hide" data-vid="' + escapeHtml(String(eb.vid)) + '" style="color:var(--text-2);margin-top:8px;">Leave this bill out of the paycheck list</button><div style="font-size:12px;color:var(--text-3);">Use it for things your set-aside already covers, like gas and food. It stays on your Bills tab.</div>' : "") +
+              splitEditor(eb) +
               '<div style="font-size:12px;color:var(--text-3);margin-top:6px;">The bill stays at ' + stripExact(usualAmt) + ' on your Bills tab.</div></div></div>';
           }
           var opts = '<option value="">Move&hellip;</option>' + plan.periods.map(function (pd) { return '<option value="' + isoOf(pd.date) + '">' + escapeHtml(fmtShort(pd.date)) + '</option>'; }).join("") + (b.movedByUser ? '<option value="__usual">Usual</option>' : "");
           return '<div class="ps-bill">' + (b.key ? '<button type="button" class="ps-chk" data-ps="bill-paid" data-key="' + escapeHtml(b.key) + '" aria-label="Mark ' + escapeHtml(b.name) + ' as paid" title="Already paid? Tap to mark it paid"></button>' : '<span style="width:24px;flex-shrink:0;"></span>') + '<span class="d">' + (b.overdue ? '<span style="color:#D9667A;">Overdue</span>' : b.allowance ? "Budget" : fmtShort(b.date)) + '</span>' +
-            '<span class="n">' + escapeHtml(b.name) + (b.who ? " (" + escapeHtml(personLabel(b.who)) + ")" : "") + (b.movedByUser ? ' <span class="plan-tag">moved</span>' : "") + (b.adjusted ? ' <span class="plan-tag" title="Usual ' + escapeHtml(stripExact(b.usual)) + '">adjusted</span>' : (b.varies ? ' <span class="plan-tag">may vary</span>' : "")) + '</span>' +
-            (b.allowance && b.aid ? '<input type="number" inputmode="decimal" min="0" step="1" class="small-input mono" data-ps-alloweach="' + escapeHtml(String(b.aid)) + '" value="' + escapeHtml(String(b.amount)) + '" aria-label="' + escapeHtml(b.name) + ' set aside every paycheck" title="Set aside from every paycheck. Change it here." style="width:84px;text-align:right;" />' : b.key ? '<button type="button" class="mono ps-amt' + (b.adjusted ? " adj" : "") + '" data-ps="bill-edit" data-key="' + escapeHtml(b.key) + '" title="Change the amount for this paycheck only">' + ((b.varies && !b.adjusted) ? "~" : "") + stripExact(b.amount) + '</button>' : '<span class="mono">' + stripExact(b.amount) + '</span>') +
-            (b.key ? '<select class="edit-select" data-ps-move="' + escapeHtml(b.key) + '" aria-label="Move this bill to another paycheck">' + opts + '</select>' : "") +
+            '<span class="n">' + escapeHtml(b.name) + (b.who ? " (" + escapeHtml(personLabel(b.who)) + ")" : "") + (b.movedByUser ? ' <span class="plan-tag">moved</span>' : "") + (b.part ? ' <span class="plan-tag">part</span>' : "") + (b.rest ? ' <span class="plan-tag">rest</span>' : "") + (b.adjusted ? ' <span class="plan-tag" title="Usual ' + escapeHtml(stripExact(b.usual)) + '">adjusted</span>' : (b.varies ? ' <span class="plan-tag">may vary</span>' : "")) + '</span>' +
+            (b.allowance && b.aid ? '<input type="number" inputmode="decimal" min="0" step="1" class="small-input mono" data-ps-alloweach="' + escapeHtml(String(b.aid)) + '" value="' + escapeHtml(String(b.amount)) + '" aria-label="' + escapeHtml(b.name) + ' set aside every paycheck" title="Set aside from every paycheck. Change it here." style="width:84px;text-align:right;" />' : b.key ? '<button type="button" class="mono ps-amt' + (b.adjusted ? " adj" : "") + '" data-ps="bill-edit" data-key="' + escapeHtml(b.splitOf || b.key) + '" title="' + (b.splitOf ? "Change the total or how this bill is split" : "Change the amount for this paycheck only") + '">' + ((b.varies && !b.adjusted) ? "~" : "") + stripExact(b.amount) + '</button>' : '<span class="mono">' + stripExact(b.amount) + '</span>') +
+            (b.key && !b.splitOf ? '<select class="edit-select" data-ps-move="' + escapeHtml(b.key) + '" aria-label="Move this bill to another paycheck">' + opts + '</select>' : "") +
             (b.oneTime ? '<button type="button" class="icon-btn plan-x" data-ps="onetime-del" data-id="' + escapeHtml(String(b.id)) + '" aria-label="Delete one-time bill" title="Delete this one-time bill">\u2715</button>' : "") + '</div>';
         }).join("") : '<div class="plan-none">Nothing due in this stretch &#10024;</div>') +
         (function () {
@@ -7135,6 +7187,7 @@ async function renderSpendTab(root, cfg) {
     var stillThere = (data.payPeriods || []).some(function (x) { return x.date === oldISO; });
     if (!stillThere) {
       Object.keys(data.billMoves || {}).forEach(function (k) { if (data.billMoves[k] === oldISO) data.billMoves[k] = newISO; });
+      Object.keys(data.billSplits || {}).forEach(function (k) { data.billSplits[k].forEach(function (sp) { if (sp.date === oldISO) sp.date = newISO; }); });
       (data.oneTimeBills || []).forEach(function (ob) { if (ob.pinned && ob.date === oldISO) ob.date = newISO; });
       if (data.payNotes && data.payNotes[oldISO] !== undefined && data.payNotes[newISO] === undefined) { data.payNotes[newISO] = data.payNotes[oldISO]; delete data.payNotes[oldISO]; }
       if (data.saveOverrides && data.saveOverrides[oldISO] !== undefined && data.saveOverrides[newISO] === undefined) { data.saveOverrides[newISO] = data.saveOverrides[oldISO]; delete data.saveOverrides[oldISO]; }
@@ -7256,7 +7309,8 @@ async function renderSpendTab(root, cfg) {
     var n = input && input.value !== "" ? Number(input.value) : NaN;
     if (isNaN(n) || n < 0) { if (input) input.focus(); return; }
     var usual = null, vid = null;
-    stripPlan().periods.forEach(function (pd) { pd.bills.forEach(function (b) { if (b.key === key) { usual = b.adjusted ? b.usual : b.amount; vid = b.vid; } }); });
+    var pb = stripPlan().parents[key];
+    if (pb) { usual = pb.adjusted ? pb.usual : pb.amount; vid = pb.vid; }
     if (usual !== null && Math.abs(n - usual) < 0.005) delete data.billOverrides[key]; else data.billOverrides[key] = n;
     var varEl = document.querySelector('#payStrip [data-ps-bvar]');
     if (varEl && vid) { if (varEl.checked) data.varyingBills[vid] = true; else delete data.varyingBills[vid]; }
@@ -7326,10 +7380,16 @@ async function renderSpendTab(root, cfg) {
       if (act === "est-toggle") { var box = b.closest(".ps-pay").querySelector(".ps-est"); box.classList.toggle("open"); if (box.classList.contains("open")) stripEstUpdate(b.closest(".ps-pay"), false); return; }
       if (act === "bill-paid") { stripPaidWithFx(b); return; }
       if (act === "save-usual") { delete data.saveOverrides[b.getAttribute("data-date")]; save(); renderPayStrip(); return; }
-      if (act === "bill-edit") { stripBillEdit = b.getAttribute("data-key"); renderPayStrip(); var bi = el.querySelector("[data-ps-bamt]"); if (bi) { bi.focus(); bi.select(); } return; }
+      if (act === "bill-edit") { stripSplit = null; stripBillEdit = b.getAttribute("data-key"); renderPayStrip(); var bi = el.querySelector("[data-ps-bamt]"); if (bi) { bi.focus(); bi.select(); } return; }
+      if (act === "split-save") {
+        var sk = b.getAttribute("data-key"), sv2 = stripSplit && stripSplit.key === sk ? stripSplit.vals : {}, arr = Object.keys(sv2).filter(function (d) { return Number(sv2[d]) > 0; }).sort().map(function (d) { return { date: d, amount: Math.round(Number(sv2[d]) * 100) / 100 }; });
+        if (arr.length) { data.billSplits[sk] = arr; delete data.billMoves[sk]; } else delete data.billSplits[sk];
+        stripSplit = null; stripBillEdit = null; save(); refreshPay(); return;
+      }
+      if (act === "split-clear") { delete data.billSplits[b.getAttribute("data-key")]; stripSplit = null; stripBillEdit = null; save(); refreshPay(); return; }
       if (act === "bill-hide") { data.hiddenBills[b.getAttribute("data-vid")] = true; stripBillEdit = null; save(); refreshPay(); return; }
       if (act === "unhide") { delete data.hiddenBills[b.getAttribute("data-vid")]; save(); refreshPay(); return; }
-      if (act === "bill-cancel") { stripBillEdit = null; renderPayStrip(); return; }
+      if (act === "bill-cancel") { stripSplit = null; stripBillEdit = null; renderPayStrip(); return; }
       if (act === "bill-reset") { delete data.billOverrides[b.getAttribute("data-key")]; stripBillEdit = null; save(); refreshPay(); return; }
       if (act === "bill-save") { stripSaveBill(b.getAttribute("data-key")); return; }
       if (act === "pay-save") { stripSavePay(b.closest(".ps-pay")); return; }
@@ -7343,6 +7403,12 @@ async function renderSpendTab(root, cfg) {
           var hint = el.querySelector("[data-ps-addhint]"), ds = stripAddForm.repeat === "once" ? [] : payRepeatDates(stripAddForm.date, stripAddForm.repeat, stripAddForm.count);
           if (hint) hint.textContent = ds.length > 1 ? "Adds " + ds.length + " paychecks: " + fmtShort(_dateFromISO(ds[0])) + " \u2192 " + fmtShort(_dateFromISO(ds[ds.length - 1])) + ". Each one stays its own date you can change." : "";
         }
+        return;
+      }
+      var spa = t.getAttribute && t.getAttribute("data-ps-splitamt");
+      if (spa && stripSplit) {
+        stripSplit.vals[spa] = t.value;
+        var sse = el.querySelector("[data-ps-splitsum]"); if (sse) sse.textContent = stripSplitLine(stripSplit);
         return;
       }
       var hh = t.getAttribute && t.getAttribute("data-ps-here");
@@ -8551,7 +8617,7 @@ async function renderSpendTab(root, cfg) {
       setTimeout(function () { confirmReset = false; if (document.getElementById("stResetBtn")) { btn.textContent = "Clear this tab"; btn.style.color = "#8A919C"; } }, 4000);
       return;
     }
-    data = { title: cfg.defaultTitle, budget: "", savingsGoals: [], items: [], selectedIds: [], payPeriods: [], plannedGroups: [], debts: [], oneTimeBills: [], allowances: [{ id: "allow-gasfood", name: "Gas & food", amount: 100 }], billMoves: {}, billOverrides: {}, varyingBills: {}, saveOverrides: {}, paidBills: {}, payOverrides: {}, hiddenBills: {}, payNotes: {}, spendCats: ["Food", "Lunch", "Groceries", "Recreation", "Gas", "Shopping", "Other"], planMonths: 3, paycheckNotes: "", periodSpend: { me: { spent: "", target: "", history: [], entries: [] }, partner: { spent: "", target: "", history: [], entries: [] } }, beforePayCollapsed: { me: false, partner: false }, plannedCollapsed: true, payScheduleCollapsed: true, addExpenseCollapsed: true, debtCollapsed: true, periodSpendCollapsed: { me: false, partner: false } };
+    data = { title: cfg.defaultTitle, budget: "", savingsGoals: [], items: [], selectedIds: [], payPeriods: [], plannedGroups: [], debts: [], oneTimeBills: [], allowances: [{ id: "allow-gasfood", name: "Gas & food", amount: 100 }], billMoves: {}, billOverrides: {}, varyingBills: {}, saveOverrides: {}, paidBills: {}, payOverrides: {}, hiddenBills: {}, billSplits: {}, payNotes: {}, spendCats: ["Food", "Lunch", "Groceries", "Recreation", "Gas", "Shopping", "Other"], planMonths: 3, paycheckNotes: "", periodSpend: { me: { spent: "", target: "", history: [], entries: [] }, partner: { spent: "", target: "", history: [], entries: [] } }, beforePayCollapsed: { me: false, partner: false }, plannedCollapsed: true, payScheduleCollapsed: true, addExpenseCollapsed: true, debtCollapsed: true, periodSpendCollapsed: { me: false, partner: false } };
     savingsGoalEditId = null;
     showSelectedOnly = false;
     save();
