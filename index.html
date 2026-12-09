@@ -6,6 +6,7 @@
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" href="./sd-logo.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="./Icon-192.png" />
+<link rel="preload" href="./Asap_VariableFont_wdth_wght.ttf" as="font" type="font/ttf" crossorigin />
 <meta name="mobile-web-app-capable" content="yes" />
 <title>Dashboard</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -55,7 +56,7 @@
   /* Two soft light blobs drifting slowly behind everything. */
   .auth-scene::before, .auth-scene::after {
     content: ""; position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
-    filter: blur(60px); opacity: .5; pointer-events: none;
+    opacity: .5; pointer-events: none;
   }
   .auth-scene::before { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 65%); left: 30%; top: 5%; animation: authDriftA 22s ease-in-out infinite alternate; }
   .auth-scene::after  { background: radial-gradient(circle, color-mix(in srgb, var(--text-2) 18%, transparent) 0%, transparent 65%); left: -25%; top: 35%; animation: authDriftB 28s ease-in-out infinite alternate; }
@@ -160,7 +161,7 @@
   }
   .auth-scene .auth-panel h1 { color: var(--text-1); }
   .auth-scene .card { background: color-mix(in srgb, var(--bg-card) 82%, transparent); border-color: var(--border-2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .auth-scene.auth-open .auth-orb { animation: none; transform: scale(9); opacity: 0; pointer-events: none; }
+  .auth-scene.auth-open .auth-orb { animation: none; transform: scale(1.5); opacity: 0; pointer-events: none; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out; }
   .auth-scene.auth-open .auth-orb-hint { opacity: 0; }
   .auth-scene.auth-open .auth-panel { opacity: 1; visibility: visible; transform: none; transition: opacity .5s ease .3s, transform .6s cubic-bezier(.2,.8,.2,1) .3s, visibility 0s; }
   /* Everyday entry screen: the same scene laid over the (already loading)
@@ -169,13 +170,14 @@
   /* Momentary class used by _restartOrbAnimations() to kick frozen animations. */
   .auth-scene.anim-reset, .auth-scene.anim-reset::before, .auth-scene.anim-reset::after,
   .auth-scene.anim-reset *, .auth-scene.anim-reset *::after { animation: none !important; }
-  .auth-scene.auth-leaving { opacity: 0; pointer-events: none; transition: opacity .55s ease .22s; }
-  /* While the entry opens only transform and opacity animate (nothing that has
-     to be re-rasterised at 9x), and the drifting background blobs rest. */
+  /* Opening: the circle lifts a little and dissolves while the whole layer
+     cross-fades into the dashboard. The scale stays small on purpose: blowing
+     it up many times over stretches the logo and pixelates it. */
+  .auth-scene.auth-leaving { opacity: 0; pointer-events: none; transition: opacity .38s cubic-bezier(.4,0,.2,1) .06s; }
   .auth-scene.auth-leaving::before, .auth-scene.auth-leaving::after { animation-play-state: paused; }
   .auth-scene.auth-leaving .auth-orb, .auth-scene.auth-leaving .auth-orb.holding {
-    animation: none; transform: scale(9); opacity: 0; filter: none; will-change: transform, opacity;
-    transition: transform .85s cubic-bezier(.22,.9,.24,1), opacity .5s ease .2s;
+    animation: none; transform: scale(1.3); opacity: 0; filter: none;
+    transition: transform .44s cubic-bezier(.2,.8,.2,1), opacity .3s ease-out;
   }
   .auth-scene.auth-leaving .auth-orb-hint { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
@@ -1432,8 +1434,10 @@
   }
 
   /* scroll-triggered animation classes - added/removed by IntersectionObserver */
-  .sa-up   { animation: slideUp   0.95s cubic-bezier(0.22,1,0.36,1) both; }
-  .sa-down { animation: slideDown 0.95s cubic-bezier(0.22,1,0.36,1) both; }
+  .sa-up   { animation: slideUp   0.6s cubic-bezier(0.22,1,0.36,1) both; }
+  .sa-down { animation: slideDown 0.6s cubic-bezier(0.22,1,0.36,1) both; }
+  /* opacity only: a transform here would un-fix the sidebar and tab bar */
+  #dashboardScreen { animation: fadeIn .3s ease-out; }
 
   /* gauge fill bar */
   .gauge-fill { transition: width 0.7s cubic-bezier(0.22,1,0.36,1); }
@@ -1637,6 +1641,26 @@
     </form>
   </div>
 </div>
+<script>
+  // Put the entry circle up on the first frame when this device is already
+  // signed in, instead of leaving a blank screen until the app script has run
+  // and the session has been checked. showDashboardScreen() / showAuthScreen()
+  // take over from here. Skipped in the same cases the gate itself is.
+  try {
+    if (window._shellPrefs.gate !== false &&
+        localStorage.getItem('sb-rqlnwomkrmhxffzzngyi-auth-token') && // key follows SUPABASE_URL
+        sessionStorage.getItem('skipGateOnce') !== '1' &&
+        !/[?&](action|title|text|url|data)=/.test(location.search)) {
+      var _gate = document.getElementById('authScreen');
+      var _logo = localStorage.getItem('dash-logo');
+      if (_logo) document.getElementById('authOrbLogo').setAttribute('src', _logo);
+      document.getElementById('authOrbHint').textContent = 'Hold to enter';
+      _gate.classList.add('auth-gate');
+      _gate.style.display = 'flex';
+      document.documentElement.style.overflow = 'hidden';
+    }
+  } catch (e) {}
+</script>
 
 <!-- App Shell -->
 <div id="dashboardScreen" style="display:none;">
@@ -3762,6 +3786,9 @@ function showAuthScreen() {
   var scene = document.getElementById("authScreen");
   scene.classList.remove("auth-gate", "auth-leaving");
   scene.style.display = "flex";
+  _entryWaiting = false;
+  _resetOrbHold();
+  document.documentElement.style.overflow = "";
   document.getElementById("authOrbHint").textContent = "Tap to sign in";
   document.getElementById("authOrb").setAttribute("aria-label", "Open sign in");
   // Back to the closed ring each time (e.g. after signing out) — unless an
@@ -3788,6 +3815,8 @@ document.getElementById("authOrbLogo").addEventListener("load", function () { th
 // page load (e.g. it was just used to reveal the sign-in form), and can be
 // turned off in Settings (entryGate, mirrored to window._shellPrefs).
 var _entryGatePassed = false;
+// The circle was held before the session check finished: open once it has.
+var _entryWaiting = false;
 // After a deliberate update (pull down / "Reload"), come back to the dashboard
 // without asking for the entry circle again.
 try { if (sessionStorage.getItem("skipGateOnce") === "1") { _entryGatePassed = true; sessionStorage.removeItem("skipGateOnce"); } } catch (e) {}
@@ -3797,15 +3826,20 @@ function _entryGateWanted() {
 }
 function showEntryGate() {
   var scene = document.getElementById("authScreen");
+  // Already up since the first frame: leave its animation (and any press in
+  // progress) alone rather than restarting them.
+  var alreadyUp = scene.classList.contains("auth-gate") && scene.style.display === "flex";
   scene.classList.remove("auth-open", "auth-leaving");
   scene.classList.add("auth-gate");
   scene.style.display = "flex";
   document.documentElement.style.overflow = "hidden"; // no scrolling the dashboard behind the gate
-  _restartOrbAnimations();
-  setTimeout(_restartOrbAnimations, 300);
   document.getElementById("authOrbHint").textContent = "Hold to enter";
   document.getElementById("authOrb").setAttribute("aria-label", "Enter dashboard (hold, or press Enter)");
-  _resetOrbHold();
+  if (!alreadyUp) {
+    _restartOrbAnimations();
+    setTimeout(_restartOrbAnimations, 300);
+    _resetOrbHold();
+  }
   setTimeout(function () { var o = document.getElementById("authOrb"); if (o) o.focus({ preventScroll: true }); }, 50);
 }
 // iOS suspends CSS animations while an app is in the background and doesn't
@@ -3833,15 +3867,22 @@ function passEntryGate() {
   var scene = document.getElementById("authScreen");
   if (scene.classList.contains("auth-leaving")) return;
   _entryGatePassed = true;
+  if (document.getElementById("dashboardScreen").style.display === "none") {
+    _entryWaiting = true; // nothing to reveal yet: showDashboardScreen() calls back
+    document.getElementById("authOrbHint").textContent = "Opening\u2026";
+    return;
+  }
   scene.classList.add("auth-leaving");
+  // Replay the page's reveal + count-ups as the circle dissolves, while it
+  // still covers them, so the cards rise into view once instead of blinking.
+  initScrollAnims();
+  _afterPageShown(currentPage);
   setTimeout(function () {
     scene.style.display = "none";
     scene.classList.remove("auth-gate", "auth-leaving");
     document.documentElement.style.overflow = "";
-    // Replay the page's reveal + count-ups now that they can be seen.
-    initScrollAnims();
-    _afterPageShown(currentPage);
-  }, 750);
+    _resetOrbHold();
+  }, 460);
 }
 
 // Phones/installed app: reopening the app usually resumes it rather than
@@ -4251,6 +4292,7 @@ function showDashboardScreen() {
     _runLaunchIntent(intent);
   }
   setTimeout(_updateAppBadge, 3000);
+  if (_entryWaiting) { _entryWaiting = false; requestAnimationFrame(passEntryGate); }
 }
 var _navAnimReady = false;
 
@@ -4401,14 +4443,14 @@ function bootAuth() {
   });
 
   if (!window.supabase) {
-    document.getElementById("authScreen").style.display = "flex";
     document.getElementById("authError").textContent = "Couldn't load the Supabase library. Check your internet connection.";
+    showAuthScreen();
     return;
   }
   try {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   } catch (e) {
-    document.getElementById("authScreen").style.display = "flex";
+    showAuthScreen();
     document.getElementById("authError").textContent = "Supabase isn't set up yet \u2014 check SUPABASE_URL and SUPABASE_ANON_KEY near the top of the file.";
     return;
   }
@@ -15773,7 +15815,7 @@ async function renderSettingsPage() {
           var img = new Image();
           img.onload = function() {
             var canvas = document.createElement('canvas');
-            var MAX = 300;
+            var MAX = 640;
             var ratio = Math.min(MAX / img.width, MAX / img.height, 1);
             canvas.width = Math.round(img.width * ratio);
             canvas.height = Math.round(img.height * ratio);
