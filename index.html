@@ -1698,6 +1698,8 @@
 
   /* ---- Redesign phase 5: page layouts ---- */
   .tab-eyebrow:has(+ h2), .tab-eyebrow:has(+ header h2) { display: none; }
+  .ov-summary { font-size: 16px; line-height: 1.6; color: var(--text-1); margin: 0 0 20px; max-width: 68ch; }
+  .ov-summary:empty { display: none; }
   .ov-panel { padding: 0; overflow: hidden; }
   .ov-panel-h { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-1); padding: 12px 16px; border-bottom: 1px solid var(--border); }
   .ov-row { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--border); }
@@ -2000,6 +2002,9 @@
           <header><h2 class="serif" style="color:var(--text-1);margin:0 0 4px;">Overview</h2>
             <div style="color:var(--text-2);font-size:14px;"><span id="overviewDate"></span><span aria-hidden="true"> &middot; </span><span id="heroEyebrow">Hi there,</span> <strong id="heroName" style="color:var(--text-1);font-weight:600;"></strong></div></header>
         </div>
+
+        <!-- The day in plain words — written by renderOverviewTiles(). -->
+        <p class="ov-summary" id="ovSummary"></p>
 
         <!-- Phones: one column in the order below. Wide screens: two columns. -->
         <div class="ov-layout">
@@ -15144,8 +15149,11 @@ function renderOverviewTiles() {
   var farEnd = _ovLocalISO(_ovAddDays(180));
 
   var today = [], week = [], money = [], later = [];
-  var dated = function (iso, row) {               // sort a dated item into "next 7 days" or "coming up"
+  // Facts for the written summary: what is still open today, what comes next, pay and overdue bills.
+  var say = { left: [], events: [], next: [], pay: "", overdue: 0 };
+  var dated = function (iso, row, name) {         // sort a dated item into "next 7 days" or "coming up"
     if (!iso || iso <= todayLocal || iso > farEnd) return;
+    if (name && iso <= weekEnd) say.next.push({ date: iso, name: name });
     (iso <= weekEnd ? week : later).push({ date: iso, row: row });
   };
 
@@ -15156,6 +15164,7 @@ function renderOverviewTiles() {
     for (var i = 0; i < BIBLE_TOTAL; i++) if (b.read.charAt(i) !== "1") { next = i; break; }
     var readToday = b.days.indexOf(_bibleToday()) >= 0;
     if (next >= 0 || readToday) today.push(_ovRow({ check: "bible:" + next, done: readToday, title: "Nightly reading", detail: readToday ? "Read today" : _bibleName(next) }));
+    if (!readToday && next >= 0) say.left.push("tonight’s reading (" + _bibleName(next) + ")");
   }
 
   // ── Routines (weekly ones stay until done that week)
@@ -15164,6 +15173,7 @@ function renderOverviewTiles() {
     var weekly = r.frequency === "weekly", key = weekly ? todayWeekKey() : todayKey;
     var done = (r.completions || []).some(function (c) { return typeof c === "object" ? (weekly ? c.week : c.date) === key : c === key; });
     today.push(_ovRow({ check: "routine:" + r.id, done: done, title: r.name || "Routine", detail: weekly ? "This week" : "Daily" }));
+    if (!done) say.left.push(r.name || "a routine");
   });
 
   // ── Today's workout, from the weekly split
@@ -15172,6 +15182,7 @@ function renderOverviewTiles() {
     var plan = splits && splits.days ? String(splits.days[["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date().getDay()]] || "").trim() : "";
     var logged = (wk.items || []).some(function (it) { return it.date === todayKey; });
     var rest = /^rest/i.test(plan);
+    if (plan && !rest && !logged) say.left.push("your " + plan + " workout");
     today.push(_ovRow({ page: "workouts", title: plan ? "Workout: " + plan : "Workout", detail: logged ? "Logged" : rest ? "Rest day" : "Not logged yet", tone: logged ? "positive" : "" }));
   }
 
@@ -15180,6 +15191,8 @@ function renderOverviewTiles() {
   if (jd && shown("jobs")) {
     var applied = (jd.jobs || []).filter(function (j) { return j.dateApplied === todayKey; }).length;
     today.push(_ovRow({ page: "jobs", title: "Job applications", detail: applied + " of " + JOB_DAILY_MIN + " today", tone: applied >= JOB_DAILY_MIN ? "positive" : "" }));
+    var more = JOB_DAILY_MIN - applied;
+    if (more > 0) say.left.push(more + (more === 1 ? " job application" : " job applications"));
   }
 
   // ── One-off to-dos: undated, due or overdue ones are for today
@@ -15188,7 +15201,8 @@ function renderOverviewTiles() {
     var late = !t.done && t.date && t.date < todayLocal;
     var row = _ovRow({ check: "todo:" + t.id, done: t.done, title: t.text, remove: t.id,
       detail: late ? "Overdue since " + _ovShortDate(t.date) : t.date && t.date > todayLocal ? _ovDayLabel(t.date) : "To-do", tone: late ? "negative" : "" });
-    if (!t.date || t.date <= todayLocal) today.push(row); else dated(t.date, row);
+    if (!t.date || t.date <= todayLocal) { today.push(row); if (!t.done) say.left.push(t.text); }
+    else dated(t.date, row, t.done ? "" : t.text);
   });
 
   // ── Calendar events (only while Google Calendar is connected)
@@ -15199,8 +15213,8 @@ function renderOverviewTiles() {
     var iso = ev.start.dateTime ? _ovLocalISO(new Date(start)) : start.slice(0, 10);
     var time = ev.start.dateTime ? new Date(start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "All day";
     var title = ev.summary || "(No title)";
-    if (iso === todayLocal) today.push(_ovRow({ title: title, detail: time }));
-    else dated(iso, _ovRow({ title: title, detail: _ovDayLabel(iso) + " · " + time }));
+    if (iso === todayLocal) { today.push(_ovRow({ title: title, detail: time })); say.events.push(title + (ev.start.dateTime ? " at " + time : "")); }
+    else dated(iso, _ovRow({ title: title, detail: _ovDayLabel(iso) + " · " + time }), title);
   });
 
   // ── Deadlines and plans
@@ -15208,8 +15222,9 @@ function renderOverviewTiles() {
   if (pd && shown("projects")) (pd.projects || []).forEach(function (p) {
     if (p.status === "completed" || !p.dueDate) return;
     var title = p.title || "Project";
+    if (p.dueDate <= todayLocal) say.left.push("the " + title + " project");
     if (p.dueDate <= todayLocal) today.push(_ovRow({ page: "projects", title: title, detail: p.dueDate < todayLocal ? "Project overdue since " + _ovShortDate(p.dueDate) : "Project due today", tone: p.dueDate < todayLocal ? "negative" : "warning" }));
-    else dated(p.dueDate, _ovRow({ page: "projects", title: title, detail: "Project due " + _ovDayLabel(p.dueDate) }));
+    else dated(p.dueDate, _ovRow({ page: "projects", title: title, detail: "Project due " + _ovDayLabel(p.dueDate) }), title);
   });
   var certs = _ovData("certs-data");
   if (certs && shown("certs")) (certs.certs || []).forEach(function (c) {
@@ -15232,11 +15247,13 @@ function renderOverviewTiles() {
     var overdue = (budget.items || []).filter(function (it) {
       return it.category !== "savings" && it.dueDay !== "" && it.dueDay != null && Number(it.dueDay) < todayDay && !isCurrentlyPaid(it);
     }).length;
+    say.overdue = overdue;
     if (overdue) money.push({ date: "", row: _ovRow({ page: "budget", title: overdue + (overdue === 1 ? " bill overdue" : " bills overdue"), detail: "Open Budget to see which", tone: "negative" }) });
     var pays = (budget.payPeriods || []).filter(function (p) { return (p.person || "me") === "me" && paycheckNextDate(p); })
       .sort(function (a, c) { return paycheckNextDate(a) - paycheckNextDate(c); });
     if (pays.length) {
       var pIso = _ovLocalISO(paycheckNextDate(pays[0]));
+      say.pay = pIso;
       money.push({ date: pIso, row: _ovRow({ page: "budget", title: "Paycheck", detail: _ovDayLabel(pIso), value: Number(pays[0].amount) ? formatCurrency(Number(pays[0].amount)) : "&mdash;" }) });
     }
     (budget.savingsGoals || []).forEach(function (g) {
@@ -15246,6 +15263,8 @@ function renderOverviewTiles() {
 
   var list = function (items) { return items.sort(function (a, c) { return a.date.localeCompare(c.date); }).map(function (x) { return x.row; }).join(""); };
   var empty = function (text) { return '<div class="ov-empty">' + text + "</div>"; };
+
+  document.getElementById("ovSummary").textContent = _ovSummary(say, today.length, todayLocal, weekEnd);
 
   // Keep what is being typed in the add line when the panel redraws.
   var typed = document.getElementById("ovTodoText"), typedDate = document.getElementById("ovTodoDate");
@@ -15259,6 +15278,30 @@ function renderOverviewTiles() {
   document.getElementById("ovWeek").innerHTML = _ovPanel("Next 7 days", list(week) || empty("No appointments or deadlines."));
   document.getElementById("ovMoney").innerHTML = money.length ? _ovPanel("Money", list(money)) : "";
   document.getElementById("ovLater").innerHTML = later.length ? _ovPanel("Coming up", list(later.slice())) : "";
+}
+
+// The Overview paragraph, in plain sentences.
+function _ovSummary(say, todayCount, todayLocal, weekEnd) {
+  var join = function (a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
+  var weekday = function (iso) {
+    return iso === _ovLocalISO(_ovAddDays(1)) ? "tomorrow" : "on " + new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "long" });
+  };
+  var out = [], n = say.left.length;
+  if (n) {
+    var named = n > 5 ? say.left.slice(0, 4).concat((n - 4) + " more") : say.left;
+    out.push("You have " + n + (n === 1 ? " thing" : " things") + " left today: " + join(named) + ".");
+  } else out.push(todayCount ? "You’re all caught up for today." : "Nothing is set for today.");
+  if (say.events.length) out.push("On your calendar today: " + join(say.events) + ".");
+  if (say.next.length) {
+    say.next.sort(function (a, b) { return a.date.localeCompare(b.date); });
+    var first = say.next[0], same = say.next.filter(function (x) { return x.date === first.date; }).map(function (x) { return x.name; });
+    out.push("Next up " + weekday(first.date) + ": " + join(same) + ".");
+  } else out.push("Nothing else is scheduled in the next 7 days.");
+  if (say.pay === todayLocal) out.push("Today is payday.");
+  else if (say.pay && say.pay <= weekEnd) out.push("You get paid " + weekday(say.pay).replace(/^on /, "") + ".");
+  else if (say.pay) out.push("Your next paycheck is " + new Date(say.pay + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ".");
+  if (say.overdue) out.push(say.overdue + (say.overdue === 1 ? " bill is" : " bills are") + " overdue.");
+  return out.join(" ");
 }
 
 // Ticking a line off writes to the same data its own page uses.
