@@ -15149,8 +15149,8 @@ function renderOverviewTiles() {
   var farEnd = _ovLocalISO(_ovAddDays(180));
 
   var today = [], week = [], money = [], later = [];
-  // Facts for the written summary: what is still open today, what comes next, pay and overdue bills.
-  var say = { left: [], events: [], next: [], pay: "", overdue: 0 };
+  // Facts for the written summary: what is still open today, what comes next, and payday.
+  var say = { left: [], events: [], next: [], pay: "" };
   var dated = function (iso, row, name) {         // sort a dated item into "next 7 days" or "coming up"
     if (!iso || iso <= todayLocal || iso > farEnd) return;
     if (name && iso <= weekEnd) say.next.push({ date: iso, name: name });
@@ -15239,16 +15239,9 @@ function renderOverviewTiles() {
   var edu = _ovData("education-data");
   if (edu && edu.gradDate && shown("education")) dated(edu.gradDate, _ovRow({ page: "education", title: "Graduation", detail: _ovDayLabel(edu.gradDate) }));
 
-  // ── Money: the next paycheck, and a count of overdue bills
+  // ── Money: the next paycheck (bills stay on Budget)
   var budget = _ovData("dashboard-budget-data");
   if (budget && shown("budget")) {
-    // No bill-by-bill list here (that lives on Budget): just one line when something is overdue.
-    var todayDay = new Date().getDate();
-    var overdue = (budget.items || []).filter(function (it) {
-      return it.category !== "savings" && it.dueDay !== "" && it.dueDay != null && Number(it.dueDay) < todayDay && !isCurrentlyPaid(it);
-    }).length;
-    say.overdue = overdue;
-    if (overdue) money.push({ date: "", row: _ovRow({ page: "budget", title: overdue + (overdue === 1 ? " bill overdue" : " bills overdue"), detail: "Open Budget to see which", tone: "negative" }) });
     var pays = (budget.payPeriods || []).filter(function (p) { return (p.person || "me") === "me" && paycheckNextDate(p); })
       .sort(function (a, c) { return paycheckNextDate(a) - paycheckNextDate(c); });
     if (pays.length) {
@@ -15300,7 +15293,6 @@ function _ovSummary(say, todayCount, todayLocal, weekEnd) {
   if (say.pay === todayLocal) out.push("Today is payday.");
   else if (say.pay && say.pay <= weekEnd) out.push("You get paid " + weekday(say.pay).replace(/^on /, "") + ".");
   else if (say.pay) out.push("Your next paycheck is " + new Date(say.pay + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" }) + ".");
-  if (say.overdue) out.push(say.overdue + (say.overdue === 1 ? " bill is" : " bills are") + " overdue.");
   return out.join(" ");
 }
 
