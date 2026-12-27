@@ -1698,18 +1698,32 @@
 
   /* ---- Redesign phase 5: page layouts ---- */
   .tab-eyebrow:has(+ h2), .tab-eyebrow:has(+ header h2) { display: none; }
-  .ov-today { padding: 0; overflow: hidden; }
-  .ov-today-h { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-1); padding: 12px 16px; border-bottom: 1px solid var(--border); }
-  .ov-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 8px 16px; background: none; border: none; border-bottom: 1px solid var(--border); font: inherit; text-align: left; color: var(--text-1); cursor: pointer; }
+  .ov-panel { padding: 0; overflow: hidden; }
+  .ov-panel-h { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-1); padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .ov-row { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--border); }
   .ov-row:last-child { border-bottom: none; }
-  .ov-row:hover { background: var(--surface-2); }
+  .ov-row-main { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; background: none; border: none; font: inherit; text-align: left; color: var(--text-1); }
+  button.ov-row-main { cursor: pointer; }
+  button.ov-row-main:hover { background: var(--surface-2); }
+  .ov-check { flex-shrink: 0; width: 44px; height: 44px; margin-left: 6px; display: flex; align-items: center; justify-content: center; background: none; border: none; padding: 0; cursor: pointer; }
+  .ov-check span { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--on-accent); }
+  .ov-check.done span { background: var(--accent); border-color: var(--accent); }
+  .ov-check.done span::after { content: "\2713"; }
+  .ov-check + .ov-row-main { padding-left: 6px; }
+  .ov-row.done .ov-row-t b { text-decoration: line-through; color: var(--text-3); }
   .ov-row-t { display: flex; flex-direction: column; min-width: 0; }
-  .ov-row-t b { font-size: 14px; font-weight: 600; }
+  .ov-row-t b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
   .ov-row-t span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
   .ov-row-v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ov-x { width: 40px; height: 44px; margin-right: 4px; background: none; border: none; color: var(--text-3); font-size: 20px; cursor: pointer; }
+  .ov-empty { padding: 14px 16px; font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--border); }
+  .ov-panel .ov-empty:last-child { border-bottom: none; }
+  .ov-add { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+  .ov-add #ovTodoText { flex: 1 1 160px; width: auto; }
+  .ov-add #ovTodoDate { flex: 0 1 150px; width: auto; }
   .ov-layout { display: flex; flex-direction: column; }
   .ov-col { display: contents; }
-  #ovToday { order: 1; } #rtBible { order: 2; } #overviewTiles { order: 3; } #gcalCard { order: 4; } #routinesRoot { order: 5; }
+  #ovToday { order: 1; } #ovWeek { order: 2; } #ovMoney { order: 3; } #ovLater { order: 4; } #rtBible { order: 5; } #gcalCard { order: 6; } #routinesRoot { order: 7; }
 
   @media (min-width: 1100px) {
     .page-inner { max-width: 1000px; }
@@ -1990,13 +2004,14 @@
         <!-- Phones: one column in the order below. Wide screens: two columns. -->
         <div class="ov-layout">
           <div class="ov-col">
-            <!-- What needs attention today — filled by renderOverviewToday(). -->
+            <!-- Filled by renderOverviewTiles() from each page's saved data. -->
             <div id="ovToday"></div>
-            <!-- Bento overview tiles — filled by renderOverviewTiles() from each page's saved data. -->
-            <div class="ov-grid" id="overviewTiles"></div>
+            <div id="ovWeek"></div>
             <div id="routinesRoot"></div>
           </div>
           <div class="ov-col">
+            <div id="ovMoney"></div>
+            <div id="ovLater"></div>
             <div id="rtBible"></div>
             <div id="gcalCard" style="margin-bottom:16px;"></div>
           </div>
@@ -4747,7 +4762,7 @@ var currentPage = "dashboard";
 // tab_key(s) each page's render function loads — used to warm the cache
 // before the user actually clicks (see prefetchPage below).
 var PAGE_PRELOAD_KEYS = {
-  dashboard: ["dashboard-budget-data", "dashboard-workouts-data"],
+  dashboard: ["dashboard-todos-data", "dashboard-routines-data", "bible-tracker-data", "dashboard-budget-data", "dashboard-workouts-data", "dashboard-workouts-splits", "jobs-data", "projects-data"],
   travel: ["dashboard-travel-data", "dashboard-budget-data"],
   budget: ["dashboard-budget-data", "dashboard-budget-limits"],
   workouts: ["dashboard-workouts-data", "dashboard-workouts-templates", "dashboard-workouts-splits", "dashboard-workouts-plan"],
@@ -14392,7 +14407,7 @@ async function renderBibleCard(el) {
   el.innerHTML = '<div class="gauge-label mono">Nightly reading</div><div style="color:var(--text-3);font-size:13px;margin-top:8px;">Loading…</div>';
   var raw = await loadTabData("bible-tracker-data", _bibleBlank());
   _bible = _bibleNormalize(raw);
-  el._bibleRender = function () { el.innerHTML = _bibleCardHtml(); };
+  el._bibleRender = function () { el.innerHTML = _bibleCardHtml(); if (currentPage === "dashboard") renderOverviewTiles(); };
   el._bibleRender();
   _setHandler(el, "click", function (e) {
     var b = e.target.closest("[data-bible]");
@@ -14566,7 +14581,7 @@ async function renderRoutinesTab(root) {
     return { id: r.id, name: r.name, color: r.color, frequency: freq, completions: completions };
   });
 
-  function save() { saveTabData("dashboard-routines-data", data); }
+  function save() { saveTabData("dashboard-routines-data", data); if (currentPage === "dashboard") renderOverviewTiles(); }
   if (migratedAny) save();
 
   root.innerHTML =
@@ -15083,205 +15098,230 @@ function _ovData(key) {
   return null;
 }
 
-function _ovWeekStart(offsetWeeks) {
-  var d = new Date(todayWeekKey() + "T00:00:00");
-  d.setDate(d.getDate() - 7 * offsetWeeks);
-  return d.toISOString().slice(0, 10);
-}
 function _ovShortDate(iso) {
   var d = new Date(iso + "T00:00:00");
   return isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-// Trend bars: [{ value, label }] oldest → newest; the last is the current period.
-function _ovBars(points, fmt) {
-  if (!points.length) return "";
-  var max = Math.max.apply(null, points.map(function (p) { return p.value; }).concat([1]));
-  return '<div class="ov-bars" role="img" aria-label="' + escapeHtml(points.map(function (p) { return p.label + ": " + fmt(p.value); }).join(", ")) + '">' +
-    points.map(function (p, i) {
-      var h = p.value > 0 ? Math.max(6, Math.round(p.value / max * 100)) : 3;
-      var current = i === points.length - 1;
-      return '<span class="ov-bar' + (current ? " current" : "") + '" style="height:' + h + '%;" data-readout="' + escapeHtml(p.label + " · " + fmt(p.value)) + '"></span>';
-    }).join("") + "</div>";
+/* ---------------- Overview: the opening page ----------------
+   Today (things to tick off), the next 7 days, money, and what is further out.
+   Everything is read from each page's saved data; only the one-off to-dos are new. */
+var OV_TODOS = "dashboard-todos-data";
+
+function _ovLocalISO(d) { return (d || new Date()).toLocaleDateString("en-CA"); }
+function _ovAddDays(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; }
+function _ovDayLabel(iso) {
+  var d = new Date(iso + "T12:00:00");
+  return isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+function _ovTodos() {
+  var d = _ovData(OV_TODOS);
+  return d && Array.isArray(d.items) ? d : { items: [] };
 }
 
-function _ovTile(page, opts) {
-  return '<button type="button" class="ov-tile' + (opts.wide ? " ov-wide" : "") + '" data-ov-page="' + page + '">' +
-    '<div class="ov-label">' + opts.label + "</div>" +
-    '<div class="ov-value">' + opts.value + "</div>" +
-    (opts.sub ? '<div class="ov-sub">' + opts.sub + "</div>" : "") +
-    (opts.extra || "") +
-    (opts.bars ? opts.bars + '<div class="ov-readout" data-default="' + escapeHtml(opts.readout || "") + '">' + (opts.readout || "") + "</div>" : "") +
-  "</button>";
+// One line. opts: { page, check: "kind:id" , done, title, detail, value, tone, remove: id }
+function _ovRow(o) {
+  var box = o.check ? '<button type="button" class="ov-check' + (o.done ? " done" : "") + '" data-ov-check="' + escapeHtml(o.check) + '" aria-pressed="' + !!o.done + '" aria-label="' + (o.done ? "Done: " : "Mark done: ") + escapeHtml(o.title) + '"><span></span></button>' : "";
+  var tag = o.page ? "button" : "div";
+  return '<div class="ov-row' + (o.done ? " done" : "") + '">' + box +
+    "<" + tag + (o.page ? ' type="button" data-ov-page="' + o.page + '"' : "") + ' class="ov-row-main"><span class="ov-row-t"><b>' + escapeHtml(o.title) + "</b>" +
+      (o.detail ? '<span' + (o.tone ? ' style="color:var(--' + o.tone + ');"' : "") + ">" + escapeHtml(o.detail) + "</span>" : "") + "</span>" +
+      (o.value ? '<span class="ov-row-v">' + o.value + "</span>" : "") + "</" + tag + ">" +
+    (o.remove ? '<button type="button" class="ov-x" data-ov-del="' + escapeHtml(o.remove) + '" aria-label="Delete to-do: ' + escapeHtml(o.title) + '">&times;</button>' : "") +
+  "</div>";
 }
-
-// The "Today" panel: next bill, next paycheck and today's targets. Rows open their page.
-function renderOverviewToday() {
-  var el = document.getElementById("ovToday");
-  if (!el || !currentUserId) return;
-  var hidden = (_settings && _settings.hiddenPages) || [];
-  var rows = [];
-  var row = function (page, label, detail, value, tone) {
-    if (hidden.indexOf(page) >= 0) return;
-    rows.push('<button type="button" class="ov-row" data-ov-page="' + page + '"><span class="ov-row-t"><b>' + label + '</b><span>' + detail + '</span></span>' +
-      '<span class="ov-row-v"' + (tone ? ' style="color:var(--' + tone + ');"' : '') + '>' + value + '</span></button>');
-  };
-  var inDays = function (n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
-
-  var budget = _ovData("dashboard-budget-data");
-  if (budget) {
-    var todayDay = new Date().getDate();
-    var open = (budget.items || []).filter(function (it) { return it.category !== "savings" && it.dueDay !== "" && it.dueDay != null && !isCurrentlyPaid(it); })
-      .sort(function (a, b) { return Number(a.dueDay) - Number(b.dueDay); });
-    var overdue = open.filter(function (it) { return Number(it.dueDay) < todayDay; });
-    var nb = overdue[0] || open[0];
-    if (nb) {
-      var dd = Number(nb.dueDay) - todayDay;
-      var when = dd < 0 ? "Overdue" + (overdue.length > 1 ? " &middot; " + (overdue.length - 1) + " more overdue" : "") : "Due " + inDays(dd);
-      row("budget", "Next bill", escapeHtml(nb.name) + " &middot; " + when, formatCurrency(Number(nb.amount) || 0), dd < 0 ? "negative" : dd <= 3 ? "warning" : "");
-    }
-    var pays = (budget.payPeriods || []).filter(function (p) { return (p.person || "me") === "me" && paycheckNextDate(p); })
-      .sort(function (a, b) { return paycheckNextDate(a) - paycheckNextDate(b); });
-    if (pays.length) {
-      row("budget", "Next paycheck", paycheckNextDate(pays[0]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " &middot; " + inDays(paycheckDaysAway(pays[0])),
-        Number(pays[0].amount) ? formatCurrency(Number(pays[0].amount)) : "&mdash;");
-    }
-  }
-  var today = todayISO();
-  var wk = _ovData("dashboard-workouts-data");
-  if (wk) {
-    var done = (wk.items || []).filter(function (it) { return it.date === today; }).length;
-    row("workouts", "Workout", done ? done + " logged today" : "Nothing logged today", done ? "&#10003;" : "&mdash;", done ? "positive" : "");
-  }
-  var jd = _ovData("jobs-data");
-  if (jd) {
-    var applied = (jd.jobs || []).filter(function (j) { return j.dateApplied === today; }).length;
-    row("jobs", "Job applications", "Daily minimum " + JOB_DAILY_MIN, applied + " of " + JOB_DAILY_MIN, applied >= JOB_DAILY_MIN ? "positive" : "");
-  }
-  el.innerHTML = rows.length ? '<div class="card ov-today"><div class="ov-today-h">Today</div>' + rows.join("") + '</div>' : "";
-}
+function _ovPanel(title, body) { return '<div class="card ov-panel"><div class="ov-panel-h">' + title + "</div>" + body + "</div>"; }
 
 function renderOverviewTiles() {
-  var el = document.getElementById("overviewTiles");
-  if (!el || !currentUserId) return;
-  renderOverviewToday();
-  var tiles = [];
-  var money = function (n) { return formatCurrency(n); };
-  var empty = '<span class="ov-muted">&#8212;</span>';
-
-  // ── Money: left to spend this pay period
-  var budget = _ovData("dashboard-budget-data");
-  if (budget) {
-    var ps = budget.periodSpend || {};
-    var spentOf = function (p) { return ((ps[p] || {}).entries || []).reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0); };
-    var me = ps.me || {}, partner = ps.partner || {};
-    var myTarget = Number(me.target) || 0, mySpent = spentOf("me");
-    var value = myTarget ? money(myTarget - mySpent) : money(mySpent);
-    var sub = myTarget ? "left of " + money(myTarget) + " · " + escapeHtml(USER_DISPLAY_NAME) : "spent so far · " + escapeHtml(USER_DISPLAY_NAME);
-    var pTarget = Number(partner.target) || 0, pSpent = spentOf("partner");
-    if (pTarget || pSpent) sub += '<br><span class="ov-muted">' + escapeHtml(PARTNER_DISPLAY_NAME) + ": " + (pTarget ? money(pTarget - pSpent) + " left of " + money(pTarget) : money(pSpent) + " spent") + "</span>";
-    var hist = (me.history || []).slice().sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); }).slice(-7);
-    var points = hist.map(function (h) { return { value: Number(h.spent) || 0, label: "Period ending " + _ovShortDate(h.date) }; });
-    points.push({ value: mySpent, label: "This period so far" });
-    tiles.push(_ovTile("budget", {
-      wide: true, label: myTarget ? "Left to spend this period" : "Spent this period", value: value, sub: sub,
-      bars: points.length > 1 ? _ovBars(points, money) : "", readout: points.length > 1 ? "Spending by pay period · " + escapeHtml(USER_DISPLAY_NAME) : ""
-    }));
-  } else {
-    tiles.push(_ovTile("budget", { wide: true, label: "Left to spend this period", value: empty, sub: "Loading…" }));
-  }
-
-  // ── Workouts this week
-  var wk = _ovData("dashboard-workouts-data");
-  if (wk) {
-    var byWeek = {};
-    (wk.items || []).forEach(function (it) { if (it.date) { var k = weekKeyForDate(it.date); byWeek[k] = (byWeek[k] || 0) + 1; } });
-    var goal = Number(wk.weeklyGoal) || 0;
-    var thisWeek = byWeek[todayWeekKey()] || 0;
-    var wkPoints = [];
-    for (var w = 7; w >= 0; w--) { var ks = _ovWeekStart(w); wkPoints.push({ value: byWeek[ks] || 0, label: w === 0 ? "This week" : "Week of " + _ovShortDate(ks) }); }
-    var plural = function (n) { return n + " workout" + (n === 1 ? "" : "s"); };
-    tiles.push(_ovTile("workouts", {
-      label: "Workouts this week", value: String(thisWeek),
-      sub: goal ? (thisWeek >= goal ? '<span class="ov-status-good">&#10003; Goal met</span> · ' + goal + "/week" : (goal - thisWeek) + " to go · goal " + goal + "/week") : "No weekly goal set",
-      bars: _ovBars(wkPoints, plural), readout: "Last 8 weeks"
-    }));
-  } else {
-    tiles.push(_ovTile("workouts", { label: "Workouts this week", value: empty, sub: "Loading…" }));
-  }
-
-  // ── Job search
-  var jd = _ovData("jobs-data");
-  if (jd) {
-    var jobs = jd.jobs || [];
-    var appliedByWeek = {};
-    jobs.forEach(function (j) { if (j.dateApplied) { var k = weekKeyForDate(j.dateApplied); appliedByWeek[k] = (appliedByWeek[k] || 0) + 1; } });
-    var appliedNow = appliedByWeek[todayWeekKey()] || 0;
-    var jobPoints = [];
-    for (var jw = 5; jw >= 0; jw--) { var jks = _ovWeekStart(jw); jobPoints.push({ value: appliedByWeek[jks] || 0, label: jw === 0 ? "This week" : "Week of " + _ovShortDate(jks) }); }
-    var counts = {};
-    jobs.forEach(function (j) { var s = j.stage || "saved"; counts[s] = (counts[s] || 0) + 1; });
-    var stages = JOB_STAGES.filter(function (s) { return counts[s.id]; }).map(function (s) {
-      return '<span class="ov-stage"><i style="background:' + s.color + ';"></i>' + counts[s.id] + " " + s.label.toLowerCase() + "</span>";
-    }).join("");
-    tiles.push(_ovTile("jobs", {
-      label: "Applied this week", value: String(appliedNow), sub: "goal " + JOB_WEEKLY_GOAL_MIN + "–" + JOB_WEEKLY_GOAL_MAX + " · " + jobs.length + " tracked",
-      extra: stages ? '<div class="ov-stages">' + stages + "</div>" : "",
-      bars: _ovBars(jobPoints, function (n) { return n + " applied"; }), readout: "Last 6 weeks"
-    }));
-  } else {
-    tiles.push(_ovTile("jobs", { label: "Applied this week", value: empty, sub: "Loading…" }));
-  }
-
-  // ── Projects
-  var pd = _ovData("projects-data");
-  if (pd) {
-    var projects = pd.projects || [];
-    var todayStr = todayISO();
-    var open = projects.filter(function (p) { return p.status !== "completed"; });
-    var inProg = projects.filter(function (p) { return p.status === "inprogress"; }).length;
-    var blocked = projects.filter(function (p) { return p.status === "blocked"; }).length;
-    var late = open.filter(function (p) { return p.dueDate && p.dueDate < todayStr; }).length;
-    var nextDue = open.filter(function (p) { return p.dueDate && p.dueDate >= todayStr; }).sort(function (a, b) { return a.dueDate.localeCompare(b.dueDate); })[0];
-    var bits = [];
-    if (blocked) bits.push('<span class="ov-status-warn">&#9940; ' + blocked + " blocked</span>");
-    if (late) bits.push('<span class="ov-status-bad">&#9888; ' + late + " overdue</span>");
-    if (!bits.length) bits.push(open.length ? "Nothing blocked or overdue" : "No open projects");
-    tiles.push(_ovTile("projects", {
-      label: "Projects in progress", value: String(inProg),
-      sub: bits.join(" · ") + (nextDue ? '<br><span class="ov-muted">Next due: ' + escapeHtml(nextDue.title) + " · " + _ovShortDate(nextDue.dueDate) + "</span>" : "")
-    }));
-  } else {
-    tiles.push(_ovTile("projects", { label: "Projects in progress", value: empty, sub: "Loading…" }));
-  }
-
-  el.innerHTML = tiles.join("");
-  // Respect pages hidden in Settings.
+  var elToday = document.getElementById("ovToday");
+  if (!elToday || !currentUserId) return;
   var hidden = (_settings && _settings.hiddenPages) || [];
-  el.querySelectorAll("[data-ov-page]").forEach(function (t) { if (hidden.indexOf(t.getAttribute("data-ov-page")) >= 0) t.style.display = "none"; });
+  var shown = function (page) { return hidden.indexOf(page) < 0; };
+
+  var todayLocal = _ovLocalISO();                 // calendar, bills and to-dos
+  var todayKey = todayISO();                      // the date Routines, Workouts and Jobs save under
+  var weekEnd = _ovLocalISO(_ovAddDays(7));
+  var farEnd = _ovLocalISO(_ovAddDays(180));
+
+  var today = [], week = [], money = [], later = [];
+  var dated = function (iso, row) {               // sort a dated item into "next 7 days" or "coming up"
+    if (!iso || iso <= todayLocal || iso > farEnd) return;
+    (iso <= weekEnd ? week : later).push({ date: iso, row: row });
+  };
+
+  // ── Nightly reading
+  var bible = _ovData("bible-tracker-data") || _bible; // _bible covers a tracker never saved yet
+  if (bible) {
+    var b = _bibleNormalize(bible), next = -1;
+    for (var i = 0; i < BIBLE_TOTAL; i++) if (b.read.charAt(i) !== "1") { next = i; break; }
+    var readToday = b.days.indexOf(_bibleToday()) >= 0;
+    if (next >= 0 || readToday) today.push(_ovRow({ check: "bible:" + next, done: readToday, title: "Nightly reading", detail: readToday ? "Read today" : _bibleName(next) }));
+  }
+
+  // ── Routines (weekly ones stay until done that week)
+  var rt = _ovData("dashboard-routines-data");
+  if (rt) (rt.routines || []).forEach(function (r) {
+    var weekly = r.frequency === "weekly", key = weekly ? todayWeekKey() : todayKey;
+    var done = (r.completions || []).some(function (c) { return typeof c === "object" ? (weekly ? c.week : c.date) === key : c === key; });
+    today.push(_ovRow({ check: "routine:" + r.id, done: done, title: r.name || "Routine", detail: weekly ? "This week" : "Daily" }));
+  });
+
+  // ── Today's workout, from the weekly split
+  var wk = _ovData("dashboard-workouts-data"), splits = _ovData("dashboard-workouts-splits");
+  if (wk && shown("workouts")) {
+    var plan = splits && splits.days ? String(splits.days[["sun", "mon", "tue", "wed", "thu", "fri", "sat"][new Date().getDay()]] || "").trim() : "";
+    var logged = (wk.items || []).some(function (it) { return it.date === todayKey; });
+    var rest = /^rest/i.test(plan);
+    today.push(_ovRow({ page: "workouts", title: plan ? "Workout: " + plan : "Workout", detail: logged ? "Logged" : rest ? "Rest day" : "Not logged yet", tone: logged ? "positive" : "" }));
+  }
+
+  // ── Job applications
+  var jd = _ovData("jobs-data");
+  if (jd && shown("jobs")) {
+    var applied = (jd.jobs || []).filter(function (j) { return j.dateApplied === todayKey; }).length;
+    today.push(_ovRow({ page: "jobs", title: "Job applications", detail: applied + " of " + JOB_DAILY_MIN + " today", tone: applied >= JOB_DAILY_MIN ? "positive" : "" }));
+  }
+
+  // ── One-off to-dos: undated, due or overdue ones are for today
+  _ovTodos().items.forEach(function (t) {
+    if (t.done && t.doneOn !== todayLocal) return;
+    var late = !t.done && t.date && t.date < todayLocal;
+    var row = _ovRow({ check: "todo:" + t.id, done: t.done, title: t.text, remove: t.id,
+      detail: late ? "Overdue since " + _ovShortDate(t.date) : t.date && t.date > todayLocal ? _ovDayLabel(t.date) : "To-do", tone: late ? "negative" : "" });
+    if (!t.date || t.date <= todayLocal) today.push(row); else dated(t.date, row);
+  });
+
+  // ── Calendar events (only while Google Calendar is connected)
+  (_gcalAllEvents || []).forEach(function (ev) {
+    if (_gcalHiddenCalIds && _gcalHiddenCalIds.has(ev._calId)) return;
+    var start = ev.start && (ev.start.dateTime || ev.start.date);
+    if (!start) return;
+    var iso = ev.start.dateTime ? _ovLocalISO(new Date(start)) : start.slice(0, 10);
+    var time = ev.start.dateTime ? new Date(start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "All day";
+    var title = ev.summary || "(No title)";
+    if (iso === todayLocal) today.push(_ovRow({ title: title, detail: time }));
+    else dated(iso, _ovRow({ title: title, detail: _ovDayLabel(iso) + " · " + time }));
+  });
+
+  // ── Deadlines and plans
+  var pd = _ovData("projects-data");
+  if (pd && shown("projects")) (pd.projects || []).forEach(function (p) {
+    if (p.status === "completed" || !p.dueDate) return;
+    var title = p.title || "Project";
+    if (p.dueDate <= todayLocal) today.push(_ovRow({ page: "projects", title: title, detail: p.dueDate < todayLocal ? "Project overdue since " + _ovShortDate(p.dueDate) : "Project due today", tone: p.dueDate < todayLocal ? "negative" : "warning" }));
+    else dated(p.dueDate, _ovRow({ page: "projects", title: title, detail: "Project due " + _ovDayLabel(p.dueDate) }));
+  });
+  var certs = _ovData("certs-data");
+  if (certs && shown("certs")) (certs.certs || []).forEach(function (c) {
+    if (c.status === "passed" || c.status === "expired" || !c.targetDate) return;
+    dated(c.targetDate, _ovRow({ page: "certs", title: c.name || "Certification", detail: "Exam target " + _ovDayLabel(c.targetDate) }));
+  });
+  var travel = _ovData("dashboard-travel-data");
+  if (travel && shown("travel")) (travel.trips || []).forEach(function (t) {
+    var start = t.startDate || t.tripDate;
+    if (start) dated(start, _ovRow({ page: "travel", title: t.title || "Trip", detail: "Trip starts " + _ovDayLabel(start) }));
+  });
+  var edu = _ovData("education-data");
+  if (edu && edu.gradDate && shown("education")) dated(edu.gradDate, _ovRow({ page: "education", title: "Graduation", detail: _ovDayLabel(edu.gradDate) }));
+
+  // ── Money: overdue bills, the next 7 days of bills, the next paycheck
+  var budget = _ovData("dashboard-budget-data");
+  if (budget && shown("budget")) {
+    var now = new Date(), todayDay = now.getDate();
+    (budget.items || []).forEach(function (it) {
+      if (it.category === "savings" || it.dueDay === "" || it.dueDay == null) return;
+      var day = Number(it.dueDay), amount = formatCurrency(Number(it.amount) || 0);
+      if (day < todayDay && !isCurrentlyPaid(it)) { money.push({ date: "", row: _ovRow({ page: "budget", title: it.name, detail: "Overdue", tone: "negative", value: amount }) }); return; }
+      var due = new Date(now.getFullYear(), now.getMonth() + (day < todayDay ? 1 : 0), day, 12);
+      var iso = _ovLocalISO(due);
+      if (iso > weekEnd || (day >= todayDay && isCurrentlyPaid(it))) return;
+      money.push({ date: iso, row: _ovRow({ page: "budget", title: it.name, detail: iso === todayLocal ? "Due today" : "Due " + _ovDayLabel(iso), tone: iso === todayLocal ? "warning" : "", value: amount }) });
+    });
+    (budget.oneTimeBills || []).forEach(function (ob) {
+      if (!ob.date || ob.date < todayLocal || ob.date > weekEnd || (budget.paidBills || {})["one-" + ob.id]) return;
+      money.push({ date: ob.date, row: _ovRow({ page: "budget", title: ob.name, detail: "Due " + _ovDayLabel(ob.date), value: formatCurrency(Number(ob.amount) || 0) }) });
+    });
+    var pays = (budget.payPeriods || []).filter(function (p) { return (p.person || "me") === "me" && paycheckNextDate(p); })
+      .sort(function (a, c) { return paycheckNextDate(a) - paycheckNextDate(c); });
+    if (pays.length) {
+      var pIso = _ovLocalISO(paycheckNextDate(pays[0]));
+      money.push({ date: pIso, row: _ovRow({ page: "budget", title: "Paycheck", detail: _ovDayLabel(pIso), value: Number(pays[0].amount) ? formatCurrency(Number(pays[0].amount)) : "&mdash;" }) });
+    }
+    (budget.savingsGoals || []).forEach(function (g) {
+      if (g.targetDate) dated(g.targetDate, _ovRow({ page: "budget", title: g.name || "Savings goal", detail: "Savings target " + _ovDayLabel(g.targetDate) }));
+    });
+  }
+
+  var list = function (items) { return items.sort(function (a, c) { return a.date.localeCompare(c.date); }).map(function (x) { return x.row; }).join(""); };
+  var empty = function (text) { return '<div class="ov-empty">' + text + "</div>"; };
+
+  // Keep what is being typed in the add line when the panel redraws.
+  var typed = document.getElementById("ovTodoText"), typedDate = document.getElementById("ovTodoDate");
+  var keep = { text: typed ? typed.value : "", date: typedDate ? typedDate.value : "", focus: typed && document.activeElement === typed };
+  elToday.innerHTML = _ovPanel("Today", (today.join("") || empty("Nothing for today.")) +
+    '<form class="ov-add" id="ovTodoForm"><input class="form-input" id="ovTodoText" placeholder="Add a to-do" aria-label="New to-do" maxlength="200" autocomplete="off" />' +
+    '<input class="form-input" type="date" id="ovTodoDate" aria-label="Date (optional)" title="Date (optional)" /><button type="submit" class="small-btn" style="background:var(--accent);">Add</button></form>');
+  var ti = document.getElementById("ovTodoText");
+  ti.value = keep.text; document.getElementById("ovTodoDate").value = keep.date;
+  if (keep.focus) ti.focus();
+  document.getElementById("ovWeek").innerHTML = _ovPanel("Next 7 days", list(week) || empty("No appointments or deadlines."));
+  document.getElementById("ovMoney").innerHTML = money.length ? _ovPanel("Money", list(money)) : "";
+  document.getElementById("ovLater").innerHTML = later.length ? _ovPanel("Coming up", list(later.slice())) : "";
 }
 
-document.getElementById("ovToday").addEventListener("click", function (e) {
-  var t = e.target.closest("[data-ov-page]");
-  if (t) switchPage(t.getAttribute("data-ov-page"));
-});
+// Ticking a line off writes to the same data its own page uses.
+function _ovToggle(check) {
+  var kind = check.split(":")[0], id = check.slice(kind.length + 1);
+  if (kind === "todo") {
+    var d = _ovTodos();
+    d.items.forEach(function (t) { if (String(t.id) === id) { t.done = !t.done; t.doneOn = t.done ? _ovLocalISO() : ""; } });
+    saveTabData(OV_TODOS, d);
+  } else if (kind === "routine") {
+    var rt = _readCache("dashboard-routines-data");
+    var r = rt && (rt.routines || []).find(function (x) { return String(x.id) === id; });
+    if (!r) return;
+    var weekly = r.frequency === "weekly", key = weekly ? todayWeekKey() : todayISO(), field = weekly ? "week" : "date";
+    r.completions = r.completions || [];
+    var at = -1;
+    r.completions.forEach(function (c, i) { if ((typeof c === "object" ? c[field] : c) === key) at = i; });
+    if (at < 0) { var entry = { note: "" }; entry[field] = key; r.completions.push(entry); }
+    else if (!r.completions[at].note) r.completions.splice(at, 1); // one with a note is kept
+    saveTabData("dashboard-routines-data", rt);
+    var root = document.getElementById("routinesRoot");
+    if (root) renderRoutinesTab(root);
+  } else if (kind === "bible") {
+    _bible = _bibleNormalize(_readCache("bible-tracker-data") || _bible);
+    if (_bible.days.indexOf(_bibleToday()) >= 0 || Number(id) < 0) return; // already ticked today; undo is on the toast
+    _bibleMarkRead(Number(id));
+  }
+  renderOverviewTiles();
+}
 
 (function () {
-  var grid = document.getElementById("overviewTiles");
-  if (!grid) return;
-  grid.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-ov-page]");
-    if (t) switchPage(t.getAttribute("data-ov-page"));
+  var page = document.getElementById("page-dashboard");
+  page.addEventListener("click", function (e) {
+    var el = e.target.closest(".ov-layout [data-ov-check], .ov-layout [data-ov-del], .ov-layout [data-ov-page]");
+    if (!el) return;
+    if (el.hasAttribute("data-ov-check")) _ovToggle(el.getAttribute("data-ov-check"));
+    else if (el.hasAttribute("data-ov-del")) {
+      var d = _ovTodos(), id = el.getAttribute("data-ov-del");
+      var gone = _undoTake(d.items, function (t) { return String(t.id) === id; });
+      if (gone) d.items.splice(gone.index, 1);
+      saveTabData(OV_TODOS, d); renderOverviewTiles();
+      if (gone) _offerUndo("To-do deleted", function () { _undoPut(d.items, gone); saveTabData(OV_TODOS, d); renderOverviewTiles(); });
+    } else switchPage(el.getAttribute("data-ov-page"));
   });
-  function readout(e, entering) {
-    var bar = e.target.closest && e.target.closest(".ov-bar");
-    if (!bar) return;
-    var out = bar.closest(".ov-tile").querySelector(".ov-readout");
-    if (out) out.textContent = entering ? bar.getAttribute("data-readout") : out.getAttribute("data-default");
-    bar.classList.toggle("hot", entering);
-  }
-  grid.addEventListener("pointerover", function (e) { readout(e, true); });
-  grid.addEventListener("pointerout", function (e) { readout(e, false); });
+  page.addEventListener("submit", function (e) {
+    if (e.target.id !== "ovTodoForm") return;
+    e.preventDefault();
+    var input = document.getElementById("ovTodoText"), date = document.getElementById("ovTodoDate"), text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    var d = _ovTodos();
+    d.items.push({ id: uid(), text: text, date: date.value || "", done: false, doneOn: "" });
+    saveTabData(OV_TODOS, d);
+    input.value = ""; date.value = "";
+    renderOverviewTiles();
+  });
 })();
 
 /* ---------------- art portfolio edit mode ---------------- */
@@ -18469,6 +18509,11 @@ var DX_DATASETS = [
       });
       return out;
     } },
+  { id: 'todos', group: 'Life', label: 'To-dos', keys: ['dashboard-todos-data'],
+    columns: [['todo', 'To-do', 'text'], ['date', 'Date', 'date'], ['done', 'Done on', 'date']],
+    rows: function(d) {
+      return (d['dashboard-todos-data'].items || []).map(function (t) { return { todo: t.text || '', date: t.date || '', done: t.doneOn || '' }; });
+    } },
   { id: 'routines', group: 'Life', label: 'Routine check-ins', keys: ['dashboard-routines-data'],
     columns: [['routine', 'Routine', 'text'], ['frequency', 'Frequency', 'text'], ['date', 'Date / week of', 'date'], ['note', 'Note', 'text']],
     rows: function(d) {
@@ -20461,6 +20506,7 @@ function renderGuidePage() {
         ['dashboard-travel-data',   'All trips: array of trip objects with items (flights, stay, activities…)'],
         ['dashboard-budget-data',   'Monthly expenses, savings goal, pay period config'],
         ['dashboard-routines-data', 'Routines with name, frequency, completion history'],
+        ['dashboard-todos-data',    'One-off to-dos added on the Overview page: text, optional date, done date'],
         ['bible-tracker-data',      'Nightly Bible reading: a 1,189-character read/unread string (one flag per chapter), the nights logged, and chapters read per night'],
         ['dashboard-workouts-data', 'Workout sessions, exercises, sets/reps/weight'],
         ['dashboard-education-data','Degree program, courses, grades'],
@@ -21103,6 +21149,7 @@ async function fetchAndRenderCalendarEvents() {
 function _renderGcalEventsFromCache() {
   var evEl = document.getElementById("gcalEvents");
   if (!evEl) return;
+  if (currentPage === "dashboard") renderOverviewTiles();
 
   var thisWeekStart = todayWeekKey();
   var nextWeekStart = addDaysISO(thisWeekStart, 7);
