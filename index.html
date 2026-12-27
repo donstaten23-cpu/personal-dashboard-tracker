@@ -216,7 +216,7 @@
 
   /* sidebar */
   .sidebar {
-    width: 220px; flex-shrink: 0; background: var(--bg-sidebar);
+    width: 232px; flex-shrink: 0; background: var(--bg-sidebar);
     border-right: 1px solid var(--border);
     display: flex; flex-direction: column;
     position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
@@ -287,7 +287,7 @@
   }
 
   /* main content */
-  .main-content { margin-left: 220px; flex: 1; min-width: 0; }
+  .main-content { margin-left: 232px; flex: 1; min-width: 0; }
   .page { display: none; }
   .page.active { display: block; }
   .page-inner { max-width: 720px; margin: 0 auto; padding: 32px 16px; }
@@ -1572,9 +1572,9 @@
   .sidebar-logo { border-bottom-color: var(--border); }
   .sidebar-nav { border-color: var(--border); }
   .sidebar-footer { border-top-color: var(--border); }
-  .sidebar-item { color: var(--text-1); opacity: .6; }
-  .sidebar-item:hover, .sidebar-item.active { background: var(--bg-card); color: var(--text-1); opacity: 1; }
-  .sidebar-item.active { border-left-color: var(--page-accent); }
+  .sidebar-item { color: var(--text-2); }
+  .sidebar-item:hover { background: var(--surface-2); color: var(--text-1); }
+  .sidebar-item.active, .sidebar-item.active:hover { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   /* Only actually apply CSS zoom when it's been changed from the 1:1 default
      (see applySettings, which toggles this class) — zoom is a non-standard,
      notoriously expensive property on mobile Safari/Chrome: with it present
@@ -1648,6 +1648,36 @@
   @media (pointer: coarse) {
     .form-input, .small-input, .edit-input, .edit-select, .chapter-editor { font-size: 16px; }
   }
+
+  /* ---- Redesign phase 3: the frame (sidebar, page headers, tab bar, + button) ---- */
+  .sidebar-section-label { font-size: 12px; text-transform: none; letter-spacing: 0; padding: 12px 20px 4px; }
+  .sidebar-item { border-left: none; border-radius: 6px; margin: 1px 8px; width: calc(100% - 16px); padding: 8px 12px; }
+  @media (max-width: 700px) { .sidebar-item { padding: 11px 12px; } }
+  .sidebar-item .s-icon { width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
+  .sidebar-item .s-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Page headers: a plain title over a hairline, not a card. */
+  .page-hero, body.card-flat .page-hero, body.card-glass .page-hero {
+    background: none; border: none; border-bottom: 1px solid var(--border); border-radius: 0;
+    padding: 0 0 16px; margin-bottom: 20px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .page-hero h2 { font-size: 24px !important; line-height: 32px; font-weight: 600 !important; }
+  @media (max-width: 700px) { .page-hero { padding: 4px 0 14px; } .page-hero h2 { font-size: 20px !important; line-height: 28px; } }
+  /* Where a header already has a title, the small eyebrow above it is redundant. */
+  .page-hero:has(h2, .serif) .tab-eyebrow, .page-hero:has(h2, .serif) .port-eyebrow { display: none; }
+  .page-hero .serif { font-size: 24px !important; line-height: 32px; font-weight: 600 !important; }
+  @media (max-width: 700px) { .page-hero .serif { font-size: 20px !important; line-height: 28px; } }
+  /* Where the eyebrow is the only title (Travel, Story), show it as a sentence-case title. */
+  .page-hero .tab-eyebrow, .page-hero .port-eyebrow { color: var(--text-1); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: 0; text-transform: lowercase; }
+  .page-hero .tab-eyebrow::first-letter, .page-hero .port-eyebrow::first-letter { text-transform: uppercase; }
+
+  /* Tab bar */
+  @media (max-width: 700px) { .tabbar { background: var(--bg-card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  .tab-pill, .tab-ico { border-radius: 6px; }
+  .tab-pill { background: var(--accent-soft); }
+
+  /* + button */
+  .qa-fab { width: 52px; height: 52px; font-size: 28px; font-weight: 400; color: var(--on-accent); box-shadow: var(--shadow-float); }
 </style>
 <script>
   // Apply the last-used theme before first paint (mirrored by applySettings),
@@ -4861,6 +4891,14 @@ var PAGE_META = {
 var DEFAULT_PAGE_ORDER = ["dashboard", "budget", "workouts", "jobs", "travel", "chess", "story", "portfolio", "art", "education", "certs", "projects", "explore", "settings", "guide"];
 var TAB_BAR_SLOTS = 4;
 var _sidebarBase = null; // sidebar item order in the HTML, kept so "reset" can restore it
+
+// Sidebar icons use the same line-icon set as the tab bar (PAGE_META).
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll(".sidebar-item[data-page]"), function (b) {
+    var meta = PAGE_META[b.getAttribute("data-page")], ico = b.querySelector(".s-icon");
+    if (meta && ico) { ico.setAttribute("aria-hidden", "true"); ico.innerHTML = '<svg viewBox="0 0 24 24">' + meta.icon + "</svg>"; }
+  });
+})();
 
 function _pageIsHidden(id) {
   return id !== "dashboard" && id !== "settings" && id !== "guide" && !!(_settings && _settings.hiddenPages && _settings.hiddenPages.indexOf(id) >= 0);
