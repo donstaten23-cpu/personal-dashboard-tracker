@@ -236,7 +236,7 @@
   }
   .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
   .sidebar-section-label {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em;
+    font-size: 10px; letter-spacing:0;
     color:var(--text-3); font-weight: 600; padding: 8px 20px 4px;
   }
   .sidebar-section-label.collapse-header { padding-right: 16px; transition: color 0.15s; }
@@ -294,12 +294,12 @@
 
   /* portfolio page styles */
   .port-hero { padding: 40px 0 28px; border-bottom: 1px solid var(--border-2); margin-bottom: 28px; }
-  .port-eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--page-accent); font-weight: 700; margin-bottom: 8px; }
+  .port-eyebrow { font-size: 11px; letter-spacing:0; color: var(--page-accent); font-weight: 700; margin-bottom: 8px; }
   .port-title { font-size: 36px; font-weight: 800; color:var(--text-1); line-height: 1.1; margin-bottom: 6px; }
   .port-subtitle { color:var(--text-2); font-size: 14px; }
   .port-intro { color:var(--text-1); font-size: 16px; line-height: 1.7; max-width: 600px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--border-2); }
   .port-section-label {
-    font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color:var(--text-3);
+    font-size: 11px; letter-spacing:0; color:var(--text-3);
     font-weight: 700; display: flex; align-items: center; gap: 12px; margin: 32px 0 20px;
   }
   .port-section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
@@ -318,7 +318,7 @@
 
   /* edit mode */
   .port-edit-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
-  .port-edit-btn { border:1px solid var(--border-2); background:var(--bg-card); color:var(--text-2); border-radius:999px; padding:7px 16px; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px; transition:background 0.15s,color 0.15s,border-color 0.15s; }
+  .port-edit-btn { border:1px solid var(--border-2); background:var(--bg-card); color:var(--text-2); border-radius:8px; padding:7px 16px; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px; transition:background 0.15s,color 0.15s,border-color 0.15s; }
   .port-edit-btn:hover { background:var(--border-2); color:var(--text-1); }
   .port-edit-btn.editing { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   /* Work Portfolio editable fields (only that page uses data-port-key). The
@@ -335,7 +335,7 @@
   /* disable placeholder clicks when locked */
   .port-placeholder.locked { pointer-events: none; cursor: default; }
   .port-placeholder.locked .ph-overlay { display: none; }
-  .port-tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  .port-tag { font-size: 11px; letter-spacing:0; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
   .port-card h2 { font-size: 22px; font-weight: 700; color:var(--text-1); margin-bottom: 4px; }
   .port-meta { color:var(--text-3); font-size: 13px; margin-bottom: 14px; }
   .port-card p { color:var(--text-2); font-size: 15px; line-height: 1.65; margin-bottom: 12px; }
@@ -343,7 +343,7 @@
   .port-card li { color:var(--text-2); font-size: 15px; margin-bottom: 6px; line-height: 1.5; }
   .port-metrics { display: flex; gap: 24px; flex-wrap: wrap; margin: 18px 0; padding: 16px 0; border-top: 1px solid var(--border-2); border-bottom: 1px solid var(--border-2); }
   .port-metric-num { font-size: 26px; font-weight: 800; color: var(--accent); display: block; line-height: 1; font-family: ui-monospace,'SF Mono',monospace; }
-  .port-metric-label { font-size: 11px; color:var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .port-metric-label { font-size: 11px; color:var(--text-3); letter-spacing:0; }
   .port-tools { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
   .port-tool { background: var(--bg); border: 1px solid var(--border-2); border-radius: 6px; padding: 4px 10px; font-size: 12px; color:var(--text-2); }
   .port-placeholder {
@@ -374,19 +374,19 @@
   #page-portfolio.active { background: var(--pb-bg); min-height: 100vh; }
   #page-portfolio .page-inner { max-width: 980px; padding-top: 40px; padding-bottom: 60px; }
   .pb-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .pb-tile { background: var(--pb-tile); border-radius: 20px; padding: 26px 28px; min-width: 0; }
+  .pb-tile { background: var(--pb-tile); border-radius: 8px; padding: 26px 28px; min-width: 0; }
   .pb-span-2 { grid-column: 1 / -1; }
   .pb-hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .pb-hero-actions { display: flex; align-items: center; gap: 10px; }
-  .pb-eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--pb-accent); font-weight: 700; }
-  .pb-pill { border: 1px solid var(--pb-pill-line); border-radius: 10px; padding: 6px 12px; font-size: 13px; color: var(--pb-ink); text-align: center; line-height: 1.3; }
+  .pb-eyebrow { font-size: 12px; letter-spacing:0; color: var(--pb-accent); font-weight: 700; }
+  .pb-pill { border: 1px solid var(--pb-pill-line); border-radius: 6px; padding: 6px 12px; font-size: 13px; color: var(--pb-ink); text-align: center; line-height: 1.3; }
   .pb-hero-name { font-size: 40px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 6px; color: var(--pb-ink); }
   .pb-hero-sub { font-size: 16px; color: var(--pb-ink-2); margin-bottom: 16px; }
   .pb-hero-intro { font-size: 17px; line-height: 1.65; margin: 0; max-width: 780px; color: var(--pb-ink); }
   .pb-row { display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; }
   .pb-row-label { font-weight: 700; font-size: 16px; white-space: nowrap; }
   .pb-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-  .pb-chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--pb-line); border-radius: 10px; padding: 8px 14px; font-size: 14px; color: var(--pb-ink); background: var(--pb-tile); text-decoration: none; }
+  .pb-chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--pb-line); border-radius: 6px; padding: 8px 14px; font-size: 14px; color: var(--pb-ink); background: var(--pb-tile); text-decoration: none; }
   a.pb-chip:hover { border-color: var(--pb-ink-3); }
   .pb-chip svg { width: 18px; height: 18px; flex-shrink: 0; }
   .pb-proj { display: flex; flex-direction: column; }
@@ -399,18 +399,18 @@
   .pb-proj li { position: relative; padding-left: 20px; font-size: 14px; line-height: 1.55; color: var(--pb-ink-2); margin-bottom: 8px; }
   .pb-proj li::before { content: ''; position: absolute; left: 4px; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: #C9CCD1; }
   .pb-metrics { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 4px; }
-  .pb-metric { border: 1px solid var(--pb-line); border-radius: 12px; padding: 10px 14px; min-width: 100px; }
+  .pb-metric { border: 1px solid var(--pb-line); border-radius: 8px; padding: 10px 14px; min-width: 100px; }
   .pb-metric-num { display: block; font-size: 22px; font-weight: 800; color: var(--pb-accent); line-height: 1.15; }
-  .pb-metric-lbl { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--pb-ink-3); }
+  .pb-metric-lbl { display: block; font-size: 11px; letter-spacing:0; color: var(--pb-ink-3); }
   .pb-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
   #page-portfolio .port-tool { border: 1px solid var(--pb-line); border-radius: 8px; padding: 4px 10px; font-size: 12px; color: var(--pb-ink-2); background: #F6F7F8; }
   #page-portfolio .port-edit-btn { background: var(--pb-tile); border-color: var(--pb-pill-line); color: var(--pb-ink-2); padding: 5px 12px; font-size: 12px; }
   #page-portfolio .port-edit-btn:hover { background: #F2F3F5; color: var(--pb-ink); }
   #page-portfolio .port-edit-btn.editing { background: var(--pb-accent); border-color: var(--pb-accent); color: #fff; }
   /* Images: fixed-height preview pinned to the bottom of the tile, like the public page. */
-  #page-portfolio .port-placeholder { margin-top: auto; background: #F6F7F8; border: 2px dashed var(--pb-pill-line); color: var(--pb-ink-3); border-radius: 12px; }
+  #page-portfolio .port-placeholder { margin-top: auto; background: #F6F7F8; border: 2px dashed var(--pb-pill-line); color: var(--pb-ink-3); border-radius: 8px; }
   #page-portfolio .port-placeholder:has(img) { padding: 0; border: 1px solid var(--pb-line); background: none; }
-  #page-portfolio .port-placeholder img { height: 240px; object-fit: cover; object-position: top; border-radius: 12px !important; }
+  #page-portfolio .port-placeholder img { height: 240px; object-fit: cover; object-position: top; border-radius: 8px !important; }
   /* No image and not editing: hide the empty upload box entirely, as the public page does. */
   #page-portfolio .port-placeholder.locked:not(:has(img)) { display: none; }
   /* Gap above a visible image/upload box (it uses margin-top:auto to sit at the bottom). */
@@ -425,7 +425,7 @@
     #page-portfolio .page-inner { padding-top: calc(16px + env(safe-area-inset-top)); }
     .pb-bento { grid-template-columns: 1fr; gap: 14px; }
     .pb-span-2 { grid-column: auto; }
-    .pb-tile { padding: 22px 20px; border-radius: 16px; }
+    .pb-tile { padding: 22px 20px; border-radius: 8px; }
     .pb-hero-name { font-size: 30px; }
     .pb-hero-intro { font-size: 16px; }
   }
@@ -440,7 +440,7 @@
   .art-cell-inner { text-align: center; padding: 16px; }
   .art-cell-icon { font-size: 32px; margin-bottom: 8px; }
   .art-cell img { width: 100%; height: auto; display: block; }
-  .art-cell .ph-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; font-size: 13px; color:var(--text-1); border-radius: 12px; }
+  .art-cell .ph-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; font-size: 13px; color:var(--text-1); border-radius: 8px; }
   /* delete-image button — shown only in edit mode on filled cells */
   .img-del-btn { display: none; position: absolute; top: 6px; right: 6px; z-index: 20; background: rgba(0,0,0,.72); border: none; color: #fff; border-radius: 50%; width: 22px; height: 22px; font-size: 14px; line-height: 22px; text-align: center; cursor: pointer; padding: 0; }
   .art-cell.editing-mode .img-del-btn { display: block; }
@@ -450,7 +450,7 @@
   .art-caption:empty:not([contenteditable]) { display: none; }
   .art-caption[contenteditable="true"] { outline: 1px dashed color-mix(in srgb, var(--accent) 27%, transparent); border-radius: 3px; min-height: 18px; cursor: text; padding: 3px 4px; }
   .art-tabs { display: flex; gap: 6px; margin: 12px 0 20px; flex-wrap: wrap; }
-  .art-tab { border: 1px solid var(--border-2); background: transparent; color:var(--text-2); border-radius: 999px; padding: 7px 18px; font-size: 13px; cursor: pointer; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
+  .art-tab { border: 1px solid var(--border-2); background: transparent; color:var(--text-2); border-radius: 8px; padding: 7px 18px; font-size: 13px; cursor: pointer; font-family: inherit; transition: background .15s, color .15s, border-color .15s; }
   .art-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   /* lightbox */
   #artLightbox { position: fixed; inset: 0; background: rgba(0,0,0,.93); z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; cursor: zoom-out; }
@@ -464,13 +464,13 @@
      Each page's title area is a header tile like the Overview's clock card,
      and cards/lists share the Overview tiles' radius, border and spacing. */
   .page-hero {
-    background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 20px;
+    background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 8px;
     padding: 22px 24px; margin-bottom: 14px;
   }
   .page-hero header { margin-bottom: 0 !important; }
   .story-savebar {
     position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 8px 12px; margin-bottom: 14px; background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 14px;
+    padding: 8px 12px; margin-bottom: 14px; background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 8px;
     box-shadow: 0 6px 18px rgba(0,0,0,.25);
   }
   .story-savebar .sync-status { min-width: 0; font-size: 12px; }
@@ -479,14 +479,14 @@
   .page-hero .pills { margin: 16px 0 0; }
   .page:not(#page-settings):not(#page-explore):not(#page-portfolio) .card,
   .page:not(#page-settings):not(#page-explore):not(#page-portfolio) .list-card {
-    border-radius: 18px; margin-bottom: 14px;
+    border-radius: 8px; margin-bottom: 14px;
   }
   body.card-flat .page-hero,
   body.card-flat .page:not(#page-settings):not(#page-explore):not(#page-portfolio) .card,
   body.card-flat .page:not(#page-settings):not(#page-explore):not(#page-portfolio) .list-card { border-radius: 6px; }
   body.card-glass .page-hero { background: rgba(255,255,255,0.06); backdrop-filter: blur(20px) saturate(140%); border-color: rgba(255,255,255,0.10); }
   @media (max-width: 700px) {
-    .page-hero { padding: 18px; border-radius: 18px; }
+    .page-hero { padding: 18px; border-radius: 8px; }
   }
 
   /* ---- Bento bodies (pass 2) ----
@@ -501,7 +501,7 @@
   .bento-body > *:empty { display: none; }
   .bento-body > div > .card:only-child { margin-bottom: 0 !important; }
   .bento-stat { display: flex; flex-direction: column; }
-  .bento-stat .gauge-label, .bento-stat .gauge-top .gauge-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+  .bento-stat .gauge-label, .bento-stat .gauge-top .gauge-label { font-size: 13px; font-weight: 600; letter-spacing: 0; }
   .bento-stat .gauge-top { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 10px; }
   .bento-stat .bento-value { display: block; font-size: 30px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; color: var(--text-1); }
   .bento-stat .bento-sub { display: block; font-size: 13px; line-height: 1.45; font-weight: 400; color: var(--text-2); margin-top: 4px; overflow-wrap: anywhere; }
@@ -521,7 +521,7 @@
   .ov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
   .ov-tile {
     display: flex; flex-direction: column; align-items: stretch; text-align: left; min-width: 0;
-    background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 18px; padding: 16px 18px;
+    background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 8px; padding: 16px 18px;
     color: var(--text-1); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
     transition: transform .42s cubic-bezier(.34,1.8,.5,1), border-color .18s, box-shadow .2s;
   }
@@ -529,7 +529,7 @@
   .ov-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (hover: hover) { .ov-tile:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-2)); box-shadow: 0 6px 20px rgba(0,0,0,.08); } }
   .ov-wide { grid-column: 1 / -1; }
-  .ov-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin-bottom: 6px; }
+  .ov-label { font-size: 11px; font-weight: 700; letter-spacing:0; color: var(--text-2); margin-bottom: 6px; }
   .ov-value { font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--text-1); letter-spacing: -.01em; }
   .ov-sub { font-size: 13px; line-height: 1.45; color: var(--text-2); margin-top: 4px; overflow-wrap: anywhere; }
   .ov-muted { color: var(--text-3); }
@@ -552,7 +552,7 @@
   .ov-readout { font-size: 11px; color: var(--text-3); margin-top: 6px; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 420px) {
     .ov-grid { gap: 10px; }
-    .ov-tile { padding: 14px; border-radius: 16px; }
+    .ov-tile { padding: 14px; border-radius: 8px; }
     .ov-value { font-size: 26px; }
   }
 
@@ -560,7 +560,7 @@
   .undo-toast {
     position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 1500;
     display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px);
-    padding: 11px 12px 11px 18px; border-radius: 14px; overflow: hidden;
+    padding: 11px 12px 11px 18px; border-radius: 8px; overflow: hidden;
     background: var(--text-1); color: var(--bg); box-shadow: 0 10px 30px rgba(0,0,0,.28);
     font-size: 14px; opacity: 0; pointer-events: none;
     transform: translate(-50%, 24px) scale(.96);
@@ -584,7 +584,7 @@
   .wk-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
   .wk-day {
     --c: var(--text-3); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 0 6px;
-    background: transparent; border: 1px solid var(--border-2); border-radius: 14px; color: var(--text-2); font: inherit; cursor: pointer;
+    background: transparent; border: 1px solid var(--border-2); border-radius: 8px; color: var(--text-2); font: inherit; cursor: pointer;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     transition: background-color .2s, border-color .2s, transform .35s cubic-bezier(.34,1.8,.5,1);
   }
@@ -600,7 +600,7 @@
   .wk-day-n { font-size: 12px; color: var(--text-3); }
   .wk-day.today .wk-day-n { color: var(--accent); font-weight: 700; }
   .wk-rest-btn {
-    flex-shrink: 0; background: transparent; border: 1px solid var(--border-2); color: var(--text-2); border-radius: 999px;
+    flex-shrink: 0; background: transparent; border: 1px solid var(--border-2); color: var(--text-2); border-radius: 8px;
     padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent;
     transition: transform .3s cubic-bezier(.34,1.8,.5,1), border-color .2s, color .2s;
   }
@@ -610,7 +610,7 @@
   .wk-rest-presets[hidden] { display: none; }
   .rest-timer {
     position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; z-index: 1500; display: flex; align-items: center; gap: 10px;
-    padding: 8px 8px 8px 12px; border-radius: 999px; background: var(--bg-card); border: 1px solid var(--accent); color: var(--text-1);
+    padding: 8px 8px 8px 12px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--accent); color: var(--text-1);
     box-shadow: 0 8px 28px rgba(0,0,0,.35); transform: translate(-50%, -140%); opacity: 0; pointer-events: none;
     transition: transform .4s cubic-bezier(.32,.72,0,1), opacity .25s;
   }
@@ -621,7 +621,7 @@
     -webkit-mask: radial-gradient(circle, transparent 6px, #000 7px); mask: radial-gradient(circle, transparent 6px, #000 7px);
   }
   .rest-timer .rt-time { font-size: 18px; font-weight: 700; min-width: 3ch; font-variant-numeric: tabular-nums; }
-  .rest-timer button { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text-1); border: none; border-radius: 999px; padding: 7px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .rest-timer button { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text-1); border: none; border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
   .rest-timer.done { background: var(--accent); color: #fff; animation: restPulse .6s ease-in-out 3; }
   .rest-timer.done .rt-ring { display: none; }
   .rest-timer.done button { background: rgba(255,255,255,.22); color: #fff; }
@@ -645,7 +645,7 @@
   .lift-stats.three .lift-rest { grid-column: 1 / -1; min-height: 38px; }
   .lift-stats.three .lift-stat-v { font-size: 20px; }
   .lift-stats.three .lift-stat { padding: 9px 10px; }
-  .lift-stat { background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; min-width: 0; }
+  .lift-stat { background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; min-width: 0; }
   .lift-stat-l { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--text-3); }
   .lift-stat-v { font-size: 24px; font-weight: 700; color: var(--text-1); line-height: 1.15; margin-top: 4px; letter-spacing: -.01em; }
   .lift-stat-u { font-size: 11px; color: var(--text-2); }
@@ -653,14 +653,14 @@
   .lift-min-input:focus { outline: none; border-bottom-color: var(--accent); }
   .lift-min-input::placeholder { color: var(--text-3); }
   .lift-rest {
-    align-self: stretch; background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600;
+    align-self: stretch; background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; color: var(--text-2); font: inherit; font-size: 13px; font-weight: 600;
     padding: 0 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .3s cubic-bezier(.34,1.8,.5,1), border-color .2s, color .2s;
   }
   .lift-rest:active { transform: scale(.94); transition-duration: .08s; border-color: var(--accent); color: var(--accent); }
   .lift-sets { display: flex; flex-direction: column; gap: 6px; }
-  .lift-sets .weight-log-row.lift-set { background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; padding: 7px 8px 7px 8px; gap: 10px; justify-content: flex-start; font-size: 14px; }
+  .lift-sets .weight-log-row.lift-set { background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 7px 8px 7px 8px; gap: 10px; justify-content: flex-start; font-size: 14px; }
   .lift-sets .weight-log-row.lift-set:last-child { border-bottom: 1px solid var(--border-2); }
-  .lift-sets .weight-log-row:not(.lift-set) { background: var(--bg); border: 1px solid var(--accent); border-radius: 14px; padding: 8px; }
+  .lift-sets .weight-log-row:not(.lift-set) { background: var(--bg); border: 1px solid var(--accent); border-radius: 8px; padding: 8px; }
   .lift-set-n { width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .lift-set.warm .lift-set-n { background: var(--border-2); color: var(--text-3); }
   .lift-set-main { font-size: 16px; font-weight: 700; color: var(--text-1); white-space: normal; overflow-wrap: anywhere; }
@@ -670,7 +670,7 @@
   .lift-set-btns { display: flex; gap: 0; flex-shrink: 0; margin-left: auto; }
   .lift-sets .lift-set .icon-btn { min-width: 32px; min-height: 32px; padding: 4px; }
   .lift-set-e1rm { font-size: 11px; color: var(--text-3); white-space: nowrap; }
-  .lift-set-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-2); color: var(--text-2); white-space: nowrap; }
+  .lift-set-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border-2); color: var(--text-2); white-space: nowrap; }
   .lift-set-tag.pr { background: var(--warning); border-color: var(--warning); color: var(--on-accent); }
   /* Template builder */
   .tb-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -680,22 +680,22 @@
   .tb-lift-btns { display: flex; flex-shrink: 0; }
   .tb-lift-btns .icon-btn { min-width: 34px; min-height: 36px; }
   .tb-lift-btns .icon-btn:disabled { opacity: .3; }
-  .tb-set { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; padding: 6px 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .tb-set { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; flex-wrap: wrap; }
   .tb-set.warm { border-style: dashed; opacity: .85; }
   .tb-set-n { width: 20px; text-align: center; color: var(--text-3); font-size: 13px; flex-shrink: 0; }
-  .tb-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-2); border-radius: 10px; overflow: hidden; }
+  .tb-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-2); border-radius: 6px; overflow: hidden; }
   .tb-step { width: 40px; height: 42px; border: 0; background: var(--bg-card); color: var(--text-1); font-size: 20px; cursor: pointer; }
   .tb-step:active { background: var(--border-2); }
   .tb-num { width: 54px; height: 42px; border: 0; background: transparent; color: var(--text-1); text-align: center; font-size: 16px; -moz-appearance: textfield; appearance: textfield; }
   .tb-num::-webkit-outer-spin-button, .tb-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .tb-addset { width: 100%; padding: 10px; border: 1.5px dashed var(--border-2); background: transparent; color: var(--text-2); border-radius: 14px; font-size: 14px; cursor: pointer; }
+  .tb-addset { width: 100%; padding: 10px; border: 1.5px dashed var(--border-2); background: transparent; color: var(--text-2); border-radius: 8px; font-size: 14px; cursor: pointer; }
   .tb-cardio { display: flex; flex-wrap: wrap; gap: 10px; }
   .tb-cf { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--text-3); }
   .tb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .tb-chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-2); background: transparent; color: var(--text-1); font-size: 13px; cursor: pointer; }
+  .tb-chip { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border-2); background: transparent; color: var(--text-1); font-size: 13px; cursor: pointer; }
   .tb-tpl-sum { color: var(--text-2); font-size: 13px; margin: 6px 0 10px; line-height: 1.4; }
   .tb-tpl-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .lift-add { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 7px 8px; border: 1.5px dashed var(--border-2); border-radius: 14px; flex-wrap: wrap; }
+  .lift-add { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 7px 8px; border: 1.5px dashed var(--border-2); border-radius: 8px; flex-wrap: wrap; }
   .lift-add-n { width: 26px; height: 26px; border-radius: 50%; border: 1.5px dashed var(--text-3); color: var(--text-3); display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
   .lift-add-fields { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; flex-wrap: wrap; }
   .lift-add-fields .form-input { padding: 8px 10px; }
@@ -703,10 +703,10 @@
 
   .update-banner {
     position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 1600;
-    display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; border-radius: 999px; background: var(--bg-card);
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; border-radius: 8px; background: var(--bg-card);
     border: 1px solid var(--accent); color: var(--text-1); font-size: 13px; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.35); white-space: nowrap;
   }
-  .update-banner button { border: none; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; }
+  .update-banner button { border: none; border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; }
   .update-banner button[data-u="dismiss"] { background: transparent; color: var(--text-2); padding: 7px 8px; }
   @media (min-width: 701px) { .update-banner { bottom: 24px; } }
 
@@ -741,13 +741,13 @@
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
   .tab-pill {
-    position: absolute; left: 0; top: 0; width: 52px; height: 28px; border-radius: 999px; pointer-events: none; opacity: 0;
+    position: absolute; left: 0; top: 0; width: 52px; height: 28px; border-radius: 8px; pointer-events: none; opacity: 0;
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     transition: transform .4s cubic-bezier(.34,1.3,.5,1), opacity .2s;
   }
   .tab-pill.on { opacity: 1; }
   .tab-ico {
-    position: relative; width: 52px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+    position: relative; width: 52px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
     transition: background-color .25s, transform .42s cubic-bezier(.34,1.8,.5,1);
   }
   .tab-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -823,13 +823,13 @@
   .wrap { min-height: 100vh; padding: 0; }
   .inner { max-width: 720px; margin: 0 auto; padding: 0; }
 
-  .hero-band { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, white) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 65%, black) 100%); border-radius: 24px; padding: 28px 24px; margin-bottom: 16px; }
-  .hero-eyebrow { color: rgba(255,255,255,0.85); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; font-weight: 600; }
+  .hero-band { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, white) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 65%, black) 100%); border-radius: 8px; padding: 28px 24px; margin-bottom: 16px; }
+  .hero-eyebrow { color: rgba(255,255,255,0.85); font-size: 12px; letter-spacing:0; margin-bottom: 6px; font-weight: 600; }
   .hero-name { color: #fff; font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
-  .tab-eyebrow { color: var(--page-accent, var(--accent)); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 8px; }
+  .tab-eyebrow { color: var(--page-accent, var(--accent)); font-size: 12px; letter-spacing:0; font-weight: 700; margin-bottom: 8px; }
 
   .tabnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-  .tabbtn { border: 1px solid var(--border-2); background: var(--bg-card); color:var(--text-2); border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 500; }
+  .tabbtn { border: 1px solid var(--border-2); background: var(--bg-card); color:var(--text-2); border-radius: 8px; padding: 9px 18px; font-size: 15px; font-weight: 500; }
   .tabbtn.active { color: var(--on-accent); }
 
   /* gauge amount spans — the "$X of $Y" dollar figures next to the label */
@@ -844,11 +844,11 @@
 
   /* footer total */
   .footer-total { color:var(--text-1); font-size: 20px; font-weight: 700; }
-  .footer-label { color:var(--text-2); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .footer-label { color:var(--text-2); font-size: 13px; letter-spacing:0; }
 
   /* chips & pills slightly bigger */
-  .chip { background: var(--bg-card); color:var(--text-1); border: 1px solid var(--border-2); display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 13px; font-size: 13px; transition: filter 0.15s, border-color 0.15s; }
-  .pill { border: 1px solid; display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 500; background: transparent; transition: filter 0.15s, transform 0.1s, border-color 0.15s; }
+  .chip { background: var(--bg-card); color:var(--text-1); border: 1px solid var(--border-2); display: flex; align-items: center; gap: 6px; border-radius: 8px; padding: 5px 13px; font-size: 13px; transition: filter 0.15s, border-color 0.15s; }
+  .pill { border: 1px solid; display: flex; align-items: center; gap: 6px; border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 500; background: transparent; transition: filter 0.15s, transform 0.1s, border-color 0.15s; }
   .pill:hover, .chip:hover { filter: brightness(1.18); }
   .pill:active { transform: scale(0.96); }
 
@@ -860,7 +860,7 @@
 
   /* entry count + sort buttons */
   .entry-count { color:var(--text-2); font-size: 13px; }
-  .sort-toggle { background: var(--bg-card); display: flex; gap: 4px; border-radius: 999px; padding: 4px; font-size: 13px; }
+  .sort-toggle { background: var(--bg-card); display: flex; gap: 4px; border-radius: 8px; padding: 4px; font-size: 13px; }
 
   .name-input { color:var(--text-1); background: transparent; border: none; border-bottom: 1px solid transparent; width: 100%; margin-bottom: 4px; font-size: 30px; padding: 4px 0; }
   .name-input:focus { outline: none; border-bottom: 1px solid var(--border-2); }
@@ -870,13 +870,13 @@
 
   .card { background: var(--bg-card); border: 1px solid var(--border-2); border-radius: var(--radius-card); padding: var(--space-card); margin-bottom: 16px; }
   .gauge-top { margin-bottom: 10px; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
-  .gauge-label { color:var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; }
-  .gauge-track { background: var(--border-2); position: relative; height: 16px; width: 100%; overflow: hidden; border-radius: 999px; }
-  .gauge-fill { height: 100%; border-radius: 999px; }
+  .gauge-label { color:var(--text-2); font-size: 12px; letter-spacing:0; font-weight: 600; }
+  .gauge-track { background: var(--border-2); position: relative; height: 16px; width: 100%; overflow: hidden; border-radius: 8px; }
+  .gauge-fill { height: 100%; border-radius: 8px; }
   .link-btn { background: none; border: none; text-decoration: underline; font-size: 13px; padding: 0; }
   .row-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .small-input { background: var(--surface); color:var(--text-1); border: 1px solid var(--border-2); border-radius: 6px; padding: 4px 8px; width: 128px; font-size: 14px; }
-  .small-btn { color: var(--on-accent); border: none; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; transition: filter 0.15s, transform 0.1s; }
+  .small-btn { color: var(--on-accent); border: none; border-radius: 8px; padding: 4px 12px; font-size: 13px; font-weight: 600; transition: filter 0.15s, transform 0.1s; }
   .small-btn:hover { filter: brightness(1.1); }
   .small-btn:active { transform: scale(0.96); }
 
@@ -886,7 +886,7 @@
   .pills { margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 
   .trip-switcher { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .trip-pill { border: 1px solid var(--border-2); background: var(--bg-card); color:var(--text-2); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 500; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trip-pill { border: 1px solid var(--border-2); background: var(--bg-card); color:var(--text-2); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 500; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .weight-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
   .weight-current { font-size: 28px; font-weight: 800; }
@@ -898,7 +898,7 @@
   .form-input { background: var(--surface); color:var(--text-1); border: 1px solid var(--border-2); border-radius: 6px; padding: 8px 12px; font-size: 14px; width: 100%; }
   .form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
   .error-text { color: var(--negative); font-size: 12px; }
-  .add-btn { color: var(--on-accent); border: none; display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; transition: filter 0.15s, transform 0.1s; }
+  .add-btn { color: var(--on-accent); border: none; display: flex; align-items: center; gap: 6px; border-radius: 8px; padding: 8px 16px; font-size: 14px; font-weight: 600; transition: filter 0.15s, transform 0.1s; }
   .add-btn:hover { filter: brightness(1.1); }
   .add-btn:active { transform: scale(0.97); }
 
@@ -916,7 +916,7 @@
   .ch-spacer { flex: 1; }
   .ch-page {
     position: relative; max-width: 760px; margin: 0 auto; min-width: 0; box-sizing: border-box;
-    background: var(--paper); color: var(--paper-ink); border-radius: 4px 12px 12px 4px; padding: 30px 26px 20px 30px;
+    background: var(--paper); color: var(--paper-ink); border-radius: 4px 8px 8px 4px; padding: 30px 26px 20px 30px;
     box-shadow: 0 1px 2px rgba(0,0,0,.10), 0 14px 34px rgba(0,0,0,.20), inset 0 0 0 1px rgba(128,128,128,.14);
   }
   .ch-page::before { /* the binding: a soft shaded strip down the left edge */
@@ -942,7 +942,7 @@
   .ch-page .chapter-editor.is-empty:before { color: var(--paper-ink); opacity: .35; font-style: italic; }
   .ch-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--paper-ink) 14%, transparent); font-size: 12px; opacity: .6; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
   @media (max-width: 700px) {
-    .ch-page { padding: 24px 18px 16px 22px; border-radius: 3px 10px 10px 3px; }
+    .ch-page { padding: 24px 18px 16px 22px; border-radius: 3px 6px 6px 3px; }
     .ch-title { font-size: 23px; }
     .ch-page .chapter-editor { font-size: 17px; line-height: 1.8; }
   }
@@ -972,7 +972,7 @@
   .one-per { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); margin: 0 0 12px; cursor: pointer; }
   .one-per input { accent-color: var(--accent); width: 16px; height: 16px; }
   /* Paycheck rows (one per date) */
-  .pay-line { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; padding: 10px 10px 10px 14px; }
+  .pay-line { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 10px 10px 10px 14px; }
   .pay-line.past { opacity: .55; }
   .pay-line-main { flex: 1; min-width: 0; }
   .pay-line-date { font-size: 14px; font-weight: 700; color: var(--text-1); }
@@ -985,18 +985,18 @@
   /* Plan ahead */
   .job-capture { margin-top: 10px; border-top: 1px solid var(--border-2); padding-top: 10px; }
   .job-capture summary { cursor: pointer; font-size: 12px; color: var(--text-2); }
-  .plan-month { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); margin: 16px 2px 8px; }
-  .plan-period { background: var(--bg); border: 1px solid var(--border-2); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; }
+  .plan-month { font-size: 11px; font-weight: 800; letter-spacing:0; color: var(--text-3); margin: 16px 2px 8px; }
+  .plan-period { background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
   .plan-head-block { border-style: dashed; }
   .plan-when { font-size: 15px; font-weight: 700; color: var(--text-1); }
   .plan-cover { font-size: 12px; color: var(--text-2); margin: 2px 0 8px; }
   .plan-chips { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-  .plan-pay { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; width: 100%; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 12px; padding: 9px 12px; color: var(--text-1); font: inherit; font-size: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .plan-pay { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; text-align: left; width: 100%; background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 8px; padding: 9px 12px; color: var(--text-1); font: inherit; font-size: 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .plan-pay .mono { font-weight: 700; color: var(--accent); font-size: 16px; }
   .plan-pay .plan-pen { margin-left: auto; color: var(--text-3); }
   .plan-pay.edited { border-style: dashed; }
-  .plan-tag { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border-2); color: var(--text-2); white-space: nowrap; }
-  .plan-edit { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px; border: 1px solid var(--accent); border-radius: 12px; }
+  .plan-tag { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 8px; border: 1px solid var(--border-2); color: var(--text-2); white-space: nowrap; }
+  .plan-edit { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px; border: 1px solid var(--accent); border-radius: 8px; }
   .plan-edit-l { width: 100%; font-size: 12px; color: var(--text-2); }
   .plan-edit .small-input { flex: 1; min-width: 90px; }
   .plan-bill { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 5px 0; border-top: 1px solid var(--border-2); }
@@ -1004,14 +1004,14 @@
   .plan-bn { flex: 1; min-width: 0; color: var(--text-1); overflow-wrap: anywhere; }
   .plan-ba { color: var(--negative); }
   .plan-x { min-width: 28px !important; min-height: 28px !important; padding: 2px !important; }
-  .plan-note { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: color-mix(in srgb, var(--accent) 8%, var(--bg)); border: 1px solid var(--border-2); border-radius: 10px; padding: 8px 10px; margin: 6px 0; color: var(--text-1); font: inherit; font-size: 13px; cursor: pointer; }
+  .plan-note { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: color-mix(in srgb, var(--accent) 8%, var(--bg)); border: 1px solid var(--border-2); border-radius: 6px; padding: 8px 10px; margin: 6px 0; color: var(--text-1); font: inherit; font-size: 13px; cursor: pointer; }
   .plan-note-t { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
   .plan-note-add { display: block; font-size: 12px; margin: 4px 0; padding: 4px 0; }
   .plan-note-edit { margin: 6px 0; }
   .plan-none { font-size: 12px; color: var(--text-3); padding: 6px 0; border-top: 1px solid var(--border-2); }
   .plan-foot { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--text-2); padding-top: 8px; margin-top: 4px; border-top: 1px dashed var(--border-2); }
-  .plan-total { margin-top: 16px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border-2); }
-  .plan-tl { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+  .plan-total { margin-top: 16px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border-2); }
+  .plan-tl { font-size: 11px; font-weight: 800; letter-spacing:0; color: var(--text-3); }
   .plan-trow { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-2); padding-top: 6px; }
   .plan-net { font-weight: 700; color: var(--text-1); border-top: 1px dashed var(--border-2); margin-top: 6px; }
   .plan-add { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-2); }
@@ -1019,12 +1019,12 @@
   .ps-cols { display: flex; gap: 6px; position: relative; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
   .ps-cols::-webkit-scrollbar { display: none; }
   .ps-swipe { text-align: center; font-size: 11.5px; color: var(--text-3); margin-top: 6px; }
-  .ps-col { flex: 0 0 calc((100% - 12px) / 3.25); scroll-snap-align: start; text-align: left; font: inherit; color: var(--text-1); background: var(--bg); border: 1px solid var(--border-2); border-radius: 14px; padding: 9px 7px 10px; cursor: pointer; min-width: 0; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .ps-col { flex: 0 0 calc((100% - 12px) / 3.25); scroll-snap-align: start; text-align: left; font: inherit; color: var(--text-1); background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 9px 7px 10px; cursor: pointer; min-width: 0; overflow: hidden; -webkit-tap-highlight-color: transparent; }
   @media (min-width: 700px) { .ps-col { flex-basis: calc((100% - 24px) / 5.25); } }
   .ps-col.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .ps-col.tent { border-style: dashed; }
   .ps-date { font-size: 12.5px; font-weight: 800; margin-bottom: 2px; }
-  .ps-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent); border-radius: 999px; padding: 0 6px; margin: 2px 0 4px; }
+  .ps-tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: var(--warning); border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent); border-radius: 8px; padding: 0 6px; margin: 2px 0 4px; }
   .ps-row { display: flex; justify-content: space-between; gap: 4px; font-size: 12px; color: var(--text-2); padding-top: 4px; white-space: nowrap; }
   .ps-row .mono { font-size: 12px; }
   .ps-left { font-size: 19px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
@@ -1033,10 +1033,10 @@
   .ps-links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
   .ps-tool.on { font-weight: 800; text-decoration: underline; }
   .ps-note-dot { color: var(--accent); font-size: 14px; line-height: 0; vertical-align: 1px; }
-  .ps-detail { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-2); border-radius: 14px; background: var(--bg); }
+  .ps-detail { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg); }
   .ps-dtitle { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
   .ps-pay { padding: 8px 0 10px; border-bottom: 1px solid var(--border-2); margin-bottom: 8px; }
-  .ps-lab { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin: 8px 0 4px; }
+  .ps-lab { font-size: 11px; letter-spacing:0; color: var(--text-3); margin: 8px 0 4px; }
   .ps-est { display: none; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; font-size: 12px; color: var(--text-2); }
   .ps-est.open { display: flex; }
   .ps-est input { width: 84px; }
@@ -1060,20 +1060,18 @@
   .ps-bill.unpaying { opacity: .4; transition: opacity .2s; }
   .ps-bill.leaving { animation: psLeave .26s ease-in forwards; }
   .ps-bill.fx-in { animation: psIn .5s ease-out backwards; }
-  .ps-spark { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; pointer-events: none; animation: psSpark .7s ease-out forwards; }
   .ps-pulse { animation: psPulse .65s ease-out; }
   @keyframes psPop { 0% { transform: scale(.6); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
-  @keyframes psFlash { 0% { background: rgba(91, 174, 122, .32); } 100% { background: rgba(91, 174, 122, 0); } }
+  @keyframes psFlash { 0% { background: color-mix(in srgb, var(--positive) 18%, transparent); } 100% { background: transparent; } }
   @keyframes psLeave { to { opacity: 0; transform: translateX(18px); } }
-  @keyframes psIn { 0% { opacity: 0; transform: translateY(-10px); background: rgba(91, 174, 122, .3); } 100% { transform: none; background: transparent; } }
-  @keyframes psSpark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
-  @keyframes psPulse { 0% { text-shadow: 0 0 0 rgba(91, 174, 122, 0); transform: scale(1); } 35% { text-shadow: 0 0 14px rgba(91, 174, 122, .9); transform: scale(1.1); } 100% { text-shadow: 0 0 0 rgba(91, 174, 122, 0); transform: scale(1); } }
+  @keyframes psIn { 0% { opacity: 0; transform: translateY(-10px); background: color-mix(in srgb, var(--positive) 18%, transparent); } 100% { transform: none; background: transparent; } }
+  @keyframes psPulse { 0% { opacity: .5; } 100% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .ps-bill, .ps-bill *, .ps-spark, .ps-pulse { animation: none !important; transition: none !important; } }
 
 
   /* Paychecks section */
   .pay-list { display: flex; flex-direction: column; gap: 10px; }
-  .pay-card { background: var(--bg); border: 1px solid var(--border-2); border-radius: 16px; padding: 14px; }
+  .pay-card { background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 14px; }
   .pay-card.editing { border-color: var(--accent); }
   .pay-top { display: flex; align-items: flex-start; gap: 10px; }
   .pay-top > div:first-child { flex: 1; min-width: 0; }
@@ -1087,7 +1085,7 @@
   .pay-add { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-2); }
   .bill-group { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 4px 6px; border-bottom: 1px solid var(--border-2); }
   .bill-group:first-child { padding-top: 4px; }
-  .bill-group-t { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .bill-group-t { font-size: 11px; font-weight: 800; letter-spacing:0; }
   .bill-group-n { font-size: 11px; color: var(--text-3); }
   /* Quick add: floating button + sheet */
   .qa-fab {
@@ -1101,7 +1099,7 @@
   .qa-backdrop { position: fixed; inset: 0; z-index: 1390; background: rgba(0,0,0,.45); }
   .qa-sheet {
     position: fixed; z-index: 1400; top: calc(env(safe-area-inset-top) + 64px); left: 12px; right: 12px; max-width: 420px; margin: 0 auto;
-    background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 22px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 8px; padding: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45);
     opacity: 0; transform: translateY(-14px) scale(.97); transition: opacity .22s, transform .32s cubic-bezier(.32,.72,0,1);
   }
   .qa-sheet.open { opacity: 1; transform: none; }
@@ -1110,7 +1108,7 @@
   .qa-sheet { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, var(--bg-card)), var(--bg-card) 55%); border-color: color-mix(in srgb, var(--accent) 45%, var(--border-2)); box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 40px color-mix(in srgb, var(--accent) 22%, transparent); }
   .qa-sheet.open { animation: qaSheetIn .5s cubic-bezier(.34,1.56,.64,1); }
   @keyframes qaSheetIn { 0% { transform: translateY(-24px) scale(.94); } 100% { transform: none; } }
-  .qa-amount-wrap { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 16px 12px; margin-bottom: 4px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), var(--bg); box-shadow: inset 0 0 30px color-mix(in srgb, var(--accent) 12%, transparent); }
+  .qa-amount-wrap { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 16px 12px; margin-bottom: 4px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), var(--bg); box-shadow: inset 0 0 30px color-mix(in srgb, var(--accent) 12%, transparent); }
   .qa-cur { font-size: 34px; font-weight: 800; color: var(--accent); opacity: .75; line-height: 1; }
   .qa-amount-wrap .qa-amount { width: 100%; min-width: 0; text-align: center; font-size: 52px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; padding: 0; border: none; outline: none; background: transparent; box-shadow: none; color: var(--accent); text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent); }
   .qa-amount-wrap .qa-amount::placeholder { color: var(--accent); opacity: .3; }
@@ -1125,7 +1123,7 @@
   .qa-shake { animation: qaShake .35s; }
   @keyframes qaShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-  .sort-btn { border: none; border-radius: 999px; padding: 4px 12px; background: transparent; color:var(--text-2); transition: background 0.15s, color 0.15s; }
+  .sort-btn { border: none; border-radius: 8px; padding: 4px 12px; background: transparent; color:var(--text-2); transition: background 0.15s, color 0.15s; }
   .sort-btn.active { background: var(--accent); color:var(--on-accent); }
   .sort-btn:hover:not(.active) { background: var(--bg); color:var(--text-1); }
 
@@ -1172,7 +1170,7 @@
      bottom's children join .item-display's flex row directly; the mobile
      breakpoint below turns them into two real stacked rows. */
   .st-row-top, .st-row-bottom { display: contents; }
-  .item-bar { height: 32px; width: 4px; flex-shrink: 0; border-radius: 999px; }
+  .item-bar { height: 32px; width: 4px; flex-shrink: 0; border-radius: 8px; }
   .item-glyph { flex-shrink: 0; font-size: 18px; width: 20px; text-align: center; }
   .item-main { min-width: 0; flex: 1; }
   .item-name { color:var(--text-1); font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1227,7 +1225,7 @@
     .proj-board { grid-template-columns: repeat(4, 84%); scroll-snap-type: x mandatory; }
     .proj-col { scroll-snap-align: start; }
   }
-  .proj-col { background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 12px; padding: 12px; transition: border-color .15s; }
+  .proj-col { background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 8px; padding: 12px; transition: border-color .15s; }
   .proj-col.drag-over { border-color: var(--accent); }
   .proj-col-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
   .proj-col-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
@@ -1236,7 +1234,7 @@
   .proj-col-body { min-height: 60px; }
   .proj-col-new { background: none; border: none; color: var(--text-2); font-size: 13px; font-family: inherit; cursor: pointer; padding: 6px 2px; }
   .proj-col-new:hover { color: var(--text-1); }
-  .proj-card { background: var(--bg); border: 1px solid var(--border-2); border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s, opacity .15s; }
+  .proj-card { background: var(--bg); border: 1px solid var(--border-2); border-radius: 6px; padding: 12px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s, opacity .15s; }
   .proj-card:hover { border-color: var(--text-3); }
   .proj-card.dragging { opacity: .4; }
   .proj-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -1246,9 +1244,9 @@
   .proj-card-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .proj-card-blocker { font-size: 12px; color: var(--negative); margin-top: 6px; line-height: 1.4; }
   .proj-card-progress { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: var(--text-2); }
-  .proj-bar { flex: 1; height: 4px; border-radius: 999px; background: var(--border-2); overflow: hidden; }
+  .proj-bar { flex: 1; height: 4px; border-radius: 8px; background: var(--border-2); overflow: hidden; }
   .proj-bar > div { height: 100%; background: var(--positive); }
-  .proj-field-label { color: var(--text-2); font-size: 10px; margin-bottom: 3px; text-transform: uppercase; letter-spacing: .05em; }
+  .proj-field-label { color: var(--text-2); font-size: 10px; margin-bottom: 3px; letter-spacing:0; }
   .proj-task-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .proj-link-row { flex-wrap: wrap; }
   .proj-link-row .proj-link-label { flex: 1 1 120px; min-width: 0; }
@@ -1261,9 +1259,9 @@
   /* Data Explorer */
   #page-explore .page-inner { max-width: 1200px; }
   .dx-datasets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 16px; }
-  .dx-group-label { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--text-3); font-weight: 700; margin: 0 2px 0 8px; }
+  .dx-group-label { font-size: 10px; letter-spacing:0; color: var(--text-3); font-weight: 700; margin: 0 2px 0 8px; }
   .dx-group-label:first-child { margin-left: 0; }
-  .dx-ds { background: var(--bg-card); border: 1px solid var(--border-2); color: var(--text-1); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-family: inherit; }
+  .dx-ds { background: var(--bg-card); border: 1px solid var(--border-2); color: var(--text-1); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-family: inherit; }
   .dx-ds.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .dx-ds-count { opacity: .6; font-size: 11px; margin-left: 2px; }
   .dx-controls { padding: 14px 16px; }
@@ -1273,7 +1271,7 @@
   .dx-filter .edit-input { flex: 1; min-width: 120px; }
   .dx-inline-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
   .dx-summary { font-size: 12px; color: var(--text-3); margin: 4px 2px 8px; }
-  .dx-table-wrap { overflow-x: auto; border: 1px solid var(--border-2); border-radius: 12px; background: var(--bg-card); }
+  .dx-table-wrap { overflow-x: auto; border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg-card); }
   .dx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .dx-table th, .dx-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border-2); white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; color: var(--text-1); }
   .dx-table th { position: sticky; top: 0; background: var(--bg-card); font-weight: 700; font-size: 12px; color: var(--text-2); }
@@ -1295,13 +1293,13 @@
   .dx-cell-err { font-size: 11px; color: #D9534F; margin-top: 3px; white-space: normal; }
   .dx-cell-check { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
   .dx-cell-empty { color: var(--text-3); }
-  .dx-bar { height: 8px; border-radius: 999px; background: var(--border-2); overflow: hidden; min-width: 80px; }
-  .dx-bar > div { height: 100%; background: var(--accent); border-radius: 999px; }
+  .dx-bar { height: 8px; border-radius: 8px; background: var(--border-2); overflow: hidden; min-width: 80px; }
+  .dx-bar > div { height: 100%; background: var(--accent); border-radius: 8px; }
   /* In-app number pad (Workouts, touch screens) */
   .numpad { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200; visibility: hidden; transform: translateY(100%); transition: transform .24s cubic-bezier(.32,.72,0,1), visibility 0s linear .24s; background: var(--bg-card); border-top: 1px solid var(--border-2); padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 24px rgba(0,0,0,.18); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   .numpad.show { visibility: visible; transform: none; transition: transform .3s cubic-bezier(.32,.72,0,1), visibility 0s; }
   .numpad-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 54px; gap: 8px; max-width: 520px; margin: 0 auto; }
-  .np-key { appearance: none; border: 1px solid var(--border-2); background: var(--bg); color: var(--text-1); border-radius: 12px; font: inherit; font-size: 22px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .np-key { appearance: none; border: 1px solid var(--border-2); background: var(--bg); color: var(--text-1); border-radius: 8px; font: inherit; font-size: 22px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .np-key:active { background: var(--border); transform: scale(.94); }
   .np-key[disabled] { opacity: .35; }
   .np-key.np-next { grid-column: 4; grid-row: 2 / span 2; background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 17px; }
@@ -1312,7 +1310,7 @@
   .rd-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; flex-direction: column; background: var(--paper); color: var(--paper-ink); font-family: var(--page-font); -webkit-user-select: none; user-select: none; touch-action: pan-y; }
   .rd-bar { display: flex; align-items: center; gap: 6px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 6px; flex-shrink: 0; font-family: var(--font-body, system-ui, sans-serif); }
   .rd-run { flex: 1; min-width: 0; text-align: center; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rd-btn { appearance: none; background: transparent; border: 1px solid color-mix(in srgb, var(--paper-ink) 25%, transparent); color: var(--paper-ink); border-radius: 10px; min-width: 38px; height: 36px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .rd-btn { appearance: none; background: transparent; border: 1px solid color-mix(in srgb, var(--paper-ink) 25%, transparent); color: var(--paper-ink); border-radius: 6px; min-width: 38px; height: 36px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
   .rd-btn:active { background: color-mix(in srgb, var(--paper-ink) 12%, transparent); }
   .rd-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   .rd-flow { position: absolute; left: 0; top: 0; box-sizing: border-box; column-fill: auto; transition: transform .28s cubic-bezier(.22,.8,.3,1); will-change: transform; hyphens: auto; -webkit-hyphens: auto; text-align: justify; line-height: 1.7; }
@@ -1354,7 +1352,7 @@
   .bible-stat b { font-size: 22px; line-height: 1.1; color: var(--text-1); }
   .bible-stat span { font-size: 11px; color: var(--text-3); }
   .bible-pace { color: var(--text-2); font-size: 13px; margin: 12px 0 0; }
-  .ptr-ind { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translate(-50%, 0); z-index: 1300; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--bg-card); color: var(--text-2); border: 1px solid var(--border-2); box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
+  .ptr-ind { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translate(-50%, 0); z-index: 1300; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 8px; background: var(--bg-card); color: var(--text-2); border: 1px solid var(--border-2); box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
   .ptr-ind .ptr-arrow { display: inline-block; transition: transform .2s; }
   .ptr-ind.ready { color: var(--accent); border-color: var(--accent); }
   .ptr-ind.ready .ptr-arrow { transform: rotate(180deg); }
@@ -1380,35 +1378,35 @@
   .bible-c.read { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   .bible-c.next { border: 2px solid var(--accent); font-weight: 700; }
   .bible-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1001; }
-  .bible-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1002; max-width: 640px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border-2); border-bottom: 0; border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
+  .bible-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1002; max-width: 640px; margin: 0 auto; background: var(--bg-card); border: 1px solid var(--border-2); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
   .bible-sheet-title { font-size: 26px; font-weight: 700; color: var(--text-1); }
-  .bible-tool { border: 1px solid var(--border-2); border-radius: 12px; background: var(--bg-card); margin-top: 12px; }
+  .bible-tool { border: 1px solid var(--border-2); border-radius: 8px; background: var(--bg-card); margin-top: 12px; }
   .bible-tool > summary { cursor: pointer; padding: 14px 16px; font-weight: 600; list-style: none; min-height: 48px; display: flex; align-items: center; color: var(--text-1); }
   .bible-tool > summary::-webkit-details-marker { display: none; }
   .bible-tool-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
   .bible-tool-body p { margin: 0; color: var(--text-2); font-size: 13px; }
   .bible-tool-body textarea { width: 100%; min-height: 84px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
   .dx-mode { display: flex; gap: 6px; margin-bottom: 14px; }
-  .sql-editor { width: 100%; min-height: 140px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; background: var(--bg); color: var(--text-1); border: 1px solid var(--border-2); border-radius: 10px; padding: 12px; tab-size: 2; box-sizing: border-box; }
+  .sql-editor { width: 100%; min-height: 140px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; background: var(--bg); color: var(--text-1); border: 1px solid var(--border-2); border-radius: 6px; padding: 12px; tab-size: 2; box-sizing: border-box; }
   .sql-editor:focus { outline: none; border-color: var(--accent); }
   .sql-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .sql-chip { background: transparent; border: 1px solid var(--border-2); color: var(--text-2); border-radius: 8px; padding: 5px 9px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .sql-chip.active { border-color: var(--accent); color: var(--accent); }
   .sql-chip .sql-chip-n { opacity: .6; margin-left: 4px; }
-  .sql-label { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--text-3); font-weight: 700; margin: 12px 0 6px; }
-  .sql-err { background: color-mix(in srgb, #e5484d 12%, transparent); border: 1px solid color-mix(in srgb, #e5484d 45%, transparent); color: var(--text-1); border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .sql-label { font-size: 10px; letter-spacing:0; color: var(--text-3); font-weight: 700; margin: 12px 0 6px; }
+  .sql-err { background: color-mix(in srgb, #e5484d 12%, transparent); border: 1px solid color-mix(in srgb, #e5484d 45%, transparent); color: var(--text-1); border-radius: 6px; padding: 10px 12px; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
   .sql-null { color: var(--text-3); font-style: italic; }
   /* SQL explainer: plain-English error help, heads-up warnings, syntax cards */
-  .sql-explain { margin-top: 10px; border: 1px solid var(--border-2); border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px; background: var(--bg-card); }
+  .sql-explain { margin-top: 10px; border: 1px solid var(--border-2); border-left: 3px solid var(--accent); border-radius: 6px; padding: 12px 14px; background: var(--bg-card); }
   .sql-explain-title { font-weight: 700; font-size: 14px; color: var(--text-1); margin-bottom: 4px; }
   .sql-explain-text { font-size: 13.5px; line-height: 1.55; color: var(--text-1); }
-  .sql-lint { margin: 10px 0; border: 1px solid color-mix(in srgb, #C9862B 45%, transparent); background: color-mix(in srgb, #C9862B 10%, transparent); border-radius: 10px; padding: 10px 14px; }
+  .sql-lint { margin: 10px 0; border: 1px solid color-mix(in srgb, #C9862B 45%, transparent); background: color-mix(in srgb, #C9862B 10%, transparent); border-radius: 6px; padding: 10px 14px; }
   .sql-lint-title { font-weight: 700; font-size: 13px; color: var(--text-1); margin-bottom: 4px; }
   .sql-lint ul, .sql-ex-why { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text-1); }
   .sql-lint li, .sql-ex-why li { margin-bottom: 4px; }
   .sql-cards { margin-top: 10px; }
   .sql-cards > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 4px 0; list-style-position: inside; }
-  .sql-card { border: 1px solid var(--border-2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; background: var(--bg); }
+  .sql-card { border: 1px solid var(--border-2); border-radius: 6px; padding: 10px 12px; margin-top: 8px; background: var(--bg); }
   .sql-card-title { font-weight: 700; font-size: 13.5px; color: var(--text-1); }
   .sql-card-text { font-size: 13px; line-height: 1.5; color: var(--text-2); margin: 3px 0 8px; }
   .sql-card-code { margin: 4px 0 0; padding: 8px 10px; background: var(--bg-card); border: 1px solid var(--border-2); border-radius: 8px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text-1); }
@@ -1417,7 +1415,7 @@
   .sql-ex-blurb { color: var(--text-2); font-size: 13px; line-height: 1.55; margin-top: 10px; }
   .sql-ex { margin-top: 12px; }
   .sql-ex-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .sql-ex-level { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 9px; border: 1px solid currentColor; }
+  .sql-ex-level { font-size: 11px; font-weight: 700; border-radius: 8px; padding: 2px 9px; border: 1px solid currentColor; }
   .sql-ex-level.lvl-easy { color: #3E9A61; } .sql-ex-level.lvl-medium { color: #C9862B; }
   .sql-ex-level.lvl-hard { color: #D9534F; } .sql-ex-level.lvl-yourdata { color: var(--info); }
   .sql-ex-done { font-size: 12px; color: #3E9A61; font-weight: 600; }
@@ -1426,8 +1424,8 @@
   .sql-ex-note { font-size: 12px; color: var(--text-3); margin-top: 6px; }
   .sql-ex-hints { margin: 10px 0 0; padding-left: 20px; color: var(--text-2); font-size: 13px; line-height: 1.5; }
   .sql-ex-hints li { margin-bottom: 4px; }
-  .sql-ex-sol { margin: 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border-2); border-radius: 10px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text-1); }
-  .sql-ex-feedback { margin-top: 10px; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; border: 1px solid; }
+  .sql-ex-sol { margin: 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border-2); border-radius: 6px; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text-1); }
+  .sql-ex-feedback { margin-top: 10px; border-radius: 6px; padding: 10px 12px; font-size: 13px; line-height: 1.45; border: 1px solid; }
   .sql-ex-feedback.ok { color: var(--text-1); background: color-mix(in srgb, #3E9A61 14%, transparent); border-color: color-mix(in srgb, #3E9A61 50%, transparent); }
   .sql-ex-feedback.bad { color: var(--text-1); background: color-mix(in srgb, #D9534F 10%, transparent); border-color: color-mix(in srgb, #D9534F 40%, transparent); }
   .sql-saved-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border-2); }
@@ -1611,15 +1609,15 @@
   }
   /* Workouts > This Week: one card per day */
   .wkp-week { display: grid; gap: 10px; margin-bottom: 16px; }
-  .wkp-day { border: 1px solid var(--border-2); border-radius: 16px; padding: 12px 14px; background: var(--bg); min-width: 0; }
+  .wkp-day { border: 1px solid var(--border-2); border-radius: 8px; padding: 12px 14px; background: var(--bg); min-width: 0; }
   .wkp-day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .wkp-day.past:not(.today) { opacity: .72; }
   .wkp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .wkp-when { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
   .wkp-dow { font-size: 17px; font-weight: 800; color: var(--text-1); }
   .wkp-date { font-size: 13px; color: var(--text-3); }
-  .wkp-today { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--bg); background: var(--accent); border-radius: 999px; padding: 2px 8px; align-self: center; }
-  .wkp-add { flex-shrink: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: transparent; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; padding: 6px 12px; min-height: 34px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wkp-today { font-size: 10.5px; font-weight: 800; letter-spacing:0; color: var(--bg); background: var(--accent); border-radius: 8px; padding: 2px 8px; align-self: center; }
+  .wkp-add { flex-shrink: 0; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: transparent; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 8px; padding: 6px 12px; min-height: 34px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .wkp-usual { font-size: 13px; color: var(--text-3); margin-top: 4px; line-height: 1.4; overflow-wrap: anywhere; }
   .wkp-entry { display: flex; align-items: center; gap: 10px; padding: 9px 0 3px; margin-top: 8px; border-top: 1px solid var(--border-2); }
   .wkp-check { width: 22px; height: 22px; flex-shrink: 0; margin: 0; cursor: pointer; }
@@ -1627,7 +1625,7 @@
   .wkp-glyph { flex-shrink: 0; font-size: 14px; }
   .wkp-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--text-1); line-height: 1.35; overflow-wrap: anywhere; }
   .wkp-entry.logged .wkp-name { color: var(--text-2); }
-  .wkp-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--positive); border: 1px solid color-mix(in srgb, var(--positive) 50%, transparent); border-radius: 999px; padding: 0 7px; margin-left: 4px; vertical-align: 1px; }
+  .wkp-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--positive); border: 1px solid color-mix(in srgb, var(--positive) 50%, transparent); border-radius: 8px; padding: 0 7px; margin-left: 4px; vertical-align: 1px; }
   .wkp-acts { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   /* Workouts > Log: the same cards, one per day */
   .wkl-list { margin-bottom: 12px; }
@@ -1635,9 +1633,9 @@
   .wkl-meta { display: block; font-size: 12.5px; font-weight: 400; color: var(--text-3); margin-top: 2px; line-height: 1.4; }
   .wkl-notes { font-style: italic; }
   .wkl-count { font-size: 12px; font-weight: 500; color: var(--text-3); }
-  .wkl-month { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-1); margin: 16px 2px 10px; }
+  .wkl-month { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing:0; color: var(--text-1); margin: 16px 2px 10px; }
   .wkl-mh { padding: 14px 2px 10px !important; border: 0 !important; }
-  .wkl-mlabel { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-1); }
+  .wkl-mlabel { font-size: 13px; font-weight: 700; letter-spacing:0; color: var(--text-1); }
   .wkl-edit { padding: 8px 0 2px; margin-top: 8px; border-top: 1px solid var(--border-2); }
   .wkl-edit .item-edit { padding: 0; }
   .qa-backdrop { animation: fadeIn .22s ease-out; }
@@ -1678,6 +1676,25 @@
 
   /* + button */
   .qa-fab { width: 52px; height: 52px; font-size: 28px; font-weight: 400; color: var(--on-accent); box-shadow: var(--shadow-float); }
+
+  /* ---- Redesign phase 4: components ---- */
+  /* Segmented control: a sunken track with the chosen option raised. The pills set their colors inline, hence !important. */
+  .pills.seg { display: inline-flex; max-width: 100%; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+  .page-hero .pills.seg { margin-right: 8px; }
+  .pills.seg .pill { background: var(--surface) !important; border-color: var(--border-strong) !important; color: var(--text-1) !important; min-height: 32px; padding: 5px 12px; }
+  .pills.seg .pill[style*="background:transparent"], .pills.seg .pill[style*="background: transparent"] { background: transparent !important; border-color: transparent !important; color: var(--text-2) !important; }
+  /* Page actions in headers are secondary buttons. */
+  .page-hero .small-btn { background: var(--surface) !important; color: var(--text-1) !important; border: 1px solid var(--border-strong); }
+  .small-btn { min-height: 30px; }
+  .form-input { min-height: 36px; }
+  @media (max-width: 700px) { .small-btn { min-height: 34px; } .form-input { min-height: 40px; } }
+  input[type="number"].form-input { text-align: right; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Section titles (were spaced-out capitals) */
+  .tab-eyebrow:not(.page-hero *), .gauge-label, .ov-label, .footer-label, .plan-month, .plan-tl, .bill-group-t, .wkl-mlabel { font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
+  .ps-lab { font-size: 12px; font-weight: 500; }
+  .ps-col { background: var(--surface); }
+  .ps-col .mono { text-align: right; }
 </style>
 <script>
   // Apply the last-used theme before first paint (mirrored by applySettings),
@@ -1902,7 +1919,7 @@
           <header><h2 class="serif" style="color:var(--text-1);font-size:30px;margin:0 0 4px;">Overview</h2>
             <div style="color:var(--text-2);font-size:14px;"><span id="heroEyebrow">Hi there,</span> <strong id="heroName" style="color:var(--text-1);font-weight:700;"></strong></div></header>
           <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-2);">
-            <div class="gauge-label mono" style="margin-bottom:4px;">RIGHT NOW</div>
+            <div class="gauge-label mono" style="margin-bottom:4px;">Right now</div>
             <div id="overviewClock" class="mono" style="font-size:28px;font-weight:700;color:var(--text-1);line-height:1;"></div>
             <div id="overviewDate" class="mono" style="font-size:13px;color:var(--text-2);margin-top:4px;"></div>
           </div>
@@ -2738,7 +2755,7 @@ function renderAllExerciseListRows(filterText) {
       ? countBadge +
         '<button class="icon-btn" data-action="settings-rename-custom-exercise" data-name="' + escapeHtml(e.name) + '" style="padding:2px 4px;" title="Rename">&#9998;</button>' +
         '<button class="icon-btn" data-action="settings-delete-custom-exercise" data-name="' + escapeHtml(e.name) + '" style="padding:2px 4px;" title="Delete">&#10005;</button>'
-      : countBadge + '<span style="color:var(--text-3);font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:2px 4px;flex-shrink:0;">Built-in</span>';
+      : countBadge + '<span style="color:var(--text-3);font-size:10px;letter-spacing:0;padding:2px 4px;flex-shrink:0;">Built-in</span>';
     return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border-2);">' +
       '<span style="color:' + (e.custom ? 'var(--text-1)' : 'var(--text-2)') + ';font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(e.name) + '</span>' +
       '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' + rightSide + '</div>' +
@@ -3675,7 +3692,7 @@ function _showStoryBanner(kind) {
   if (!el) {
     el = document.createElement("div");
     el.id = "storyConflictBanner";
-    el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;width:min(560px,calc(100vw - 24px));box-sizing:border-box;background:#2a1d14;color:#fff;border:1px solid var(--negative);border-radius:12px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px;line-height:1.45;";
+    el.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;width:min(560px,calc(100vw - 24px));box-sizing:border-box;background:#2a1d14;color:#fff;border:1px solid var(--negative);border-radius:8px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px;line-height:1.45;";
     document.body.appendChild(el);
   }
   var btn = "border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;margin:10px 8px 0 0;";
@@ -3829,7 +3846,7 @@ async function showStoryHistory() {
   ov.id = "storyHistoryOverlay";
   ov.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:12px;";
   var box = document.createElement("div");
-  box.style.cssText = "background:var(--bg-card);color:var(--text-1);border:1px solid var(--border-2);border-radius:14px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;";
+  box.style.cssText = "background:var(--bg-card);color:var(--text-1);border:1px solid var(--border-2);border-radius:8px;width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;";
   ov.appendChild(box);
   document.body.appendChild(ov);
   function close() { ov.remove(); }
@@ -6028,7 +6045,7 @@ function renderSavingsPlanHtml(plan, accentColor) {
     }
   }
   return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-2);">' +
-    '<div style="color:var(--text-2);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">PER-PAYCHECK PLAN</div>' +
+    '<div style="color:var(--text-2);font-size:11px;letter-spacing:0;margin-bottom:4px;">Per-paycheck plan</div>' +
     '<div style="font-size:20px;font-weight:800;color:' + accentColor + ';">' + formatCurrency(plan.perPaycheck) + ' <span style="font-size:12px;color:var(--text-3);font-weight:400;">/ each person’s paycheck</span></div>' +
     '<div style="color:var(--text-2);font-size:12px;margin-top:4px;">' + formatCurrency(plan.remaining) + ' remaining across ' + plan.paycheckCount + ' paycheck' + (plan.paycheckCount === 1 ? '' : 's') + ' before ' + formatDateShort(plan.targetDate) + '</div>' +
     paceHtml +
@@ -6159,7 +6176,7 @@ async function renderLimitsSection(host, accent) {
     }
 
     // categories
-    h += '<div class="tab-eyebrow" style="margin-top:16px;">BY CATEGORY</div><div class="list-card">';
+    h += '<div class="tab-eyebrow" style="margin-top:16px;">By category</div><div class="list-card">';
     data.cats.forEach(function (c) {
       var lim = ver.limits[c.id] || {}, limit = num(lim.limit), visits = num(lim.visits), spent = byCat[c.id] || 0, cnt = countCat[c.id] || 0;
       if (editCatId === c.id) { h += catForm(c, lim); return; }
@@ -6178,7 +6195,7 @@ async function renderLimitsSection(host, accent) {
 
     // log spending
     var defDate = month === thisMonth ? localISO(new Date()) : month + "-01";
-    h += '<div class="tab-eyebrow" style="margin-top:16px;">LOG SPENDING</div>' +
+    h += '<div class="tab-eyebrow" style="margin-top:16px;">Log spending</div>' +
       '<div class="row-gap" style="margin-bottom:8px;flex-wrap:wrap;"><select class="edit-select" id="limEntCat" aria-label="Category">' +
       data.cats.map(function (c) { return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + "</option>"; }).join("") + "</select>" +
       '<input class="small-input" id="limEntAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Amount" style="width:100px;" />' +
@@ -6199,7 +6216,7 @@ async function renderLimitsSection(host, accent) {
     var keys = {}; keys[thisMonth] = true; keys[month] = true;
     data.entries.forEach(function (e) { if (e.date) keys[e.date.slice(0, 7)] = true; });
     var months = Object.keys(keys).sort().reverse().slice(0, 12);
-    h += '<div class="tab-eyebrow" style="margin-top:16px;">MONTH BY MONTH</div><div class="list-card">' + months.map(function (m) {
+    h += '<div class="tab-eyebrow" style="margin-top:16px;">Month by month</div><div class="list-card">' + months.map(function (m) {
       var t = monthTotal(m), c = num(versionFor(m).cap), diff = c - t, active = m === month;
       return '<div class="item-row" data-act="goto" data-m="' + m + '" style="cursor:pointer;' + (active ? "border-left:3px solid " + accent + ";" : "") + '">' +
         '<div class="item-display"><div class="item-main"><div class="item-name">' + escapeHtml(shortMonth(m)) + '</div>' +
@@ -6512,10 +6529,10 @@ async function renderSpendTab(root, cfg) {
       '<input type="file" id="stImportCsvInput" accept=".csv,text/csv" style="display:none;" />' +
     "</header>" +
     '<div class="mono" id="stImportStatus" style="color:var(--text-2);font-size:11px;"></div>' +
-    (cfg.showSavingsGoal ? '<div class="pills" id="stSectionPills" role="tablist"></div>' : "") +
+    (cfg.showSavingsGoal ? '<div class="pills seg" id="stSectionPills" role="tablist"></div>' : "") +
     '</div>' +
     (cfg.showSavingsGoal ?
-      '<div class="pills" id="stSpendViewPills" style="margin:0;"></div>' +
+      '<div class="pills seg" id="stSpendViewPills" style="margin:0;"></div>' +
       '<div class="card" id="payStrip"></div>' +
       '<div class="bento-body" id="stGlance" style="margin-bottom:0;"></div>'
     : "") +
@@ -6534,12 +6551,12 @@ async function renderSpendTab(root, cfg) {
     (cfg.showSavingsGoal ? '<div class="card" id="stBillsProgress"></div>' : "") +
     (cfg.showSavingsGoal && LIMITS_ENABLED ? '<div class="card" id="stLimitsCard"></div>' : "") +
     '<div class="card">' +
-      '<div class="gauge-top"><span class="gauge-label mono">SPENT SO FAR</span><span class="mono" id="stGaugeAmount"></span></div>' +
+      '<div class="gauge-top"><span class="gauge-label mono">Spent so far</span><span class="mono" id="stGaugeAmount"></span></div>' +
       '<div id="stGaugeBody"></div>' +
     "</div>" +
     (cfg.showSavingsGoal ?
       '<div class="card">' +
-        '<div class="gauge-top"><span class="gauge-label mono">SAVINGS</span><span class="mono" id="svTotalAmount" style="color:var(--warning);"></span></div>' +
+        '<div class="gauge-top"><span class="gauge-label mono">Savings</span><span class="mono" id="svTotalAmount" style="color:var(--warning);"></span></div>' +
         '<div style="color:var(--text-2);font-size:11px;margin-bottom:14px;">Tracked separately from spending above. Split it across as many goals as you want \u2014 each goal\u2019s progress comes from savings entries tagged to it.</div>' +
         '<div id="svGoalsList"></div>' +
         '<div id="svGoalForm"></div>' +
@@ -6549,7 +6566,7 @@ async function renderSpendTab(root, cfg) {
     (cfg.showSavingsGoal ?
       collapseCard("DEBT PAYOFF", "debtColl", false,
         '<div style="color:var(--text-2);font-size:11px;margin-bottom:8px;">Track what’s owed across loans, credit cards, and other debt — separate from spending and savings above.</div>' +
-        '<div class="gauge-top" style="margin-bottom:6px;"><span class="gauge-label mono">TOTAL OWED</span><span class="mono" id="dtTotalAmount" style="color:var(--negative);"></span></div>' +
+        '<div class="gauge-top" style="margin-bottom:6px;"><span class="gauge-label mono">Total owed</span><span class="mono" id="dtTotalAmount" style="color:var(--negative);"></span></div>' +
         '<div id="dtDebtsList"></div>' +
         '<div id="dtDebtForm"></div>' +
         '<button class="link-btn" id="dtAddDebtBtn" style="color:var(--negative);margin-top:4px;">+ New debt</button>',
@@ -6587,7 +6604,7 @@ async function renderSpendTab(root, cfg) {
       '<div class="form-actions"><span class="error-text" id="stFormError"></span><button class="add-btn" id="stAddBtn" style="background:' + cfg.accent + ';">+ Add</button></div>'
     ) +
     (cfg.enableSelection ? '<div class="card select-bar" id="stSelectBar"></div>' : "") +
-    (cfg.showSavingsGoal ? '<div class="pills" id="stPersonFilterRow"></div>' : "") +
+    (cfg.showSavingsGoal ? '<div class="pills seg" id="stPersonFilterRow"></div>' : "") +
     '<div class="sort-row">' +
       '<span class="entry-count mono" id="stEntryCount"></span>' +
       '<div class="sort-toggle"><button class="sort-btn active" id="stSortDate">By due day</button><button class="sort-btn" id="stSortCat">By category</button></div>' +
@@ -6608,7 +6625,7 @@ async function renderSpendTab(root, cfg) {
         '<input class="small-input" type="text" autocomplete="off" id="stQaNote" placeholder="What was it for? (optional)" style="width:100%;margin-top:8px;" />' +
         '<div class="spend-cats" data-cat-ctx="qa" style="margin-top:10px;"></div>' +
         '<select class="edit-select" id="stQaLimit" aria-label="Counts toward a spending limit" style="width:100%;margin-top:8px;"></select>' +
-        '<div class="pills" id="stQaWho" style="margin:12px 0 0;"></div>' +
+        '<div class="pills seg" id="stQaWho" style="margin:12px 0 0;"></div>' +
         '<div class="qa-actions"><button type="button" class="small-btn" id="stQaCancel" style="background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);">Cancel</button>' +
           '<button type="button" class="small-btn" id="stQaAdd" style="background:' + cfg.accent + ';flex:1;">Add purchase</button></div>' +
       "</div>"
@@ -6666,7 +6683,7 @@ async function renderSpendTab(root, cfg) {
 
   function renderSavingsGoalFormHtml(isNew) {
     var d = savingsGoalDraft;
-    return '<div style="border:1px solid var(--warning);border-radius:10px;padding:12px;margin-bottom:10px;">' +
+    return '<div style="border:1px solid var(--warning);border-radius:6px;padding:12px;margin-bottom:10px;">' +
       '<div class="row-gap" style="margin-bottom:8px;">' +
         '<input class="form-input" style="width:auto;flex:1;min-width:100px;" id="svGoalNameInput" placeholder="Goal name, e.g. Personal, Emergency fund" value="' + escapeHtml(d.name) + '" />' +
       "</div>" +
@@ -6774,7 +6791,7 @@ async function renderSpendTab(root, cfg) {
       } else {
         body = '<div style="color:var(--text-2);font-size:12px;">No target amount set yet.</div>';
       }
-      return '<div style="border:1px solid var(--border-2, var(--border-2));border-radius:10px;padding:12px;margin-bottom:10px;">' +
+      return '<div style="border:1px solid var(--border-2, var(--border-2));border-radius:6px;padding:12px;margin-bottom:10px;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
           '<span style="color:var(--text-1);font-weight:600;font-size:14px;">' + escapeHtml(g.name) + "</span>" +
           '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
@@ -6843,14 +6860,14 @@ async function renderSpendTab(root, cfg) {
       return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-2);color:var(--text-2);font-size:13px;">No paydays configured before ' + formatDateShort(plan.targetDate) + ' — add your pay schedule above to see a per-paycheck payoff plan.</div>';
     }
     return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-2);">' +
-      '<div style="color:var(--text-2);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;">PER-PAYCHECK PAYOFF PLAN</div>' +
+      '<div style="color:var(--text-2);font-size:11px;letter-spacing:0;margin-bottom:4px;">Per-paycheck payoff plan</div>' +
       '<div style="font-size:20px;font-weight:800;color:' + accentColor + ';">' + formatCurrency(plan.perPaycheck) + ' <span style="font-size:12px;color:var(--text-3);font-weight:400;">/ each person’s paycheck</span></div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-top:4px;">' + formatCurrency(plan.remaining) + ' remaining across ' + plan.paycheckCount + ' paycheck' + (plan.paycheckCount === 1 ? '' : 's') + ' before ' + formatDateShort(plan.targetDate) + '</div>' +
     '</div>';
   }
   function renderDebtFormHtml(isNew) {
     var d = debtDraft;
-    return '<div style="border:1px solid var(--negative);border-radius:10px;padding:12px;margin-bottom:10px;">' +
+    return '<div style="border:1px solid var(--negative);border-radius:6px;padding:12px;margin-bottom:10px;">' +
       '<div class="row-gap" style="margin-bottom:8px;">' +
         '<input class="form-input" style="width:auto;flex:1;min-width:100px;" id="dtNameInput" placeholder="Debt name, e.g. Car loan, Visa card" value="' + escapeHtml(d.name) + '" />' +
       "</div>" +
@@ -6947,7 +6964,7 @@ async function renderSpendTab(root, cfg) {
       if (debtEditId === d.id) return renderDebtFormHtml(false);
       var balance = Number(d.balance) || 0;
       var original = Number(d.originalBalance) || 0;
-      var ownerBadge = d.owner ? '<span class="mono" style="color:var(--text-2);font-size:11px;border:1px solid var(--border-2);border-radius:999px;padding:2px 7px;flex-shrink:0;">' + (d.owner === "me" ? "1" : "2") + '</span>' : "";
+      var ownerBadge = d.owner ? '<span class="mono" style="color:var(--text-2);font-size:11px;border:1px solid var(--border-2);border-radius:8px;padding:2px 7px;flex-shrink:0;">' + (d.owner === "me" ? "1" : "2") + '</span>' : "";
       var progressHtml = "";
       if (original > 0) {
         var pctPaid = Math.min(100, Math.max(0, ((original - balance) / original) * 100));
@@ -6960,7 +6977,7 @@ async function renderSpendTab(root, cfg) {
       var planHtml = d.targetPayoffDate
         ? renderDebtPlanHtml(computeDebtPlan(d), "var(--negative)")
         : '<div style="margin-top:8px;"><button class="link-btn" data-action="edit-debt" data-id="' + d.id + '" style="color:var(--text-2);font-size:12px;">Set a target payoff date to see a per-paycheck plan</button></div>';
-      return '<div style="border:1px solid var(--border-2, var(--border-2));border-radius:10px;padding:12px;margin-bottom:10px;">' +
+      return '<div style="border:1px solid var(--border-2, var(--border-2));border-radius:6px;padding:12px;margin-bottom:10px;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
           '<span style="color:var(--text-1);font-weight:600;font-size:14px;">' + escapeHtml(d.name) + "</span>" +
           '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
@@ -7182,7 +7199,7 @@ async function renderSpendTab(root, cfg) {
     var el = document.getElementById("payStrip");
     if (!el) return;
     var plan = stripPlan(), periods = plan.periods.slice(0, STRIP_MAX);
-    var html = '<div class="gauge-top"><span class="gauge-label mono">NEXT PAYCHECKS</span></div>';
+    var html = '<div class="gauge-top"><span class="gauge-label mono">Next paychecks</span></div>';
     var ghost0 = "background:var(--bg);color:var(--text-2);border:1px solid var(--border-2);";
     var errHtml = function () { return stripErr ? '<div class="error-text" style="margin-bottom:8px;">' + escapeHtml(stripErr) + '</div>' : ""; };
     var panelOpen = function (title) { return '<div class="ps-detail" style="margin-top:12px;"><div class="ps-dtitle">' + title + '</div>'; };
@@ -7247,7 +7264,7 @@ async function renderSpendTab(root, cfg) {
         '<div class="ps-date">' + escapeHtml(stripDateLabel(pd.date)) + ((data.payNotes && data.payNotes[iso]) ? ' <span class="ps-note-dot" title="Has a note">&bull;</span>' : "") + '</div>' +
         (tent ? '<span class="ps-tag">tentative</span>' : "") +
         '<div class="ps-row"><span>Pay</span><span class="mono" style="color:var(--text-1);">' + (est ? "~" : "") + stripMoney(pd.income) + '</span></div>' +
-        '<div class="ps-row" title="' + n + (n === 1 ? " bill" : " bills") + ' plus any set-asides"><span>Bills</span><span class="mono" data-num="bills" data-val="' + pd.billsTotal + '" data-pre="&minus;' + (est2 ? "~" : "") + '" style="color:var(--negative);">&minus;' + (est2 ? "~" : "") + stripMoney(pd.billsTotal).replace("-", "") + '</span></div>' +
+        '<div class="ps-row" title="' + n + (n === 1 ? " bill" : " bills") + ' plus any set-asides"><span>Bills</span><span class="mono" data-num="bills" data-val="' + pd.billsTotal + '" data-pre="&minus;' + (est2 ? "~" : "") + '" style="color:var(--text-1);">&minus;' + (est2 ? "~" : "") + stripMoney(pd.billsTotal).replace("-", "") + '</span></div>' +
         '<div class="ps-lab" style="margin:8px 0 0;border-top:1px dashed var(--border-2);padding-top:6px;">Left</div>' +
         '<div class="ps-left mono" data-num="left" data-val="' + pd.left + '" data-pre="' + (est2 ? "~" : "") + '" style="color:' + (pd.left < 0 ? "var(--negative)" : "var(--positive)") + ';">' + (est2 ? "~" : "") + stripMoney(pd.left) + '</div>' +
         (tgt > 0 ? '<div class="ps-row" title="' + (custom ? "Saving amount set for this paycheck" : "Usual saving amount") + '"><span>Save</span><span class="mono" style="color:var(--info);">&minus;' + stripMoney(tgt) + (custom ? "*" : "") + '</span></div>' +
@@ -7323,7 +7340,7 @@ async function renderSpendTab(root, cfg) {
           if (!lastPd || lastPd !== sel || !plan.tail.length) return "";
           var nextD = new Date(sel.end.getFullYear(), sel.end.getMonth(), sel.end.getDate() + 1);
           var soon = plan.tail.slice(0, 4).map(function (t) { return escapeHtml(t.name); }).join(", ");
-          return '<div class="ps-uncovered" style="margin-top:10px;padding:12px;border:1px solid var(--negative);border-radius:12px;"><div class="ps-dtitle">Not covered yet</div>' +
+          return '<div class="ps-uncovered" style="margin-top:10px;padding:12px;border:1px solid var(--negative);border-radius:8px;"><div class="ps-dtitle">Not covered yet</div>' +
             '<div style="font-size:12.5px;color:var(--text-2);margin-bottom:8px;">This is your last paycheck in the plan, so it only covers through ' + escapeHtml(fmtShort(sel.end)) + '. Bills after that (' + soon + (plan.tail.length > 4 ? "\u2026" : "") + ') are not on any paycheck yet.</div>' +
             '<button class="small-btn" data-ps="tool" data-tool="add" data-next="' + isoOf(nextD) + '" style="background:' + cfg.accent + ';">+ Add your next paychecks</button></div>';
         })() +
@@ -7434,19 +7451,6 @@ async function renderSpendTab(root, cfg) {
     stripPlan().periods.slice(0, STRIP_MAX).forEach(function (pd) { snap[isoOf(pd.date)] = { bills: pd.billsTotal, left: pd.left, after: pd.left - stripSaveFor(isoOf(pd.date)) }; });
     return snap;
   }
-  function stripBurst(btn) {
-    var row = btn.closest(".ps-bill");
-    if (!row) return;
-    var colors = ["#5BAE7A", "#D9A441", "#FF8A5C", "#5B8FA8", "#C97FBF"];
-    for (var i = 0; i < 12; i++) {
-      var sp = document.createElement("span"), ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.4, dist = 24 + Math.random() * 26;
-      sp.className = "ps-spark";
-      sp.style.cssText = "left:" + (btn.offsetLeft + btn.offsetWidth / 2) + "px;top:" + (btn.offsetTop + btn.offsetHeight / 2) + "px;background:" + colors[i % colors.length] +
-        ";--dx:" + Math.round(Math.cos(ang) * dist) + "px;--dy:" + Math.round(Math.sin(ang) * dist) + "px;";
-      row.appendChild(sp);
-      (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 800); })(sp);
-    }
-  }
   function stripPaidWithFx(btn) {
     if (stripBusy) return;
     var key = btn.getAttribute("data-key"), row = btn.closest(".ps-bill"), marking = !btn.classList.contains("done");
@@ -7460,7 +7464,6 @@ async function renderSpendTab(root, cfg) {
     if (reduce || !row) { go(); return; }
     stripBusy = true;
     row.classList.add(marking ? "paying" : "unpaying");
-    if (marking) stripBurst(btn);
     setTimeout(function () { row.classList.add("leaving"); }, marking ? 300 : 0);
     setTimeout(go, marking ? 560 : 200);
   }
@@ -7840,7 +7843,7 @@ async function renderSpendTab(root, cfg) {
               '</span><button class="icon-btn" data-action="edit-planned-item" data-group="' + g.id + '" data-id="' + it.id + '">\u270E</button>' +
               '<button class="icon-btn" data-action="delete-planned-item" data-group="' + g.id + '" data-id="' + it.id + '">\u2715</button></div>';
           }).join("");
-      return '<div class="planned-group" data-group="' + g.id + '" style="border:1px solid var(--border-2);border-radius:10px;padding:10px 12px;margin-bottom:10px;">' +
+      return '<div class="planned-group" data-group="' + g.id + '" style="border:1px solid var(--border-2);border-radius:6px;padding:10px 12px;margin-bottom:10px;">' +
         '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">' +
           '<input class="form-input" style="width:auto;flex:1;font-weight:600;" data-group-name="' + g.id + '" value="' + escapeHtml(g.name) + '" placeholder="Goal name" />' +
           '<span class="mono" style="color:' + cfg.accent + ';white-space:nowrap;">' + formatCurrency(plannedGroupTotal(g)) + '</span>' +
@@ -8123,11 +8126,11 @@ async function renderSpendTab(root, cfg) {
           "</div></div></div>";
       }
       var dueDayText = item.dueDay !== "" && item.dueDay != null ? "Due " + ordinalDay(item.dueDay) : "no due day set";
-      var ownerBadge = cfg.showSavingsGoal && item.owner ? '<span class="mono" style="color:var(--text-2);font-size:11px;border:1px solid var(--border-2);border-radius:999px;padding:2px 7px;flex-shrink:0;">' + (item.owner === "me" ? "1" : "2") + '</span>' : "";
+      var ownerBadge = cfg.showSavingsGoal && item.owner ? '<span class="mono" style="color:var(--text-2);font-size:11px;border:1px solid var(--border-2);border-radius:8px;padding:2px 7px;flex-shrink:0;">' + (item.owner === "me" ? "1" : "2") + '</span>' : "";
       var goalBadge = "";
       if (cfg.showSavingsGoal && item.category === "savings") {
         var itemGoal = item.goalId ? (data.savingsGoals || []).find(function (g) { return g.id === item.goalId; }) : null;
-        goalBadge = '<span class="mono" style="color:var(--warning);font-size:11px;border:1px solid color-mix(in srgb, var(--warning) 33%, transparent);border-radius:999px;padding:2px 7px;flex-shrink:0;">' + escapeHtml(itemGoal ? itemGoal.name : "Unassigned") + '</span>';
+        goalBadge = '<span class="mono" style="color:var(--warning);font-size:11px;border:1px solid color-mix(in srgb, var(--warning) 33%, transparent);border-radius:8px;padding:2px 7px;flex-shrink:0;">' + escapeHtml(itemGoal ? itemGoal.name : "Unassigned") + '</span>';
       }
       var paid = cfg.showSavingsGoal && isCurrentlyPaid(item);
       var paidBtn = cfg.showSavingsGoal ? '<button class="icon-btn" data-action="toggle-paid" data-id="' + item.id + '" title="' + (paid ? "Paid \u2014 click to undo" : "Mark as paid") + '" style="color:' + (paid ? "#7FA37A" : "var(--text-2)") + ';">' + (paid ? "\u2713" : "\u25CB") + '</button>' : "";
@@ -8238,7 +8241,7 @@ async function renderSpendTab(root, cfg) {
     var history = (data.periodSpend[person].history || []).slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
     if (!history.length) { el.innerHTML = ""; return; }
     el.innerHTML = '<div style="border-top:1px solid var(--border-2);margin-top:4px;padding-top:8px;">' +
-      '<div style="color:var(--text-2);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">PAST PERIODS</div>' +
+      '<div style="color:var(--text-2);font-size:11px;letter-spacing:0;margin-bottom:6px;">Past periods</div>' +
       history.slice(0, 12).map(function (h) {
         var over = h.target > 0 && h.spent > h.target;
         return '<div class="weight-log-row"><span style="color:var(--text-2);">' + formatDateShort(h.date) + '</span>' +
@@ -8317,9 +8320,9 @@ async function renderSpendTab(root, cfg) {
     entries.forEach(function (e) { var k = e.cat || ""; if (k) any = true; totals[k] = (totals[k] || 0) + (Number(e.amount) || 0); });
     if (!any) return "";
     var keys = Object.keys(totals).sort(function (a, b) { return totals[b] - totals[a]; }), max = Math.max.apply(null, keys.map(function (k) { return totals[k]; })) || 1;
-    return '<div style="margin:2px 0 10px;"><div class="gauge-label mono" style="margin-bottom:6px;">BY CATEGORY</div>' + keys.map(function (k) {
+    return '<div style="margin:2px 0 10px;"><div class="gauge-label mono" style="margin-bottom:6px;">By category</div>' + keys.map(function (k) {
       return '<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0;"><span style="width:92px;flex-shrink:0;color:' + (k ? "var(--text-1)" : "var(--text-3)") + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(k || "Uncategorized") + '</span>' +
-        '<span style="flex:1;height:6px;border-radius:999px;background:var(--border-2);overflow:hidden;"><span style="display:block;height:100%;width:' + Math.round(totals[k] / max * 100) + '%;background:' + (k ? cfg.accent : "var(--text-3)") + ';"></span></span>' +
+        '<span style="flex:1;height:6px;border-radius:8px;background:var(--border-2);overflow:hidden;"><span style="display:block;height:100%;width:' + Math.round(totals[k] / max * 100) + '%;background:' + (k ? cfg.accent : "var(--text-3)") + ';"></span></span>' +
         '<span class="mono" style="color:var(--text-1);">' + formatCurrency(totals[k]) + "</span></div>";
     }).join("") + "</div>";
   }
@@ -8537,8 +8540,8 @@ async function renderSpendTab(root, cfg) {
     var target = 0, spent = 0;
     persons.forEach(function (p) { target += Number(data.periodSpend[p].target) || 0; spent += periodSpentTotal(p); });
     var left = target > 0
-      ? _bentoTile("LEFT TO SPEND", formatCurrency(target - spent), spent > target ? "var(--negative)" : cfg.accent, "of " + formatCurrency(target) + " &middot; " + escapeHtml(who), (spent / target) * 100)
-      : _bentoTile("SPENT THIS PERIOD", formatCurrency(spent), cfg.accent, escapeHtml(who) + " &middot; no target set");
+      ? _bentoTile("Left to spend", formatCurrency(target - spent), spent > target ? "var(--negative)" : cfg.accent, "of " + formatCurrency(target) + " &middot; " + escapeHtml(who), (spent / target) * 100)
+      : _bentoTile("Spent this period", formatCurrency(spent), cfg.accent, escapeHtml(who) + " &middot; no target set");
 
     var todayDay = new Date().getDate();
     var open = data.items.filter(function (it) { return it.category !== "savings" && it.dueDay !== "" && it.dueDay != null && !isCurrentlyPaid(it); });
@@ -8548,9 +8551,9 @@ async function renderSpendTab(root, cfg) {
     if (nb) {
       var dd = Number(nb.dueDay) - todayDay;
       var when = overdue[0] ? "Overdue" + (overdue.length > 1 ? " &middot; +" + (overdue.length - 1) + " more" : "") : dd === 0 ? "Due today" : dd === 1 ? "Due tomorrow" : "Due in " + dd + " days";
-      nextBill = _bentoTile("NEXT BILL", formatCurrency(Number(nb.amount) || 0), overdue[0] ? "var(--negative)" : cfg.accent, escapeHtml(nb.name) + "<br>" + when);
+      nextBill = _bentoTile("Next bill", formatCurrency(Number(nb.amount) || 0), overdue[0] ? "var(--negative)" : cfg.accent, escapeHtml(nb.name) + "<br>" + when);
     } else {
-      nextBill = _bentoTile("NEXT BILL", "&#10003;", "var(--positive)", "Every bill with a due date is paid");
+      nextBill = _bentoTile("Next bill", "&#10003;", "var(--positive)", "Every bill with a due date is paid");
     }
 
     var periods = (data.payPeriods || []).filter(function (pp) { return persons.indexOf(pp.person) >= 0 && paycheckNextDate(pp); });
@@ -8558,13 +8561,13 @@ async function renderSpendTab(root, cfg) {
     if (periods.length) {
       var np = periods.slice().sort(function (a, b) { return payDaysAway(a) - payDaysAway(b); })[0];
       var nd = payDaysAway(np);
-      nextPay = _bentoTile("NEXT PAYCHECK", nd === 0 ? "Today" : nd + (nd === 1 ? " day" : " days"), cfg.accent, escapeHtml(personLabel(np.person)) + " &middot; " + fmtShort(nextPayDate(np)) + (Number(np.amount) ? " &middot; " + formatCurrency(Number(np.amount)) : ""));
+      nextPay = _bentoTile("Next paycheck", nd === 0 ? "Today" : nd + (nd === 1 ? " day" : " days"), cfg.accent, escapeHtml(personLabel(np.person)) + " &middot; " + fmtShort(nextPayDate(np)) + (Number(np.amount) ? " &middot; " + formatCurrency(Number(np.amount)) : ""));
     } else {
-      nextPay = _bentoTile("NEXT PAYCHECK", "&mdash;", "var(--text-3)", "Add one under Paychecks");
+      nextPay = _bentoTile("Next paycheck", "&mdash;", "var(--text-3)", "Add one under Paychecks");
     }
 
     var bp = billsPaidStats();
-    var paidTile = _bentoTile("BILLS PAID", bp.paid + " of " + bp.total, "var(--positive)", formatCurrency(bp.paidAmt) + " of " + formatCurrency(bp.totalAmt), bp.totalAmt ? (bp.paidAmt / bp.totalAmt) * 100 : 0);
+    var paidTile = _bentoTile("Bills paid", bp.paid + " of " + bp.total, "var(--positive)", formatCurrency(bp.paidAmt) + " of " + formatCurrency(bp.totalAmt), bp.totalAmt ? (bp.paidAmt / bp.totalAmt) * 100 : 0);
     el.innerHTML = left + nextBill + nextPay + paidTile;
   }
   function billsPaidStats() {
@@ -8584,7 +8587,7 @@ async function renderSpendTab(root, cfg) {
     if (!bp.total) { el.style.display = "none"; return; }
     el.style.display = "";
     var pct = bp.totalAmt ? Math.min(100, (bp.paidAmt / bp.totalAmt) * 100) : 0;
-    el.innerHTML = '<div class="gauge-top"><span class="gauge-label mono">BILLS PAID THIS MONTH</span><span class="mono" style="color:var(--positive);">' + bp.paid + " of " + bp.total + '</span></div>' +
+    el.innerHTML = '<div class="gauge-top"><span class="gauge-label mono">Bills paid this month</span><span class="mono" style="color:var(--positive);">' + bp.paid + " of " + bp.total + '</span></div>' +
       '<div class="gauge-track"><div class="gauge-fill" style="width:' + pct + '%;background:var(--positive);box-shadow:0 0 14px color-mix(in srgb, var(--positive) 33%, transparent);"></div></div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-top:8px;">' + formatCurrency(bp.paidAmt) + " of " + formatCurrency(bp.totalAmt) + " &middot; swipe a bill left to mark it paid</div>";
   }
@@ -9361,21 +9364,21 @@ async function renderTravelTab(root) {
       "</header>" +
       '<div id="ttCountdownWrap"></div>' +
       '<div class="card bento-half">' +
-        '<div class="gauge-top"><span class="gauge-label mono">SPENT SO FAR</span><span class="mono" id="ttGaugeAmount"></span></div>' +
+        '<div class="gauge-top"><span class="gauge-label mono">Spent so far</span><span class="mono" id="ttGaugeAmount"></span></div>' +
         '<div id="ttGaugeBody"></div>' +
       "</div>" +
       '<div class="card bento-half">' +
-        '<div class="gauge-top"><span class="gauge-label mono">SAVINGS FOR THIS TRIP</span><span class="mono" id="ttSavingsAmount" style="color:var(--warning);"></span></div>' +
+        '<div class="gauge-top"><span class="gauge-label mono">Savings for this trip</span><span class="mono" id="ttSavingsAmount" style="color:var(--warning);"></span></div>' +
         '<div id="ttSavingsBody"></div>' +
         '<div style="color:var(--text-2);font-size:11px;margin-top:6px;">Tracks your overall savings balance from the Budget tab against a goal for this trip.</div>' +
       "</div>" +
       '<div class="card bento-half">' +
-        '<div class="gauge-label mono" style="margin-bottom:10px;">BOOKING STATUS</div>' +
+        '<div class="gauge-label mono" style="margin-bottom:10px;">Booking status</div>' +
         '<div style="color:var(--text-2);font-size:11px;margin-bottom:8px;">A rolling read on what your savings actually cover right now, not a lock — costed categories clear for booking as they get funded.</div>' +
         '<div id="ttBookingAdvisor"></div>' +
       "</div>" +
       '<div class="card bento-half">' +
-        '<div class="gauge-label mono" style="margin-bottom:10px;">HOTEL OPTIONS</div>' +
+        '<div class="gauge-label mono" style="margin-bottom:10px;">Hotel options</div>' +
         '<div style="color:var(--text-2);font-size:11px;margin-bottom:8px;">Compare a few stays, then pick one — only the picked hotel’s cost counts toward your budget above.</div>' +
         '<div id="ttHotelLinks"></div>' +
         '<div class="row-gap" style="margin-top:8px;">' +
@@ -9445,7 +9448,7 @@ async function renderTravelTab(root) {
             ['days','hrs','min','sec'].map(function (label) {
               return '<div style="flex:1;text-align:center;background:var(--bg);border-radius:8px;padding:10px 4px;">' +
                 '<div class="mono cd-' + label + '" style="color:var(--accent);font-size:22px;font-weight:700;">--</div>' +
-                '<div style="color:var(--text-2);font-size:10px;text-transform:uppercase;letter-spacing:0.08em;">' + label + "</div>" +
+                '<div style="color:var(--text-2);font-size:10px;letter-spacing:0;">' + label + "</div>" +
               "</div>";
             }).join("") +
           "</div>" +
@@ -9457,7 +9460,7 @@ async function renderTravelTab(root) {
         var diff = target - new Date();
         if (diff <= 0) {
           w2.innerHTML = '<div class="card" style="margin-bottom:16px;text-align:center;">' +
-            '<div class="gauge-label mono" style="margin-bottom:6px;">TRIP DAY</div>' +
+            '<div class="gauge-label mono" style="margin-bottom:6px;">Trip day</div>' +
             '<div class="serif" style="color:var(--accent);font-size:28px;">It\u2019s time! \u2708</div>' +
           "</div>";
           clearInterval(window._countdownInterval);
@@ -9742,7 +9745,7 @@ async function renderTravelTab(root) {
           '<button class="icon-btn" data-action="select-hotel" data-id="' + l.id + '" title="' + (picked ? "Selected — counts toward budget" : "Select this hotel") + '" style="color:' + (picked ? "var(--positive)" : "var(--text-3)") + ';flex-shrink:0;">' + (picked ? "◉" : "○") + '</button>' +
           '<a href="' + escapeHtml(l.url) + '" target="_blank" rel="noopener" style="color:var(--text-1);text-decoration:none;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(l.name || l.url) + ' ↗</a>' +
           '<span class="mono" style="color:var(--accent);white-space:nowrap;">' + formatCurrency(l.amount) + "</span>" +
-          (picked ? '<span style="background:color-mix(in srgb, var(--positive) 13%, transparent);color:var(--positive);border-radius:999px;padding:2px 8px;font-size:10px;font-weight:600;white-space:nowrap;">IN BUDGET</span>' : "") +
+          (picked ? '<span style="background:color-mix(in srgb, var(--positive) 13%, transparent);color:var(--positive);border-radius:8px;padding:2px 8px;font-size:10px;font-weight:600;white-space:nowrap;">In budget</span>' : "") +
           '<button class="icon-btn" data-action="edit-hotel-link" data-id="' + l.id + '">✎</button>' +
           '<button class="icon-btn" data-action="delete-hotel-link" data-id="' + l.id + '">✕</button>' +
         "</div>";
@@ -10051,7 +10054,7 @@ function _trainingStyleDonut(counts, total) {
     shape +
     '<circle cx="100" cy="100" r="' + ri + '" fill="var(--bg-card)"/>' +
     '<text x="100" y="106" text-anchor="middle" style="fill:var(--text-1)" font-size="22" font-weight="800" font-family="inherit">' + Math.round(total) + '</text>' +
-    '<text x="100" y="126" text-anchor="middle" style="fill:var(--text-2)" font-size="10" font-family="inherit">VOLUME</text>' +
+    '<text x="100" y="126" text-anchor="middle" style="fill:var(--text-2)" font-size="10" font-family="inherit">Volume</text>' +
   '</svg>';
 }
 
@@ -10473,14 +10476,14 @@ async function renderWorkoutsTab(root) {
     '<div class="page-hero"><div class="tab-eyebrow">' + escapeHtml(_pageLabel('workouts', 'WORKOUT PLANNER')) + '</div>' +
     '<header style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;"><div><h2 class="serif" style="color:var(--text-1);font-size:30px;margin:0 0 4px;">Workouts</h2><div class="mono" id="wkStreak" style="color:' + accent + ';font-size:12px;"></div></div>' +
       '<button type="button" class="wk-rest-btn" id="wkRestBtn" aria-expanded="false">&#9201; Rest timer</button></header>' +
-    '<div class="pills" id="wkProfilePills" role="group" aria-label="Whose workouts" style="margin-bottom:8px;">' +
+    '<div class="pills seg" id="wkProfilePills" role="group" aria-label="Whose workouts" style="margin-bottom:8px;">' +
       [["me", "Me"], ["wife", "Wife"]].map(function (p) {
         var on = p[0] === wkProfile;
         return '<button type="button" class="pill" data-profile="' + p[0] + '" aria-pressed="' + on + '" style="background:' + (on ? accent : "transparent") + ";border-color:" + accent + ";color:" + (on ? "var(--on-accent)" : accent) + ';">' + p[1] + "</button>";
       }).join("") + "</div>" +
     '<div class="wk-rest-presets" id="wkRestPresets" hidden></div>' +
     '<div class="wk-strip" id="wkStrip" role="group" aria-label="This week"></div>' +
-    '<div class="pills" id="wkSectionPills"></div></div>' +
+    '<div class="pills seg" id="wkSectionPills"></div></div>' +
     '<div id="wkSectionBody" class="bento-body"></div>';
 
   function renderSectionPills() {
@@ -10602,12 +10605,12 @@ async function renderWorkoutsTab(root) {
             '<button class="icon-btn" id="wkDismissDeload" style="flex-shrink:0;">\u2715</button>' +
           "</div></div>" : "") +
       '<div class="card bento-half bento-stat">' +
-        '<div class="weight-row"><span class="gauge-label mono">CURRENT WEIGHT</span></div>' +
+        '<div class="weight-row"><span class="gauge-label mono">Current weight</span></div>' +
         '<div class="weight-current mono" id="wkCurrentWeight" style="color:var(--text-1);"></div>' +
         '<div class="row-gap" style="margin-top:10px;"><input class="small-input" type="number" min="0" step="0.1" id="wkWeightDraft" placeholder="Log weight (lbs)" /><button class="small-btn" id="wkLogWeightBtn" style="background:' + accent + ';">Log</button></div>' +
         '<div id="wkWeightLog" style="margin-top:10px;"></div>' +
       "</div>" +
-      '<div class="card bento-half bento-stat"><div class="gauge-top"><span class="gauge-label mono">THIS WEEK</span><span id="wkGaugeAmount"></span></div><div id="wkGaugeBody"></div><div id="wkPie"></div><div id="wkCardioGoal" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-2);"></div></div>' +
+      '<div class="card bento-half bento-stat"><div class="gauge-top"><span class="gauge-label mono">This week</span><span id="wkGaugeAmount"></span></div><div id="wkGaugeBody"></div><div id="wkPie"></div><div id="wkCardioGoal" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-2);"></div></div>' +
       '<div class="chips" id="wkChips"></div>' +
       '<div class="card">' +
         '<div class="pills" id="wkPills"></div>' +
@@ -10740,7 +10743,7 @@ async function renderWorkoutsTab(root) {
       var goal = Number(data.cardioGoal) > 0 ? Number(data.cardioGoal) : 150;
       var pct = Math.min(100, weekCardio / goal * 100), met = weekCardio >= goal, left = Math.max(0, Math.round((goal - weekCardio) * 10) / 10);
       var color = met ? "var(--positive)" : "#E1543F";
-      el.innerHTML = '<div class="gauge-top"><span class="gauge-label mono">CARDIO THIS WEEK</span><span><span class="bento-value">' + weekCardio + ' of ' + goal + '</span><span class="bento-sub">min</span></span></div>' +
+      el.innerHTML = '<div class="gauge-top"><span class="gauge-label mono">Cardio this week</span><span><span class="bento-value">' + weekCardio + ' of ' + goal + '</span><span class="bento-sub">min</span></span></div>' +
         '<div class="gauge-track"><div class="gauge-fill" style="width:' + pct + '%;background:' + color + ';"></div></div>' +
         '<div style="color:var(--text-2);font-size:12px;margin-top:6px;">' + (met ? "Goal reached \u2713" : left + " min to go") + ' \u00B7 150 min is the standard weekly recommendation (CDC / WHO)</div>' +
         (cardioGoalEditing
@@ -10911,13 +10914,13 @@ async function renderWorkoutsTab(root) {
         var statsHtml = isEditingName ? "" : '<div class="lift-stats' + (isCardio ? "" : " three") + '">' +
           (isCardio
             ? tile("REPS", (l.sets || []).length, "") +
-              '<label class="lift-stat"><span class="lift-stat-l">MINUTES</span>' +
+              '<label class="lift-stat"><span class="lift-stat-l">Minutes</span>' +
                 '<input class="lift-min-input mono" type="number" min="0" step="0.5" data-lift-minutes="1" data-item="' + item.id + '" data-lift="' + l.id + '" value="' + (l.minutes !== "" && l.minutes != null ? escapeHtml(l.minutes) : "") + '" placeholder="' + (liftMinutes ? Math.round(liftMinutes * 10) / 10 : "Add") + '" aria-label="Minutes for ' + escapeHtml(l.name) + '" />' +
                 '<span class="lift-stat-u">' + (l.minutes !== "" && l.minutes != null ? "min" : liftMinutes ? "min (from reps)" : "tap to add") + "</span></label>"
             // Bodyweight moves (pull-ups, push-ups…) have no volume or 1RM, so count reps instead.
             : !liftVolume && liftReps
-              ? tile("TOTAL REPS", liftReps, "reps") + tile("BEST SET", bestReps, "reps") + tile("SETS", working.length, "working")
-              : tile("VOLUME", liftVolume ? Math.round(liftVolume).toLocaleString() : "\u2014", liftVolume ? "lbs" : "") + tile("MAX 1RM", liftBest1RM ? Math.round(liftBest1RM) : "\u2014", liftBest1RM ? "lbs" : "") + tile("TOTAL REPS", liftReps || "\u2014", working.length + (working.length === 1 ? " set" : " sets"))) +
+              ? tile("Total reps", liftReps, "reps") + tile("Best set", bestReps, "reps") + tile("Sets", working.length, "working")
+              : tile("Volume", liftVolume ? Math.round(liftVolume).toLocaleString() : "\u2014", liftVolume ? "lbs" : "") + tile("Max 1RM", liftBest1RM ? Math.round(liftBest1RM) : "\u2014", liftBest1RM ? "lbs" : "") + tile("Total reps", liftReps || "\u2014", working.length + (working.length === 1 ? " set" : " sets"))) +
           '<button type="button" class="lift-rest" data-action="rest-start" aria-label="Start rest timer">&#9201; ' + _fmtRest(window._restLast || 90) + "</button>" +
         "</div>";
         var timingHtml = "";
@@ -11591,7 +11594,7 @@ async function renderWorkoutsTab(root) {
       '<button class="link-btn" id="wkBackBtn" style="color:var(--text-2);justify-self:start;">‹ Back to Log</button>' +
       '<div class="card">' + headerHtml + "</div>" +
       (nLifts ? '<button class="link-btn" id="wkSaveAsTplBtn" style="color:' + accent + ';justify-self:start;">Save as template</button>' : "") +
-      (nLifts ? statTile("TOTAL VOLUME", totalVol ? Math.round(totalVol).toLocaleString() : "&mdash;", "lbs lifted") + statTile("WORKING SETS", totalSets, nLifts + (nLifts === 1 ? " exercise" : " exercises") + (totalReps ? " \u00B7 " + totalReps.toLocaleString() + " reps" : "")) +
+      (nLifts ? statTile("Total volume", totalVol ? Math.round(totalVol).toLocaleString() : "&mdash;", "lbs lifted") + statTile("Working sets", totalSets, nLifts + (nLifts === 1 ? " exercise" : " exercises") + (totalReps ? " \u00B7 " + totalReps.toLocaleString() + " reps" : "")) +
         (_cardioMinutes(item) ? statTile("CARDIO", Math.round(_cardioMinutes(item) * 10) / 10, "minutes") : "") :
         (_cardioMinutes(item) ? statTile("CARDIO", Math.round(_cardioMinutes(item) * 10) / 10, "minutes") : "")) +
       renderLiftsBlock(item, prData);
@@ -12201,16 +12204,16 @@ async function renderWorkoutsTab(root) {
       }).join("") + "</div>";
 
     bodyEl.innerHTML =
-      '<div class="card"><div class="gauge-label mono" style="margin-bottom:8px;">PICK A LIFT</div>' +
+      '<div class="card"><div class="gauge-label mono" style="margin-bottom:8px;">Pick a lift</div>' +
         (liftNames.length === 0 ? '<div style="color:var(--text-2);font-size:13px;">No lifts logged yet.</div>' :
           '<select class="edit-select" id="wkHistoryLiftSelect" style="width:100%;">' + liftNames.map(function (key) {
             return '<option value="' + escapeHtml(key) + '"' + (key === historyLiftName ? " selected" : "") + ">" + escapeHtml(displayNames[key]) + "</option>";
           }).join("") + "</select>") +
       "</div>" +
       chartHtml +
-      '<div class="tab-eyebrow" style="margin-top:8px;">ALL-TIME PRs</div>' +
+      '<div class="tab-eyebrow" style="margin-top:8px;">All-time PRs</div>' +
       (prBoardHtml || '<div class="empty-state">No personal records yet.</div>') +
-      '<div class="tab-eyebrow" style="margin-top:14px;">EXPORT FOR ANALYSIS</div>' +
+      '<div class="tab-eyebrow" style="margin-top:14px;">Export for analysis</div>' +
       '<div class="card"><div style="color:var(--text-2);font-size:13px;line-height:1.55;margin-bottom:10px;">Download your training as a spreadsheet to look for patterns in Excel, Google Sheets, Python, or by uploading it to Claude. ' + data.items.length + ' workout' + (data.items.length === 1 ? "" : "s") + ' logged.</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
           '<button class="port-edit-btn" data-wk-export="sets" title="One row per set: weight, reps, volume, est. 1RM, cardio pace vs target">&#8681; Every set (CSV)</button>' +
@@ -12256,7 +12259,7 @@ async function renderWorkoutsTab(root) {
     var anyMgVolume = MUSCLE_GROUPS.some(function (mg) { return (mgVolume[mg.id] || 0) > 0; });
 
     var mgHtml = '<div class="card">' +
-      '<div class="gauge-label mono" style="margin-bottom:10px;">MUSCLE GROUPS HIT THIS WEEK</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:10px;">Muscle groups hit this week</div>' +
       (anyMgVolume ? MUSCLE_GROUPS.map(function (mg) {
         var v = mgVolume[mg.id] || 0;
         if (v === 0) return "";
@@ -12270,7 +12273,7 @@ async function renderWorkoutsTab(root) {
     var styleHtml = '<div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">' +
       _trainingStyleDonut(styleVolume, styleTotal) +
       '<div style="flex:1;min-width:160px;">' +
-        '<div class="gauge-label mono" style="margin-bottom:8px;">TRAINING STYLE THIS WEEK</div>' +
+        '<div class="gauge-label mono" style="margin-bottom:8px;">Training style this week</div>' +
         TRAINING_STYLES.map(function (ts) {
           var v = styleVolume[ts.id] || 0;
           var pct = styleTotal > 0 ? Math.round((v / styleTotal) * 100) : 0;
@@ -12281,14 +12284,14 @@ async function renderWorkoutsTab(root) {
         }).join("") +
       "</div></div>";
 
-    var skillHtml = '<div class="gauge-label mono" style="margin:16px 0 10px;">SKILL LEVEL PER STYLE</div>' +
+    var skillHtml = '<div class="gauge-label mono" style="margin:16px 0 10px;">Skill level per style</div>' +
       '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
       TRAINING_STYLES.map(function (ts) {
         var skill = assessSkillLevel(data.items, ts.id, prData);
         var levelLabel = { "new": "Not enough data yet", beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" }[skill.level];
         var levelColor = { "new": "var(--text-3)", beginner: "var(--negative)", intermediate: "var(--warning)", advanced: "var(--positive)" }[skill.level];
         return '<div class="card" style="flex:1;min-width:160px;margin-bottom:0;">' +
-          '<div style="color:var(--text-2);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;">' + escapeHtml(ts.label) + "</div>" +
+          '<div style="color:var(--text-2);font-size:12px;letter-spacing:0;margin-bottom:6px;">' + escapeHtml(ts.label) + "</div>" +
           '<div style="font-weight:700;font-size:16px;color:' + levelColor + ';margin-bottom:8px;">' + levelLabel + "</div>" +
           '<div style="color:var(--text-2);font-size:12px;">' + skill.weeksTrained + "/" + skill.windowWeeks + " weeks trained \u00B7 " + skill.prCount + " PR" + (skill.prCount === 1 ? "" : "s") + "</div></div>";
       }).join("") +
@@ -12310,7 +12313,7 @@ async function renderWorkoutsTab(root) {
         '<div class="sort-row"><button class="icon-btn" id="wkCalPrev">\u2039</button><span class="gauge-label mono">' + monthNames[calMonth] + " " + calYear + '</span><button class="icon-btn" id="wkCalNext">\u203A</button></div>' +
         _renderWorkoutCalendarGrid(calYear, calMonth, data.items) +
       "</div>" +
-      '<div class="tab-eyebrow" style="margin-top:8px;">WEEKLY SPLIT</div>' +
+      '<div class="tab-eyebrow" style="margin-top:8px;">Weekly split</div>' +
       '<div class="card">' +
         dayKeys.map(function (dk) {
           var tpls = templatesData.templates || [];
@@ -12814,7 +12817,7 @@ async function renderStoryPage(root) {
     resultsEl.innerHTML = '<div class="card" style="padding:6px;max-height:280px;overflow-y:auto;">' +
       results.map(function (r, i) {
         return '<button data-search-result="' + i + '" style="display:block;width:100%;text-align:left;background:none;border:none;color:var(--text-1);padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px;font-family:inherit;">' +
-          '<span class="mono" style="color:' + accent + ';font-size:11px;text-transform:uppercase;margin-right:6px;">' + r.type + "</span>" + escapeHtml(r.label) +
+          '<span class="mono" style="color:' + accent + ';font-size:11px;margin-right:6px;">' + r.type + "</span>" + escapeHtml(r.label) +
         "</button>";
       }).join("") +
     "</div>";
@@ -13012,7 +13015,7 @@ async function renderStoryPage(root) {
     var goalNum = Number(chaptersData.wordGoal) || 0;
 
     var wordCountHtml = '<div class="card">' +
-      '<div class="gauge-top"><span class="gauge-label mono">WORD COUNT</span><span class="mono" id="storyWordAmount" style="color:' + accent + ';"></span></div>' +
+      '<div class="gauge-top"><span class="gauge-label mono">Word count</span><span class="mono" id="storyWordAmount" style="color:' + accent + ';"></span></div>' +
       '<div id="storyWordBody"></div>' +
     "</div>";
 
@@ -13058,7 +13061,7 @@ async function renderStoryPage(root) {
         var color = normArc ? arcColor(normArc) : "var(--text-3)";
         if (arc) {
           divider = '<div class="row-gap" id="storyArc-' + arc.id + '" style="margin-top:' + (i === 0 ? "0" : "28px") + ';margin-bottom:8px;">' +
-            '<input data-arc-field="name" data-id="' + arc.id + '" value="' + escapeHtml(arc.name) + '" style="flex:1;min-width:0;background:transparent;border:none;color:' + color + ';font-size:12px;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;padding:0;" />' +
+            '<input data-arc-field="name" data-id="' + arc.id + '" value="' + escapeHtml(arc.name) + '" style="flex:1;min-width:0;background:transparent;border:none;color:' + color + ';font-size:12px;letter-spacing:0;font-weight:700;padding:0;" />' +
             '<button class="icon-btn" data-action="delete-arc" data-id="' + arc.id + '" style="color:' + color + ';">✕</button>' +
           "</div>";
         } else {
@@ -13648,7 +13651,7 @@ async function renderStoryPage(root) {
           '<span style="color:var(--text-1);font-size:18px;font-weight:700;">' + escapeHtml(ep.title || "Untitled episode") + "</span>" +
           '<span class="mono" style="color:var(--text-3);font-size:12px;" id="comicUploadStatus"></span>' +
         "</div>" +
-        '<div id="comicDropZone" style="border:2px dashed var(--border-2);border-radius:10px;padding:24px;text-align:center;color:var(--text-2);font-size:13px;cursor:pointer;margin-bottom:16px;">' +
+        '<div id="comicDropZone" style="border:2px dashed var(--border-2);border-radius:6px;padding:24px;text-align:center;color:var(--text-2);font-size:13px;cursor:pointer;margin-bottom:16px;">' +
           "Drop page images here, or click to choose files (multiple allowed — they’ll append in filename order)" +
           '<input type="file" id="comicFileInput" accept="image/*" multiple style="display:none;" />' +
         "</div>" +
@@ -13779,7 +13782,7 @@ async function renderStoryPage(root) {
       return ch ? ch.name : "Unknown";
     }
 
-    var relationshipsHtml = '<div class="tab-eyebrow" style="margin-top:8px;">RELATIONSHIP MAP</div>' +
+    var relationshipsHtml = '<div class="tab-eyebrow" style="margin-top:8px;">Relationship map</div>' +
       '<div class="card">' +
         _relationshipMapSvg(characters, relationships) +
         (relationships.length === 0 ? "" : '<div style="margin-top:12px;">' + relationships.map(function (rel) {
@@ -14282,7 +14285,7 @@ function _bibleCardHtml() {
   var loggedTonight = _bible.days.indexOf(_bibleToday()) >= 0;
   var otPct = BIBLE_OT_TOTAL / BIBLE_TOTAL * 100;
   var st = _bibleStreak();
-  var h = '<div class="gauge-top"><span class="gauge-label mono">NIGHTLY READING</span>' +
+  var h = '<div class="gauge-top"><span class="gauge-label mono">Nightly reading</span>' +
     (loggedTonight ? '<span class="mono" style="color:var(--accent);font-size:12px;">✓ logged tonight</span>' : '') + '</div>';
   if (ni >= 0) {
     h += '<div class="bible-title serif">' + escapeHtml(_bibleName(ni)) + '</div>' +
@@ -14317,7 +14320,7 @@ function _bibleCardHtml() {
 async function renderBibleCard(el) {
   if (!el) return;
   el.className = "card";
-  el.innerHTML = '<div class="gauge-label mono">NIGHTLY READING</div><div style="color:var(--text-3);font-size:13px;margin-top:8px;">Loading…</div>';
+  el.innerHTML = '<div class="gauge-label mono">Nightly reading</div><div style="color:var(--text-3);font-size:13px;margin-top:8px;">Loading…</div>';
   var raw = await loadTabData("bible-tracker-data", _bibleBlank());
   _bible = _bibleNormalize(raw);
   el._bibleRender = function () { el.innerHTML = _bibleCardHtml(); };
@@ -15624,7 +15627,7 @@ async function renderSettingsPage() {
         '<input type="checkbox" id="settingHide_' + pg.id + '" ' + (!isHidden ? 'checked' : '') +
           ' style="opacity:0;width:0;height:0;position:absolute;">' +
         '<span style="position:absolute;inset:0;background:' + (!isHidden ? 'var(--accent)' : 'var(--border-2)') +
-          ';border-radius:999px;transition:.2s;" id="settingHideTrack_' + pg.id + '">' +
+          ';border-radius:8px;transition:.2s;" id="settingHideTrack_' + pg.id + '">' +
           '<span style="position:absolute;top:3px;left:' + (!isHidden ? '21px' : '3px') +
             ';width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s;" id="settingHideThumb_' + pg.id + '"></span>' +
         '</span>' +
@@ -15672,7 +15675,7 @@ async function renderSettingsPage() {
   // check is enough and this tile would just be a visual duplicate of it.
   var currentMatchesPreset = THEMES.some(_themeMatchesSettings);
   var currentSwatchHtml =
-    '<div style="flex:1;min-width:80px;padding:12px 8px;border-radius:10px;border:2px dashed ' + (currentMatchesPreset ? 'var(--border-2)' : 'var(--accent)') + ';background:' + s.bgColor +
+    '<div style="flex:1;min-width:80px;padding:12px 8px;border-radius:6px;border:2px dashed ' + (currentMatchesPreset ? 'var(--border-2)' : 'var(--accent)') + ';background:' + s.bgColor +
       ';display:flex;flex-direction:column;gap:8px;align-items:center;position:relative;">' +
       (!currentMatchesPreset ? '<span style="position:absolute;top:6px;right:6px;color:' + s.accent + ';font-size:13px;line-height:1;">&#10003;</span>' : '') +
       '<div style="display:flex;gap:4px;">' +
@@ -15684,7 +15687,7 @@ async function renderSettingsPage() {
     '</div>';
   var themeSwatches = currentSwatchHtml + THEMES.map(function(t) {
     var active = _themeMatchesSettings(t);
-    return '<button data-theme="' + t.id + '" style="flex:1;min-width:80px;padding:12px 8px;border-radius:10px;border:2px solid ' + (active ? 'var(--accent)' : 'var(--border-2)') + ';background:' + t.bgColor +
+    return '<button data-theme="' + t.id + '" style="flex:1;min-width:80px;padding:12px 8px;border-radius:6px;border:2px solid ' + (active ? 'var(--accent)' : 'var(--border-2)') + ';background:' + t.bgColor +
       ';cursor:pointer;transition:border-color .15s;display:flex;flex-direction:column;gap:8px;align-items:center;position:relative;">' +
       (active ? '<span style="position:absolute;top:6px;right:6px;color:' + t.accent + ';font-size:13px;line-height:1;">&#10003;</span>' : '') +
       '<div style="display:flex;gap:4px;">' +
@@ -15707,12 +15710,12 @@ async function renderSettingsPage() {
     '<div class="port-section-label">Appearance</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:12px;">THEMES</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:12px;">Themes</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;" id="settingThemes">' + themeSwatches + '</div>' +
     '</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:16px;">COLORS</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:16px;">Colors</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;">' +
         _colorRow('settingAccent',  'Accent',           s.accent)                                      +
         _colorRow('settingBg',      'Background',        s.bgColor)                                     +
@@ -15729,7 +15732,7 @@ async function renderSettingsPage() {
     '</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:12px;">CARD STYLE</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:12px;">Card style</div>' +
       '<div style="display:flex;gap:10px;">' +
         _cardStyleBtn('rounded', 'Rounded', '▣') +
         _cardStyleBtn('flat',    'Flat',    '□') +
@@ -15738,7 +15741,7 @@ async function renderSettingsPage() {
     '</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:12px;">CONTENT ZOOM</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:12px;">Content zoom</div>' +
       '<div style="display:flex;align-items:center;gap:12px;">' +
         '<span style="color:var(--text-2);font-size:11px;line-height:1;">A</span>' +
         '<input type="range" id="settingZoom" min="0.8" max="1.3" step="0.05" value="' + s.contentZoom + '" style="flex:1;accent-color:var(--accent);" />' +
@@ -15749,7 +15752,7 @@ async function renderSettingsPage() {
 
     '<div class="card" style="margin-bottom:16px;">' +
       '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;">' +
-        '<span><span class="gauge-label mono" style="display:block;margin-bottom:4px;">ENTRY SCREEN</span>' +
+        '<span><span class="gauge-label mono" style="display:block;margin-bottom:4px;">Entry screen</span>' +
           '<span style="color:var(--text-2);font-size:13px;">Show the pulsing circle each time the dashboard opens &#8212; tap it to enter.</span></span>' +
         '<input type="checkbox" id="settingEntryGate"' + (s.entryGate !== false ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;" />' +
       '</label>' +
@@ -15759,7 +15762,7 @@ async function renderSettingsPage() {
     '<div class="port-section-label">Personal Branding</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:16px;">IDENTITY</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:16px;">Identity</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;margin-bottom:16px;">' +
         _labelRow('settingUserName',    'Your name',    s.userName    || 'Don')   +
         _labelRow('settingPartnerName', 'Partner name', s.partnerName || 'Wife')  +
@@ -15778,7 +15781,7 @@ async function renderSettingsPage() {
     '</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:4px;">CUSTOM GREETING</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:4px;">Custom greeting</div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-bottom:10px;">One greeting per line. A random line is shown each visit. Leave blank for the default time-based greeting.</div>' +
       '<textarea id="settingGreetingLines" rows="4" placeholder="Hey,\nWelcome back,\nHello," ' +
         'style="width:100%;background:var(--bg);color:var(--text-1);border:1px solid var(--border-2);border-radius:6px;padding:8px 10px;font-size:13px;font-family:inherit;box-sizing:border-box;resize:vertical;">' +
@@ -15789,7 +15792,7 @@ async function renderSettingsPage() {
     '<div class="port-section-label">Page Labels</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:4px;">SECTION EYEBROWS</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:4px;">Section eyebrows</div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-bottom:16px;">The small label shown at the top of each section.</div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;">' +
         _labelRow('settingLabelTravel',   'Travel tab',    (s.pageLabels && s.pageLabels.travel)   || 'TRAVEL TRACKER') +
@@ -15803,7 +15806,7 @@ async function renderSettingsPage() {
     '<div class="port-section-label">Workouts</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:4px;">EXERCISE LIST</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:4px;">Exercise list</div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-bottom:10px;">Built-in suggestions (muted, tagged "Built-in") can’t be edited or removed. Custom ones — yours — can be renamed or deleted; the ×N shows how many logged lifts currently use that name. Renaming updates every logged lift and template that uses it (a real find-and-replace); deleting only affects future autocomplete, never anything already logged.</div>' +
       '<div id="settingsExerciseRenameNotice" style="color:var(--positive);font-size:12px;margin-bottom:8px;"></div>' +
       '<input class="form-input" id="settingsExerciseFilter" placeholder="Filter exercises…" style="margin-bottom:10px;" />' +
@@ -15818,7 +15821,7 @@ async function renderSettingsPage() {
     '<div class="port-section-label">Notifications</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:4px;">BILL REMINDERS</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:4px;">Bill reminders</div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-bottom:12px;">A push notification on this device when an unpaid Budget bill is coming due. Runs once a day.</div>' +
       '<div id="settingsNotifStatus" style="color:var(--text-2);font-size:13px;margin-bottom:12px;">Checking this device…</div>' +
       '<div class="row-gap" style="margin-bottom:14px;">' +
@@ -15838,7 +15841,7 @@ async function renderSettingsPage() {
     '<div class="port-section-label">Navigation</div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:8px;">DEFAULT LANDING PAGE</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:8px;">Default landing page</div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-bottom:12px;">Which page opens first when you log in.</div>' +
       '<select id="settingDefaultPage" style="width:100%;background:var(--bg);color:var(--text-1);border:1px solid var(--border-2);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;">' +
         pageOptions.map(function(pg) { return '<option value="' + pg.id + '"' + ((s.defaultPage || '') === pg.id ? ' selected' : '') + '>' + escapeHtml(pg.label) + '</option>'; }).join('') +
@@ -15848,7 +15851,7 @@ async function renderSettingsPage() {
     '<div class="card" style="margin-bottom:16px;" id="settingPageOrder"></div>' +
 
     '<div class="card" style="margin-bottom:16px;">' +
-      '<div class="gauge-label mono" style="margin-bottom:4px;">SHOW / HIDE SIDEBAR ITEMS</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:4px;">Show / hide sidebar items</div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-bottom:4px;">Toggle pages on and off. Dashboard and Settings are always visible.</div>' +
       hiddenPagesToggles +
     '</div>' +
@@ -16224,7 +16227,7 @@ function _labelRow(id, label, value) {
   return '<div>' +
     '<div style="color:var(--text-2);font-size:12px;margin-bottom:8px;">' + label + '</div>' +
     '<input type="text" id="' + id + '" value="' + escapeHtml(value) + '" maxlength="60" ' +
-      'style="width:100%;background:var(--bg);color:var(--text-1);border:1px solid var(--border-2);border-radius:6px;padding:6px 8px;font-size:13px;box-sizing:border-box;text-transform:uppercase;letter-spacing:0.06em;" />' +
+      'style="width:100%;background:var(--bg);color:var(--text-1);border:1px solid var(--border-2);border-radius:6px;padding:6px 8px;font-size:13px;box-sizing:border-box;letter-spacing:0;" />' +
   '</div>';
 }
 
@@ -16269,7 +16272,7 @@ function _eduRegBadge(course, groupId) {
   if (!course.semester || (course.status || 'not-started') !== 'not-started') return '';
   var on = !!course.registered, col = on ? 'var(--positive)' : 'var(--warning)';
   return '<button data-action="toggle-registered" data-group="' + groupId + '" data-course="' + course.id + '" title="' + (on ? 'Registered. Tap to undo' : 'Tap when you have registered') + '" ' +
-    'style="border:1px solid ' + col + ';background:' + col + (on ? '22' : '00') + ';color:' + col + ';border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;font-family:inherit;">' +
+    'style="border:1px solid ' + col + ';background:' + col + (on ? '22' : '00') + ';color:' + col + ';border-radius:8px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;font-family:inherit;">' +
     (on ? '&#10003; Registered' : 'Not registered') + '</button>';
 }
 // Semester number for "now" in the same scale as _parseSemester (Spring Jan-May, Summer Jun-Jul, Fall Aug-Dec).
@@ -16361,7 +16364,7 @@ function _eduDonutChart(segments, total) {
     shape +
     '<circle cx="100" cy="100" r="' + ri + '" fill="var(--bg-card)"/>' +
     '<text x="100" y="93"  text-anchor="middle" style="fill:var(--text-1)" font-size="26" font-weight="800" font-family="inherit">' + pct + '%</text>' +
-    '<text x="100" y="113" text-anchor="middle" style="fill:var(--text-2)" font-size="11" font-family="inherit">COMPLETE</text>' +
+    '<text x="100" y="113" text-anchor="middle" style="fill:var(--text-2)" font-size="11" font-family="inherit">Complete</text>' +
     '<text x="100" y="129" text-anchor="middle" style="fill:var(--text-3)" font-size="10" font-family="inherit">' + passed + '/' + total + ' credits</text>' +
   '</svg>';
 }
@@ -16373,7 +16376,7 @@ function _bentoTile(label, big, color, sub, pct) {
     '<div class="gauge-top"><span class="gauge-label mono">' + label + '</span>' +
       '<span><span class="bento-value" style="color:' + color + ';">' + big + '</span>' +
       (sub ? '<span class="bento-sub">' + sub + '</span>' : '') + '</span></div>' +
-    (pct == null ? '' : '<div class="gauge-track"><div class="gauge-fill" style="width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + color + ';box-shadow:0 0 14px ' + color + '55;"></div></div>') +
+    (pct == null ? '' : '<div class="gauge-track"><div class="gauge-fill" style="width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + color + ';"></div></div>') +
   '</div>';
 }
 
@@ -16438,7 +16441,7 @@ async function renderEducationPage() {
   var groupsHtml = data.groups.map(function(group) {
     var isEditingGroupName = _eduEditGroupId === group.id;
     var groupLabel = isEditingGroupName
-      ? '<input type="text" id="eduGroupNameInput" value="' + escapeHtml(group.name) + '" style="background:var(--bg);color:var(--text-1);border:1px solid color-mix(in srgb, var(--accent) 33%, transparent);border-radius:4px;padding:2px 6px;font-size:11px;text-transform:uppercase;letter-spacing:0.14em;font-weight:700;width:150px;" />' +
+      ? '<input type="text" id="eduGroupNameInput" value="' + escapeHtml(group.name) + '" style="background:var(--bg);color:var(--text-1);border:1px solid color-mix(in srgb, var(--accent) 33%, transparent);border-radius:4px;padding:2px 6px;font-size:11px;letter-spacing:0;font-weight:700;width:150px;" />' +
         '<button class="icon-btn" data-action="save-group-name" data-group="' + group.id + '" style="color:var(--positive);">✓</button>' +
         '<button class="icon-btn" data-action="cancel-group-edit">✕</button>'
       : '<span>' + escapeHtml(group.name) + '</span>' +
@@ -16467,13 +16470,13 @@ async function renderEducationPage() {
       return '<div class="item-row"><div class="item-display" style="flex-wrap:wrap;gap:6px;">' +
         '<span class="item-bar" style="background:' + st.color + ';"></span>' +
         '<div class="item-main">' +
-          (course.code ? '<div style="color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;">' + escapeHtml(course.code) + '</div>' : '') +
+          (course.code ? '<div style="color:var(--text-3);font-size:11px;letter-spacing:0;">' + escapeHtml(course.code) + '</div>' : '') +
           '<div class="item-name">' + escapeHtml(course.name || 'Unnamed course') + '</div>' +
           '<div class="item-sub">' + (course.credits || 0) + ' credit' + ((Number(course.credits) || 0) !== 1 ? 's' : '') + (course.grade ? ' · ' + escapeHtml(course.grade) : '') + (course.semester ? ' · ' + escapeHtml(course.semester) : '') + '</div>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
           _eduRegBadge(course, group.id) +
-          '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
+          '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:8px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
           '<button class="icon-btn" data-action="edit-course" data-group="' + group.id + '" data-course="' + course.id + '">✎</button>' +
           '<button class="icon-btn" data-action="delete-course" data-group="' + group.id + '" data-course="' + course.id + '">✕</button>' +
         '</div>' +
@@ -16482,7 +16485,7 @@ async function renderEducationPage() {
 
     var addFormHtml = (_eduAddCourseGroupId === group.id)
       ? '<div class="card" style="margin-top:10px;margin-bottom:4px;">' +
-          '<div class="gauge-label mono" style="margin-bottom:12px;">ADD COURSE</div>' +
+          '<div class="gauge-label mono" style="margin-bottom:12px;">Add course</div>' +
           '<div class="edit-line" style="margin-bottom:8px;">' +
             '<input class="edit-input" style="width:110px;" id="eduNewCode" placeholder="Code (optional)" />' +
             '<input class="edit-input grow" id="eduNewName" placeholder="Course name *" />' +
@@ -16537,7 +16540,7 @@ async function renderEducationPage() {
   var regTodo = upcomingSems.map(function(k) { return { sem: k, n: semMap[k].filter(function(it) { return _eduNeedsRegistration(it.course); }).length }; }).filter(function(x) { return x.n > 0; });
   var upcomingTotal = upcomingSems.reduce(function(s, k) { return s + semMap[k].filter(function(it) { return (it.course.status || 'not-started') === 'not-started'; }).length; }, 0);
   var regBannerHtml = regTodo.length
-    ? '<div class="card" style="border-color:var(--warning);"><div class="gauge-label mono" style="margin-bottom:8px;color:var(--warning);">REGISTER FOR CLASSES</div>' +
+    ? '<div class="card" style="border-color:var(--warning);"><div class="gauge-label mono" style="margin-bottom:8px;color:var(--warning);">Register for classes</div>' +
         regTodo.map(function(x) { return '<div style="color:var(--text-1);font-size:14px;margin-bottom:4px;"><strong>' + escapeHtml(x.sem) + '</strong> <span style="color:var(--text-2);">&middot; ' + x.n + (x.n === 1 ? ' class' : ' classes') + ' not registered yet</span></div>'; }).join('') +
         '<div style="color:var(--text-3);font-size:12px;margin-top:6px;">Tap &ldquo;Not registered&rdquo; on a class once you&rsquo;ve signed up for it.</div></div>'
     : upcomingTotal > 0
@@ -16575,13 +16578,13 @@ async function renderEducationPage() {
           return '<div class="item-row"><div class="item-display" style="flex-wrap:wrap;gap:6px;">' +
             '<span class="item-bar" style="background:' + st.color + ';"></span>' +
             '<div class="item-main">' +
-              (course.code ? '<div style="color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;">' + escapeHtml(course.code) + '</div>' : '') +
+              (course.code ? '<div style="color:var(--text-3);font-size:11px;letter-spacing:0;">' + escapeHtml(course.code) + '</div>' : '') +
               '<div class="item-name">' + escapeHtml(course.name || 'Unnamed course') + '</div>' +
               '<div class="item-sub">' + (course.credits || 0) + ' cr' + (course.grade ? ' · ' + escapeHtml(course.grade) : '') + ' · <span style="opacity:.7;">' + escapeHtml(item.groupName) + '</span></div>' +
             '</div>' +
             '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
               _eduRegBadge(course, item.groupId) +
-              '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
+              '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:8px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
               '<button class="icon-btn" data-action="edit-course" data-group="' + item.groupId + '" data-course="' + course.id + '">✎</button>' +
               '<button class="icon-btn" data-action="delete-course" data-group="' + item.groupId + '" data-course="' + course.id + '">✕</button>' +
             '</div>' +
@@ -16616,7 +16619,7 @@ async function renderEducationPage() {
         '<div style="flex-shrink:0;">' + _eduDonutChart(chartSegs, totalCr) + '</div>' +
         '<div style="flex:1;min-width:160px;">' +
           '<div style="margin-bottom:20px;">' +
-            '<div class="gauge-label mono" style="margin-bottom:6px;">PROGRESS</div>' +
+            '<div class="gauge-label mono" style="margin-bottom:6px;">Progress</div>' +
             '<div style="font-size:32px;font-weight:800;color:var(--text-1);line-height:1;">' + passedCr +
               ' <span style="color:var(--text-3);font-size:16px;font-weight:400;">/ ' + totalCr + ' credits</span>' +
             '</div>' +
@@ -16630,11 +16633,11 @@ async function renderEducationPage() {
     '</div>' +
 
     _bentoTile('GPA', gpa !== null ? gpa : '&mdash;', '#3DBFC4', gpa !== null ? 'out of 4.00' : 'no graded courses yet', gpa !== null ? (gpa / 4) * 100 : null) +
-    _bentoTile('CREDITS LEFT', Math.max(0, totalCr - passedCr), 'var(--positive)', inProgCr > 0 ? inProgCr + ' in progress now' : 'to finish the degree', totalCr ? (passedCr / totalCr) * 100 : null) +
+    _bentoTile('Credits left', Math.max(0, totalCr - passedCr), 'var(--positive)', inProgCr > 0 ? inProgCr + ' in progress now' : 'to finish the degree', totalCr ? (passedCr / totalCr) * 100 : null) +
 
     '<div class="card" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">' +
       '<div style="flex:1;min-width:180px;">' +
-        '<div class="gauge-label mono" style="margin-bottom:6px;">GRADUATION DATE</div>' +
+        '<div class="gauge-label mono" style="margin-bottom:6px;">Graduation date</div>' +
         (gradDays !== null
           ? '<div style="font-size:28px;font-weight:800;color:var(--text-1);line-height:1;">' + Math.max(0, gradDays) +
               ' <span style="color:var(--text-3);font-size:14px;font-weight:400;">' + (gradDays > 0 ? 'days to go' : 'days ago') + '</span>' +
@@ -16643,7 +16646,7 @@ async function renderEducationPage() {
           : '<div style="color:var(--text-3);font-size:13px;">Set a graduation date to see the countdown.</div>') +
       '</div>' +
       '<div>' +
-        '<label style="color:var(--text-2);font-size:11px;display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em;">Target date</label>' +
+        '<label style="color:var(--text-2);font-size:11px;display:block;margin-bottom:4px;letter-spacing:0;">Target date</label>' +
         '<input type="date" id="eduGradDate" value="' + escapeHtml(data.gradDate || '') + '" ' +
           'style="background:var(--bg);color:var(--text-1);border:1px solid var(--border-2);border-radius:6px;padding:6px 8px;font-size:13px;font-family:inherit;" />' +
       '</div>' +
@@ -16902,13 +16905,13 @@ async function renderCertPage() {
         return '<div class="item-row"><div class="item-display" style="flex-wrap:wrap;gap:6px;">' +
           '<span class="item-bar" style="background:' + st.color + ';"></span>' +
           '<div class="item-main">' +
-            (cert.provider ? '<div style="color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;">' + escapeHtml(cert.provider) + '</div>' : '') +
+            (cert.provider ? '<div style="color:var(--text-3);font-size:11px;letter-spacing:0;">' + escapeHtml(cert.provider) + '</div>' : '') +
             '<div class="item-name">' + escapeHtml(cert.name || 'Unnamed certification') + '</div>' +
             (meta.length ? '<div class="item-sub">' + meta.join(' · ') + '</div>' : '') +
             (cert.notes ? '<div style="color:var(--text-3);font-size:12px;font-style:italic;margin-top:2px;">' + escapeHtml(cert.notes) + '</div>' : '') +
           '</div>' +
           '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
-            '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
+            '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:8px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
             '<button class="icon-btn" data-action="cert-edit" data-cert="' + cert.id + '">✎</button>' +
             '<button class="icon-btn" data-action="cert-delete" data-cert="' + cert.id + '">✕</button>' +
           '</div>' +
@@ -16917,7 +16920,7 @@ async function renderCertPage() {
 
   var addFormHtml = _certAddMode
     ? '<div class="card" style="margin-top:8px;margin-bottom:12px;">' +
-        '<div class="gauge-label mono" style="margin-bottom:12px;">ADD CERTIFICATION</div>' +
+        '<div class="gauge-label mono" style="margin-bottom:12px;">Add certification</div>' +
         '<div class="edit-line" style="margin-bottom:8px;">' +
           '<input class="edit-input grow" id="certNewName" placeholder="Certification name *" />' +
           '<input class="edit-input" style="width:130px;" id="certNewProvider" placeholder="Provider (e.g. CompTIA)" />' +
@@ -17223,9 +17226,9 @@ async function renderJobsPage() {
 
   var summaryHtml = JOB_STAGES.map(function(s) {
     var active = _jobStageFilter === s.id;
-    return '<button data-action="job-filter" data-stage="' + s.id + '" style="flex:1;min-width:80px;padding:14px 8px;border-radius:10px;cursor:pointer;font-family:inherit;border:2px solid ' + (active ? s.color : 'var(--border-2)') + ';background:' + (active ? s.color + '22' : 'var(--bg-card)') + ';transition:.15s;">' +
+    return '<button data-action="job-filter" data-stage="' + s.id + '" style="flex:1;min-width:80px;padding:14px 8px;border-radius:6px;cursor:pointer;font-family:inherit;border:2px solid ' + (active ? s.color : 'var(--border-2)') + ';background:' + (active ? s.color + '22' : 'var(--bg-card)') + ';transition:.15s;">' +
       '<div style="font-size:26px;font-weight:800;color:' + s.color + ';">' + counts[s.id] + '</div>' +
-      '<div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-2);margin-top:4px;">' + s.label + '</div>' +
+      '<div style="font-size:11px;letter-spacing:0;color:var(--text-2);margin-top:4px;">' + s.label + '</div>' +
     '</button>';
   }).join('');
 
@@ -17260,12 +17263,12 @@ async function renderJobsPage() {
     return '<div class="card bento-half bento-stat">' +
       '<div class="gauge-top"><span class="gauge-label mono">' + label + '</span>' +
         '<span><span class="bento-value" style="color:' + color + ';">' + big + '</span><span class="bento-sub">' + sub + '</span></span></div>' +
-      '<div class="gauge-track"><div class="gauge-fill" style="width:' + pct + '%;background:' + color + ';box-shadow:0 0 14px ' + color + '55;"></div></div>' +
+      '<div class="gauge-track"><div class="gauge-fill" style="width:' + pct + '%;background:' + color + ';"></div></div>' +
     '</div>';
   };
   var paceHtml =
-    paceTile('APPLIED THIS WEEK', weekCount, weekColor, 'goal ' + JOB_WEEKLY_GOAL_MIN + '–' + JOB_WEEKLY_GOAL_MAX + ' per week', weekPct) +
-    paceTile('APPLIED TODAY', todayCount, todayColor, 'daily minimum ' + JOB_DAILY_MIN, todayPct);
+    paceTile('Applied this week', weekCount, weekColor, 'goal ' + JOB_WEEKLY_GOAL_MIN + '–' + JOB_WEEKLY_GOAL_MAX + ' per week', weekPct) +
+    paceTile('Applied today', todayCount, todayColor, 'daily minimum ' + JOB_DAILY_MIN, todayPct);
 
   var filtered = _jobStageFilter === 'all' ? jobs : jobs.filter(function(j) { return (j.stage || 'saved') === _jobStageFilter; });
   // Sort: newest applied date first, then by creation order
@@ -17314,7 +17317,7 @@ async function renderJobsPage() {
             (job.watchOuts ? '<div style="color:var(--warning);font-size:12px;margin-top:2px;">⚠ ' + escapeHtml(job.watchOuts) + '</div>' : '') +
           '</div>' +
           '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;">' +
-            '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
+            '<span style="background:' + st.color + '22;color:' + st.color + ';border-radius:8px;padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;">' + st.label + '</span>' +
             '<div style="display:flex;gap:4px;">' +
               (job.link ? '<a href="' + escapeHtml(job.link) + '" target="_blank" rel="noopener" class="icon-btn" title="Open posting" style="color:var(--info);text-decoration:none;">&#128279;</a>' : '') +
               (_jobNextStage(job) ? '<button class="icon-btn" data-action="job-advance" data-job="' + job.id + '" data-next-label="' + _jobNextStage(job).label + '" title="Move to ' + _jobNextStage(job).label + '">&#8594;</button>' : '') +
@@ -17327,7 +17330,7 @@ async function renderJobsPage() {
 
   var addFormHtml = _jobAddMode
     ? '<div class="card" style="margin-top:8px;margin-bottom:12px;">' +
-        '<div class="gauge-label mono" style="margin-bottom:12px;">ADD JOB</div>' +
+        '<div class="gauge-label mono" style="margin-bottom:12px;">Add job</div>' +
         '<div class="edit-line" style="margin-bottom:8px;">' +
           '<input class="edit-input grow" id="jobNewCompany" placeholder="Company *" />' +
           '<input class="edit-input grow" id="jobNewRole" placeholder="Role / Title *" />' +
@@ -17382,7 +17385,7 @@ async function renderJobsPage() {
 
   var quickHtml =
     '<div class="card" id="jobQuick">' +
-      '<div class="gauge-top"><span class="gauge-label mono">QUICK ADD</span></div>' +
+      '<div class="gauge-top"><span class="gauge-label mono">Quick add</span></div>' +
       '<div style="color:var(--text-2);font-size:12px;margin-bottom:10px;">Looking at a job? Copy its link (or the whole posting) and paste it here. The company, role, location and pay get filled in for you.</div>' +
       '<textarea class="form-input" id="jobQuickInput" rows="2" placeholder="Paste a job link or the posting text" style="width:100%;resize:vertical;">' + escapeHtml(_jobQuickText) + '</textarea>' +
       '<div class="row-gap" style="margin-top:8px;">' +
@@ -17785,7 +17788,7 @@ function _projEditorHtml() {
   }).join('');
 
   return '<div class="card" id="projEditor" style="border-color:var(--accent);">' +
-    '<div class="gauge-label mono" style="margin-bottom:12px;">' + (isNew ? 'NEW PROJECT' : 'EDIT PROJECT') + '</div>' +
+    '<div class="gauge-label mono" style="margin-bottom:12px;">' + (isNew ? 'New project' : 'Edit project') + '</div>' +
     '<input class="form-input" id="projTitle" placeholder="Project name *" value="' + escapeHtml(p.title) + '" style="margin-bottom:8px;" />' +
     '<textarea class="form-input" id="projDesc" rows="3" placeholder="Goal and scope: what does done look like?" style="margin-bottom:10px;resize:vertical;font-family:inherit;">' + escapeHtml(p.description) + '</textarea>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
@@ -20133,7 +20136,7 @@ async function fetchChessLiveData() {
 
 function _chessStatBlock(label, value) {
   return '<div>' +
-    '<div style="color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">' + label + '</div>' +
+    '<div style="color:var(--text-3);font-size:11px;letter-spacing:0;margin-bottom:4px;">' + label + '</div>' +
     '<div class="mono" style="color:var(--text-1);font-size:18px;font-weight:700;">' + value + '</div>' +
   '</div>';
 }
@@ -20220,7 +20223,7 @@ async function renderChessPage(forceRefresh) {
 
     (tier ? (
       '<div class="card">' +
-        '<div class="gauge-label mono" style="margin-bottom:8px;">WHAT THIS MEANS</div>' +
+        '<div class="gauge-label mono" style="margin-bottom:8px;">What this means</div>' +
         '<div style="color:var(--text-1);font-size:16px;font-weight:700;margin-bottom:6px;">' + tier.label + ' (' + primary.label + ')</div>' +
         '<div style="color:var(--text-2);font-size:14px;line-height:1.7;">' + tier.blurb +
           (bestRating > currentRating ? ' Your best-ever rating was <strong style="color:var(--text-1);">' + bestRating + '</strong> — getting back above that is a good near-term marker.' : '') +
@@ -20230,7 +20233,7 @@ async function renderChessPage(forceRefresh) {
     ) : '') +
 
     '<div class="card">' +
-      '<div class="gauge-label mono" style="margin-bottom:12px;">PROFILE</div>' +
+      '<div class="gauge-label mono" style="margin-bottom:12px;">Profile</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;">' +
         _chessStatBlock('Games played', totalGames) +
         _chessStatBlock('Record', totalRecord.win + 'W – ' + totalRecord.loss + 'L – ' + totalRecord.draw + 'D') +
@@ -20331,7 +20334,7 @@ function renderGuidePage() {
     card(
       '<div style="color:var(--text-2);font-size:14px;line-height:1.7;margin-bottom:12px;">All data lives in a single Supabase table: <strong style="color:var(--text-1);">dashboard_data</strong>. Each section of the app is one row identified by a <code>tab_key</code> string. The actual content is a JSON object in the <code>data</code> column (JSONB).</div>' +
       pre('dashboard_data\n  user_id     uuid   — ties data to the signed-in user\n  tab_key     text   — identifies which section this row is for\n  data        jsonb  — the section\'s content as a JSON object\n  updated_at  timestamptz') +
-      '<div style="color:var(--text-2);font-size:13px;margin:12px 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">Tab keys used</div>' +
+      '<div style="color:var(--text-2);font-size:13px;margin:12px 0 8px;font-weight:700;letter-spacing:0;">Tab keys used</div>' +
       tbl([
         ['dashboard-travel-data',   'All trips: array of trip objects with items (flights, stay, activities…)'],
         ['dashboard-budget-data',   'Monthly expenses, savings goal, pay period config'],
@@ -20357,7 +20360,7 @@ function renderGuidePage() {
     sec('Page Architecture') +
     card(
       '<div style="color:var(--text-2);font-size:14px;line-height:1.7;margin-bottom:10px;">Every page is a <code>&lt;div class="page" id="page-{name}"&gt;</code>. Only the active page has the <code>active</code> class — all others are hidden via CSS.</div>' +
-      '<div style="color:var(--text-2);font-size:13px;margin:10px 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">How navigation works</div>' +
+      '<div style="color:var(--text-2);font-size:13px;margin:10px 0 6px;font-weight:700;letter-spacing:0;">How navigation works</div>' +
       '<div style="color:var(--text-2);font-size:14px;line-height:1.7;">Sidebar buttons have <code>data-page="name"</code>. Clicking calls <code>switchPage("name")</code>, which: (1) toggles the <code>active</code> class on <code>#page-{name}</code>, (2) marks the sidebar button active, (3) runs the page\'s render function.</div>'
     ) +
 
@@ -20405,7 +20408,7 @@ function renderGuidePage() {
     card(
       '<div style="color:var(--text-2);font-size:14px;line-height:1.7;margin-bottom:12px;">Uses Google\'s <strong style="color:var(--text-1);">OAuth 2.0 authorization code flow</strong> (Google Identity Services\' <code>initCodeClient</code>, popup mode) instead of the old implicit grant, because only the code flow issues a <strong style="color:var(--text-1);">refresh token</strong>. Exchanging the code for tokens requires the Google client secret, which can\'t live in browser JS — that exchange happens in a small Supabase Edge Function instead.</div>' +
       pre('Browser                          Edge Function (google-oauth)         Google\n  |--- auth code --------------------->|                                   |\n  |                                     |--- code + client_secret -------->|\n  |                                     |<-- access_token + refresh_token --|\n  |<-- access_token ---------------------|  (refresh_token stored server-side)') +
-      '<div style="color:var(--text-2);font-size:13px;margin:12px 0 4px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;">Where things live</div>' +
+      '<div style="color:var(--text-2);font-size:13px;margin:12px 0 4px;font-weight:700;letter-spacing:0;">Where things live</div>' +
       tbl([
         ['supabase/functions/google-oauth', 'Edge Function: exchanges/refreshes tokens with Google, using the GOOGLE_CLIENT_SECRET function secret. Verifies the caller via their Supabase session JWT before touching any tokens.'],
         ['google_oauth_tokens table',       'Stores each user\'s refresh token. RLS is enabled with zero policies, so only the Edge Function\'s service-role key can read/write it — the browser never sees the refresh token.'],
@@ -20730,7 +20733,7 @@ function renderGcalCard() {
 
   cardEl.innerHTML = '<div class="card" style="padding:18px 20px;">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;' + (connected ? "margin-bottom:16px;" : "") + '">' +
-      '<span class="gauge-label mono" style="letter-spacing:.12em;">UPCOMING EVENTS</span>' +
+      '<span class="gauge-label mono" style="letter-spacing:.12em;">Upcoming events</span>' +
       (connected
         ? '<div style="display:flex;gap:8px;">' +
             '<button id="gcalRefreshBtn" onclick="refreshGcalData()" style="background:none;border:1px solid var(--border-2);color:var(--text-2);border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;">&#8635; Refresh</button>' +
@@ -20807,14 +20810,14 @@ function openGcalEventForm(eventId, calendarId) {
       '<input class="form-input" id="gcalEvTitle" placeholder="Event title" value="' + escapeHtml(ev ? (ev.summary || "") : "") + '" style="margin-bottom:8px;" />' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
         '<div style="flex:1;min-width:130px;">' +
-          '<div style="color:var(--text-2);font-size:10px;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em;">Start</div>' +
+          '<div style="color:var(--text-2);font-size:10px;margin-bottom:3px;letter-spacing:0;">Start</div>' +
           '<div style="display:flex;gap:6px;">' +
             '<input class="form-input" type="date" id="gcalEvStartDate" value="' + startDateVal + '" style="flex:1;min-width:110px;" />' +
             '<input class="form-input" type="time" id="gcalEvStartTime" value="' + startTimeVal + '" style="flex:1;min-width:90px;" ' + (isAllDay ? "disabled" : "") + ' />' +
           '</div>' +
         '</div>' +
         '<div style="flex:1;min-width:130px;">' +
-          '<div style="color:var(--text-2);font-size:10px;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em;">End</div>' +
+          '<div style="color:var(--text-2);font-size:10px;margin-bottom:3px;letter-spacing:0;">End</div>' +
           '<div style="display:flex;gap:6px;">' +
             '<input class="form-input" type="date" id="gcalEvEndDate" value="' + endDateVal + '" style="flex:1;min-width:110px;" />' +
             '<input class="form-input" type="time" id="gcalEvEndTime" value="' + endTimeVal + '" style="flex:1;min-width:90px;" ' + (isAllDay ? "disabled" : "") + ' />' +
