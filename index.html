@@ -1688,13 +1688,54 @@
   .small-btn { min-height: 30px; }
   .form-input { min-height: 36px; }
   @media (max-width: 700px) { .small-btn { min-height: 34px; } .form-input { min-height: 40px; } }
-  input[type="number"].form-input { text-align: right; }
+  input[type="number"].form-input:not(:placeholder-shown) { text-align: right; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   /* Section titles (were spaced-out capitals) */
   .tab-eyebrow:not(.page-hero *), .gauge-label, .ov-label, .footer-label, .plan-month, .plan-tl, .bill-group-t, .wkl-mlabel { font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
   .ps-lab { font-size: 12px; font-weight: 500; }
   .ps-col { background: var(--surface); }
   .ps-col .mono { text-align: right; }
+
+  /* ---- Redesign phase 5: page layouts ---- */
+  .tab-eyebrow:has(+ h2), .tab-eyebrow:has(+ header h2) { display: none; }
+  .ov-today { padding: 0; overflow: hidden; }
+  .ov-today-h { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--text-1); padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .ov-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 8px 16px; background: none; border: none; border-bottom: 1px solid var(--border); font: inherit; text-align: left; color: var(--text-1); cursor: pointer; }
+  .ov-row:last-child { border-bottom: none; }
+  .ov-row:hover { background: var(--surface-2); }
+  .ov-row-t { display: flex; flex-direction: column; min-width: 0; }
+  .ov-row-t b { font-size: 14px; font-weight: 600; }
+  .ov-row-t span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+  .ov-row-v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ov-layout { display: flex; flex-direction: column; }
+  .ov-col { display: contents; }
+  #ovToday { order: 1; } #rtBible { order: 2; } #overviewTiles { order: 3; } #gcalCard { order: 4; } #routinesRoot { order: 5; }
+
+  @media (min-width: 1100px) {
+    .page-inner { max-width: 1000px; }
+    #page-dashboard .page-inner, #page-budget .page-inner, #page-workouts .page-inner { max-width: 1200px; }
+    .ov-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: start; }
+    .ov-col { display: block; min-width: 0; }
+    .bento-body { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .bento-body > .bento-half { grid-column: span 2; }
+    #page-budget .bento-body > .bento-half.bento-stat { grid-column: span 1; }
+  }
+
+  /* iPad: the sidebar narrows to icons so the page gets the width. */
+  @media (min-width: 701px) and (max-width: 1099px) {
+    .sidebar { width: 72px; }
+    .main-content { margin-left: 72px; }
+    .sidebar-logo { padding: 16px 4px 12px; text-align: center; }
+    #sidebarTitle { font-size: 11px !important; line-height: 14px; }
+    .sidebar-section-label { font-size: 10px; padding: 8px 2px 2px; text-align: center; }
+    .sidebar-section-label .collapse-chevron { display: none; }
+    .sidebar-section-label.collapse-header { padding-right: 2px; justify-content: center; }
+    .sidebar-item { font-size: 0; gap: 0; justify-content: center; min-height: 44px; padding: 8px; }
+    .sidebar-footer { padding: 10px 4px; align-items: center; text-align: center; }
+    .sidebar-footer button { font-size: 10px; text-align: center; }
+    #syncStatusText { display: none; }
+    #changePasswordForm { position: fixed; left: 80px; bottom: 12px; width: 260px; padding: 12px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow-float); }
+  }
 </style>
 <script>
   // Apply the last-used theme before first paint (mirrored by applySettings),
@@ -1913,27 +1954,26 @@
     <div class="page active" id="page-dashboard">
       <div class="page-inner">
 
-        <!-- Overview header tile: title + greeting, then the live clock -->
+        <!-- Page header: title, today's date and greeting -->
         <div class="page-hero">
-          <div class="tab-eyebrow">Dashboard</div>
-          <header><h2 class="serif" style="color:var(--text-1);font-size:30px;margin:0 0 4px;">Overview</h2>
-            <div style="color:var(--text-2);font-size:14px;"><span id="heroEyebrow">Hi there,</span> <strong id="heroName" style="color:var(--text-1);font-weight:700;"></strong></div></header>
-          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-2);">
-            <div class="gauge-label mono" style="margin-bottom:4px;">Right now</div>
-            <div id="overviewClock" class="mono" style="font-size:28px;font-weight:700;color:var(--text-1);line-height:1;"></div>
-            <div id="overviewDate" class="mono" style="font-size:13px;color:var(--text-2);margin-top:4px;"></div>
-          </div>
+          <header><h2 class="serif" style="color:var(--text-1);margin:0 0 4px;">Overview</h2>
+            <div style="color:var(--text-2);font-size:14px;"><span id="overviewDate"></span><span aria-hidden="true"> &middot; </span><span id="heroEyebrow">Hi there,</span> <strong id="heroName" style="color:var(--text-1);font-weight:600;"></strong></div></header>
         </div>
 
-        <!-- Nightly Bible reading: right under the header (filled by renderBibleCard). -->
-        <div id="rtBible"></div>
-
-        <!-- Bento overview tiles — filled by renderOverviewTiles() from each page's saved data. -->
-        <div class="ov-grid" id="overviewTiles"></div>
-
-        <div id="gcalCard" style="margin-bottom:16px;"></div>
-
-        <div id="routinesRoot"></div>
+        <!-- Phones: one column in the order below. Wide screens: two columns. -->
+        <div class="ov-layout">
+          <div class="ov-col">
+            <!-- What needs attention today — filled by renderOverviewToday(). -->
+            <div id="ovToday"></div>
+            <!-- Bento overview tiles — filled by renderOverviewTiles() from each page's saved data. -->
+            <div class="ov-grid" id="overviewTiles"></div>
+            <div id="routinesRoot"></div>
+          </div>
+          <div class="ov-col">
+            <div id="rtBible"></div>
+            <div id="gcalCard" style="margin-bottom:16px;"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -4913,7 +4953,7 @@ var _sidebarBase = null; // sidebar item order in the HTML, kept so "reset" can 
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll(".sidebar-item[data-page]"), function (b) {
     var meta = PAGE_META[b.getAttribute("data-page")], ico = b.querySelector(".s-icon");
-    if (meta && ico) { ico.setAttribute("aria-hidden", "true"); ico.innerHTML = '<svg viewBox="0 0 24 24">' + meta.icon + "</svg>"; }
+    if (meta && ico) { b.title = meta.name; b.setAttribute("aria-label", meta.name); ico.setAttribute("aria-hidden", "true"); ico.innerHTML = '<svg viewBox="0 0 24 24">' + meta.icon + "</svg>"; }
   });
 })();
 
@@ -6145,7 +6185,7 @@ async function renderLimitsSection(host, accent) {
     var h = "";
 
     // header + month switcher
-    h += '<div class="gauge-top"><span class="gauge-label mono">' + escapeHtml((data.title || "Spending limits").toUpperCase()) + ' &middot; MONTHLY LIMITS</span>' +
+    h += '<div class="gauge-top"><span class="gauge-label mono">' + escapeHtml((data.title || "Spending limits")) + ' &middot; monthly limits</span>' +
       '<button class="link-btn" data-act="toggle-settings" style="color:' + accent + ';">' + (showSettings ? "Close" : "Edit cap") + "</button></div>";
     h += '<div class="row-gap" style="justify-content:space-between;align-items:center;margin:8px 0 12px;">' +
       '<button class="small-btn" data-act="prev" style="background:var(--text-2);" aria-label="Previous month">&#8249;</button>' +
@@ -6165,7 +6205,7 @@ async function renderLimitsSection(host, accent) {
     }
 
     // summary
-    h += '<div class="gauge-top"><span class="gauge-label mono">SPENT</span><span class="mono" style="color:' + (cap > 0 ? barColor(total, cap) : accent) + ';">' + formatCurrency(total) + (cap > 0 ? " of " + formatCurrency(cap) : "") + "</span></div>";
+    h += '<div class="gauge-top"><span class="gauge-label mono">Spent</span><span class="mono" style="color:' + (cap > 0 ? barColor(total, cap) : accent) + ';">' + formatCurrency(total) + (cap > 0 ? " of " + formatCurrency(cap) : "") + "</span></div>";
     if (cap > 0) {
       h += '<div class="gauge-track"><div class="gauge-fill" style="width:' + pct + '%;background:' + barColor(total, cap) + ';"></div></div>' +
         '<div style="color:var(--text-2);font-size:12px;margin-top:8px;">' + (left >= 0 ? formatCurrency(left) + " left this month" : '<span style="color:' + COL_OVER + ';">' + formatCurrency(-left) + " over the cap</span>") +
@@ -6488,7 +6528,7 @@ async function renderSpendTab(root, cfg) {
       "</div>";
     }
     return '<div style="color:var(--text-2);font-size:11px;margin-bottom:10px;">A running log for one 2-week stretch — add each purchase as you make it and we\'ll total them up, so you can always see exactly what you added and when. Reset when the next period starts.</div>' +
-      '<div class="gauge-top"><span class="gauge-label mono">SPENT</span><span class="mono" id="psAmount-' + person + '"></span></div>' +
+      '<div class="gauge-top"><span class="gauge-label mono">Spent</span><span class="mono" id="psAmount-' + person + '"></span></div>' +
       '<div id="psGaugeBody-' + person + '"></div>' +
       '<div class="row-gap" style="margin-top:12px;">' +
         fieldRow("psEntryAmountInput-" + person, "Amount spent") +
@@ -6538,14 +6578,14 @@ async function renderSpendTab(root, cfg) {
     : "") +
     (cfg.showSavingsGoal ?
       '<div class="until-payday-grid">' +
-        collapseCard(USER_DISPLAY_NAME.toUpperCase() + "’S SPENDING THIS PERIOD", "periodSpendColl-me", !data.periodSpendCollapsed.me, periodSpendBodyHtml("me")) +
-        collapseCard(PARTNER_DISPLAY_NAME.toUpperCase() + "’S SPENDING THIS PERIOD", "periodSpendColl-partner", !data.periodSpendCollapsed.partner, periodSpendBodyHtml("partner")) +
+        collapseCard(USER_DISPLAY_NAME + "’s spending this period", "periodSpendColl-me", !data.periodSpendCollapsed.me, periodSpendBodyHtml("me")) +
+        collapseCard(PARTNER_DISPLAY_NAME + "’s spending this period", "periodSpendColl-partner", !data.periodSpendCollapsed.partner, periodSpendBodyHtml("partner")) +
       "</div>"
     : "") +
     (cfg.showSavingsGoal ?
       '<div class="until-payday-grid">' +
-        collapseCard("BEFORE " + USER_DISPLAY_NAME.toUpperCase() + "\u2019S NEXT PAYCHECK", "beforePay-me", true, '<div id="beforePayContent-me"></div>') +
-        collapseCard("BEFORE " + PARTNER_DISPLAY_NAME.toUpperCase() + "\u2019S NEXT PAYCHECK", "beforePay-partner", true, '<div id="beforePayContent-partner"></div>') +
+        collapseCard("Before " + USER_DISPLAY_NAME + "\u2019s next paycheck", "beforePay-me", true, '<div id="beforePayContent-me"></div>') +
+        collapseCard("Before " + PARTNER_DISPLAY_NAME + "\u2019s next paycheck", "beforePay-partner", true, '<div id="beforePayContent-partner"></div>') +
       "</div>"
     : "") +
     (cfg.showSavingsGoal ? '<div class="card" id="stBillsProgress"></div>' : "") +
@@ -7942,11 +7982,11 @@ async function renderSpendTab(root, cfg) {
 
     var periods = (data.payPeriods || []).filter(function (p) { return p.person === person && paycheckNextDate(p); });
     if (periods.length === 0) {
-      if (labelEl) labelEl.textContent = personLabel(person).toUpperCase() + "\u2019S NEXT PAYCHECK";
+      if (labelEl) labelEl.textContent = personLabel(person) + "\u2019s next paycheck";
       contentEl.innerHTML = '<div style="color:var(--text-2);font-size:13px;">No paychecks added for ' + escapeHtml(personLabel(person)) + ' yet \u2014 add one under Paychecks.</div>';
       return;
     }
-    if (labelEl) labelEl.textContent = periods.length > 1 ? personLabel(person).toUpperCase() + "\u2019S UPCOMING PAYCHECKS" : personLabel(person).toUpperCase() + "\u2019S NEXT PAYCHECK";
+    if (labelEl) labelEl.textContent = periods.length > 1 ? personLabel(person) + "\u2019s upcoming paychecks" : personLabel(person) + "\u2019s next paycheck";
 
     var todayDay = new Date().getDate();
     function daysAwayFor(day) { return day >= todayDay ? day - todayDay : (31 - todayDay) + day; }
@@ -14501,9 +14541,9 @@ async function renderRoutinesTab(root) {
   if (migratedAny) save();
 
   root.innerHTML =
-    '<div class="tab-eyebrow">' + escapeHtml(_pageLabel('routines', 'DAILY ROUTINES')) + '</div>' +
+    '<div class="tab-eyebrow">' + escapeHtml(_pageLabel('routines', 'DAILY ROUTINES').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); })) + '</div>' +
     '<header style="margin-bottom:20px;"><h2 class="serif" style="color:var(--text-1);font-size:30px;margin:0 0 4px;">Routines</h2><div class="mono" id="rtLongest" style="color:' + accent + ';font-size:12px;"></div></header>' +
-    '<div class="card"><div class="gauge-top"><span class="gauge-label mono">TODAY</span><span class="mono" id="rtTodayAmount" style="color:' + accent + ';"></span></div><div class="gauge-track"><div class="gauge-fill" id="rtGaugeFill" style="background:linear-gradient(90deg,' + accent + ",color-mix(in srgb, " + accent + " 80%, transparent));box-shadow:0 0 14px color-mix(in srgb, " + accent + ' 33%, transparent);"></div></div></div>' +
+    '<div class="card"><div class="gauge-top"><span class="gauge-label mono">Today</span><span class="mono" id="rtTodayAmount" style="color:' + accent + ';"></span></div><div class="gauge-track"><div class="gauge-fill" id="rtGaugeFill" style="background:linear-gradient(90deg,' + accent + ",color-mix(in srgb, " + accent + " 80%, transparent));box-shadow:0 0 14px color-mix(in srgb, " + accent + ' 33%, transparent);"></div></div></div>' +
     '<div class="card">' +
       '<div class="pills" id="rtFreqPills" style="margin-bottom:8px;"></div>' +
       '<div class="row-gap"><input class="form-input" id="rtNewName" placeholder="New routine, e.g. Morning walk" /><button class="add-btn" id="rtAddBtn" style="background:' + accent + ';flex-shrink:0;">+ Add</button></div>' +
@@ -15046,9 +15086,56 @@ function _ovTile(page, opts) {
   "</button>";
 }
 
+// The "Today" panel: next bill, next paycheck and today's targets. Rows open their page.
+function renderOverviewToday() {
+  var el = document.getElementById("ovToday");
+  if (!el || !currentUserId) return;
+  var hidden = (_settings && _settings.hiddenPages) || [];
+  var rows = [];
+  var row = function (page, label, detail, value, tone) {
+    if (hidden.indexOf(page) >= 0) return;
+    rows.push('<button type="button" class="ov-row" data-ov-page="' + page + '"><span class="ov-row-t"><b>' + label + '</b><span>' + detail + '</span></span>' +
+      '<span class="ov-row-v"' + (tone ? ' style="color:var(--' + tone + ');"' : '') + '>' + value + '</span></button>');
+  };
+  var inDays = function (n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
+
+  var budget = _ovData("dashboard-budget-data");
+  if (budget) {
+    var todayDay = new Date().getDate();
+    var open = (budget.items || []).filter(function (it) { return it.category !== "savings" && it.dueDay !== "" && it.dueDay != null && !isCurrentlyPaid(it); })
+      .sort(function (a, b) { return Number(a.dueDay) - Number(b.dueDay); });
+    var overdue = open.filter(function (it) { return Number(it.dueDay) < todayDay; });
+    var nb = overdue[0] || open[0];
+    if (nb) {
+      var dd = Number(nb.dueDay) - todayDay;
+      var when = dd < 0 ? "Overdue" + (overdue.length > 1 ? " &middot; " + (overdue.length - 1) + " more overdue" : "") : "Due " + inDays(dd);
+      row("budget", "Next bill", escapeHtml(nb.name) + " &middot; " + when, formatCurrency(Number(nb.amount) || 0), dd < 0 ? "negative" : dd <= 3 ? "warning" : "");
+    }
+    var pays = (budget.payPeriods || []).filter(function (p) { return (p.person || "me") === "me" && paycheckNextDate(p); })
+      .sort(function (a, b) { return paycheckNextDate(a) - paycheckNextDate(b); });
+    if (pays.length) {
+      row("budget", "Next paycheck", paycheckNextDate(pays[0]).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) + " &middot; " + inDays(paycheckDaysAway(pays[0])),
+        Number(pays[0].amount) ? formatCurrency(Number(pays[0].amount)) : "&mdash;");
+    }
+  }
+  var today = todayISO();
+  var wk = _ovData("dashboard-workouts-data");
+  if (wk) {
+    var done = (wk.items || []).filter(function (it) { return it.date === today; }).length;
+    row("workouts", "Workout", done ? done + " logged today" : "Nothing logged today", done ? "&#10003;" : "&mdash;", done ? "positive" : "");
+  }
+  var jd = _ovData("jobs-data");
+  if (jd) {
+    var applied = (jd.jobs || []).filter(function (j) { return j.dateApplied === today; }).length;
+    row("jobs", "Job applications", "Daily minimum " + JOB_DAILY_MIN, applied + " of " + JOB_DAILY_MIN, applied >= JOB_DAILY_MIN ? "positive" : "");
+  }
+  el.innerHTML = rows.length ? '<div class="card ov-today"><div class="ov-today-h">Today</div>' + rows.join("") + '</div>' : "";
+}
+
 function renderOverviewTiles() {
   var el = document.getElementById("overviewTiles");
   if (!el || !currentUserId) return;
+  renderOverviewToday();
   var tiles = [];
   var money = function (n) { return formatCurrency(n); };
   var empty = '<span class="ov-muted">&#8212;</span>';
@@ -15144,6 +15231,11 @@ function renderOverviewTiles() {
   var hidden = (_settings && _settings.hiddenPages) || [];
   el.querySelectorAll("[data-ov-page]").forEach(function (t) { if (hidden.indexOf(t.getAttribute("data-ov-page")) >= 0) t.style.display = "none"; });
 }
+
+document.getElementById("ovToday").addEventListener("click", function (e) {
+  var t = e.target.closest("[data-ov-page]");
+  if (t) switchPage(t.getAttribute("data-ov-page"));
+});
 
 (function () {
   var grid = document.getElementById("overviewTiles");
@@ -16871,7 +16963,7 @@ async function renderCertPage() {
   certs.forEach(function(c) { var sid = c.status || 'planned'; if (counts[sid] !== undefined) counts[sid]++; });
 
   var summaryHtml = CERT_STATUSES.map(function(s) {
-    return _bentoTile(s.label.toUpperCase(), counts[s.id], s.color, certs.length ? Math.round(counts[s.id] / certs.length * 100) + '% of ' + certs.length : 'none yet', certs.length ? counts[s.id] / certs.length * 100 : 0);
+    return _bentoTile(s.label, counts[s.id], s.color, certs.length ? Math.round(counts[s.id] / certs.length * 100) + '% of ' + certs.length : 'none yet', certs.length ? counts[s.id] / certs.length * 100 : 0);
   }).join('');
 
   // Cert rows
@@ -20213,7 +20305,7 @@ async function renderChessPage(forceRefresh) {
 
     '<div class="card">' +
       '<div class="gauge-top">' +
-        '<span class="gauge-label mono">' + (primary ? primary.label.toUpperCase() + ' RATING' : 'RATING') + '</span>' +
+        '<span class="gauge-label mono">' + (primary ? primary.label + ' rating' : 'Rating') + '</span>' +
         '<span class="mono" style="color:' + accent + ';">' + (currentRating != null ? currentRating + ' of ' + goal + ' goal' : 'No rated games yet') + '</span>' +
       '</div>' +
       goalBodyHtml +
@@ -20733,7 +20825,7 @@ function renderGcalCard() {
 
   cardEl.innerHTML = '<div class="card" style="padding:18px 20px;">' +
     '<div style="display:flex;align-items:center;justify-content:space-between;' + (connected ? "margin-bottom:16px;" : "") + '">' +
-      '<span class="gauge-label mono" style="letter-spacing:.12em;">Upcoming events</span>' +
+      '<span class="gauge-label mono" >Upcoming events</span>' +
       (connected
         ? '<div style="display:flex;gap:8px;">' +
             '<button id="gcalRefreshBtn" onclick="refreshGcalData()" style="background:none;border:1px solid var(--border-2);color:var(--text-2);border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;">&#8635; Refresh</button>' +
