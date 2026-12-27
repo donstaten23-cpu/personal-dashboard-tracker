@@ -8,7 +8,7 @@
    fetch handler match), so this can never affect Supabase egress, auth
    freshness, or live data. */
 
-var CACHE_NAME = "dashboard-shell-v2";
+var CACHE_NAME = "dashboard-shell-v3";
 
 var PRECACHE_URLS = [
   "./",
@@ -19,7 +19,10 @@ var PRECACHE_URLS = [
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
-  "./Asap_VariableFont_wdth_wght.ttf",
+  "./fonts/IBMPlexSans-400.woff2",
+  "./fonts/IBMPlexSans-500.woff2",
+  "./fonts/IBMPlexSans-600.woff2",
+  "./fonts/IBMPlexSans-700.woff2",
   "./sql-wasm.js",
   "./sql-wasm.wasm",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
