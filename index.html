@@ -15104,7 +15104,7 @@ function _ovShortDate(iso) {
 }
 
 /* ---------------- Overview: the opening page ----------------
-   Today (things to tick off), the next 7 days, money, and what is further out.
+   Today (things to tick off), the next 7 days, the next paycheck, and what is further out.
    Everything is read from each page's saved data; only the one-off to-dos are new. */
 var OV_TODOS = "dashboard-todos-data";
 
@@ -15224,23 +15224,15 @@ function renderOverviewTiles() {
   var edu = _ovData("education-data");
   if (edu && edu.gradDate && shown("education")) dated(edu.gradDate, _ovRow({ page: "education", title: "Graduation", detail: _ovDayLabel(edu.gradDate) }));
 
-  // ── Money: overdue bills, the next 7 days of bills, the next paycheck
+  // ── Money: the next paycheck, and a count of overdue bills
   var budget = _ovData("dashboard-budget-data");
   if (budget && shown("budget")) {
-    var now = new Date(), todayDay = now.getDate();
-    (budget.items || []).forEach(function (it) {
-      if (it.category === "savings" || it.dueDay === "" || it.dueDay == null) return;
-      var day = Number(it.dueDay), amount = formatCurrency(Number(it.amount) || 0);
-      if (day < todayDay && !isCurrentlyPaid(it)) { money.push({ date: "", row: _ovRow({ page: "budget", title: it.name, detail: "Overdue", tone: "negative", value: amount }) }); return; }
-      var due = new Date(now.getFullYear(), now.getMonth() + (day < todayDay ? 1 : 0), day, 12);
-      var iso = _ovLocalISO(due);
-      if (iso > weekEnd || (day >= todayDay && isCurrentlyPaid(it))) return;
-      money.push({ date: iso, row: _ovRow({ page: "budget", title: it.name, detail: iso === todayLocal ? "Due today" : "Due " + _ovDayLabel(iso), tone: iso === todayLocal ? "warning" : "", value: amount }) });
-    });
-    (budget.oneTimeBills || []).forEach(function (ob) {
-      if (!ob.date || ob.date < todayLocal || ob.date > weekEnd || (budget.paidBills || {})["one-" + ob.id]) return;
-      money.push({ date: ob.date, row: _ovRow({ page: "budget", title: ob.name, detail: "Due " + _ovDayLabel(ob.date), value: formatCurrency(Number(ob.amount) || 0) }) });
-    });
+    // No bill-by-bill list here (that lives on Budget): just one line when something is overdue.
+    var todayDay = new Date().getDate();
+    var overdue = (budget.items || []).filter(function (it) {
+      return it.category !== "savings" && it.dueDay !== "" && it.dueDay != null && Number(it.dueDay) < todayDay && !isCurrentlyPaid(it);
+    }).length;
+    if (overdue) money.push({ date: "", row: _ovRow({ page: "budget", title: overdue + (overdue === 1 ? " bill overdue" : " bills overdue"), detail: "Open Budget to see which", tone: "negative" }) });
     var pays = (budget.payPeriods || []).filter(function (p) { return (p.person || "me") === "me" && paycheckNextDate(p); })
       .sort(function (a, c) { return paycheckNextDate(a) - paycheckNextDate(c); });
     if (pays.length) {
