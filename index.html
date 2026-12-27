@@ -1736,6 +1736,20 @@
     #syncStatusText { display: none; }
     #changePasswordForm { position: fixed; left: 80px; bottom: 12px; width: 260px; padding: 12px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow-float); }
   }
+
+  /* ---- Redesign: the opening screen. Plain background, one thin ring that fills as you hold. ---- */
+  .auth-scene { background: var(--bg); --orb-ink: var(--accent); --orb-size: clamp(172px, 46vw, 200px); }
+  .auth-scene::before, .auth-scene::after, .auth-orb-sweep, .auth-orb-head { display: none; }
+  .auth-orb, .auth-orb-track { animation: none; }
+  .auth-orb-track, .auth-orb:focus-visible .auth-orb-track { border-width: 2px; border-color: var(--border); }
+  .auth-orb:focus-visible .auth-orb-track, .auth-orb.holding .auth-orb-track { border-color: var(--border-strong); }
+  .auth-orb-hold-arc, .auth-orb.charged .auth-orb-hold-arc { stroke: var(--accent); stroke-width: 1.6; }
+  .auth-orb-logo { width: calc(var(--orb-size) * .9); height: calc(var(--orb-size) * .9); opacity: 1; filter: none; }
+  @media (hover: hover) { .auth-orb:hover { scale: 1.03; filter: none; } }
+  .auth-scene.auth-gate .auth-orb.holding { scale: 1.03; }
+  .auth-title { top: calc(50% - var(--orb-size) / 2 - 92px); padding: 0 16px; font-size: 24px; line-height: 32px; letter-spacing: -0.01em; text-transform: none; opacity: 1; }
+  .auth-title span { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
+  .auth-orb-hint { font-size: 13px; letter-spacing: 0; text-transform: none; }
 </style>
 <script>
   // Apply the last-used theme before first paint (mirrored by applySettings),
@@ -1766,7 +1780,7 @@
 <!-- Auth Screen -->
 <div id="authScreen" class="auth-scene" style="min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;">
   <!-- Pulsing ring: tap to expand it away and reveal the sign-in form. -->
-  <div class="auth-title">Personal Dashboard</div>
+  <div class="auth-title" id="authTitle">Personal Dashboard</div>
   <button type="button" id="authOrb" class="auth-orb" aria-label="Open sign in">
     <span class="auth-orb-track"></span>
     <span class="auth-orb-sweep"></span>
@@ -1796,6 +1810,18 @@
   </div>
 </div>
 <script>
+  // Heading of the hold-to-enter screen: a greeting and today's date.
+  function setGateTitle() {
+    var el = document.getElementById('authTitle');
+    if (!el) return;
+    var now = new Date(), h = now.getHours();
+    var hello = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    var name = (window._shellPrefs && window._shellPrefs.name) || '';
+    el.textContent = name ? hello + ', ' + name : hello;
+    var date = document.createElement('span');
+    date.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    el.appendChild(date);
+  }
   // Put the entry circle up on the first frame when this device is already
   // signed in, instead of leaving a blank screen until the app script has run
   // and the session has been checked. showDashboardScreen() / showAuthScreen()
@@ -1809,6 +1835,7 @@
       var _logo = localStorage.getItem('dash-logo');
       if (_logo) document.getElementById('authOrbLogo').setAttribute('src', _logo);
       document.getElementById('authOrbHint').textContent = 'Hold to enter';
+      setGateTitle();
       _gate.classList.add('auth-gate');
       _gate.style.display = 'flex';
       document.documentElement.style.overflow = 'hidden';
@@ -3943,6 +3970,7 @@ function showAuthScreen() {
   _entryWaiting = false;
   _resetOrbHold();
   document.documentElement.style.overflow = "";
+  document.getElementById("authTitle").textContent = "Personal Dashboard";
   document.getElementById("authOrbHint").textContent = "Tap to sign in";
   document.getElementById("authOrb").setAttribute("aria-label", "Open sign in");
   // Back to the closed ring each time (e.g. after signing out) — unless an
@@ -3987,6 +4015,7 @@ function showEntryGate() {
   scene.classList.add("auth-gate");
   scene.style.display = "flex";
   document.documentElement.style.overflow = "hidden"; // no scrolling the dashboard behind the gate
+  setGateTitle();
   document.getElementById("authOrbHint").textContent = "Hold to enter";
   document.getElementById("authOrb").setAttribute("aria-label", "Enter dashboard (hold, or press Enter)");
   if (!alreadyUp) {
@@ -15476,6 +15505,7 @@ function applySettings() {
   // screen (shown before sign-in/settings load) already wears this theme.
   try {
     localStorage.setItem('dash-shell', JSON.stringify({
+      name: _settings.userName || USER_DISPLAY_NAME,
       accent: _settings.accent, bg: _settings.bgColor, card: _settings.cardColor, text1: _settings.textColor,
       text2: _settings.text2Color, text3: _settings.text3Color, sidebar: _settings.sidebarColor, border: _settings.borderColor,
       gate: _settings.entryGate !== false
