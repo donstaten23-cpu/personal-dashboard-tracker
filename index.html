@@ -15151,8 +15151,8 @@ function renderOverviewTiles() {
   var today = [], week = [], money = [], later = [];
   // Facts for the written summary: what is still open today, what comes next, and payday.
   var say = { left: [], events: [], next: [], pay: "" };
-  var dated = function (iso, row, name) {         // sort a dated item into "next 7 days" or "coming up"
-    if (!iso || iso <= todayLocal || iso > farEnd) return;
+  var dated = function (iso, row, name, anyDistance) { // sort a dated item into "next 7 days" or "coming up"
+    if (!iso || iso <= todayLocal || (iso > farEnd && !anyDistance)) return;
     if (name && iso <= weekEnd) say.next.push({ date: iso, name: name });
     (iso <= weekEnd ? week : later).push({ date: iso, row: row });
   };
@@ -15202,7 +15202,7 @@ function renderOverviewTiles() {
     var row = _ovRow({ check: "todo:" + t.id, done: t.done, title: t.text, remove: t.id,
       detail: late ? "Overdue since " + _ovShortDate(t.date) : t.date && t.date > todayLocal ? _ovDayLabel(t.date) : "To-do", tone: late ? "negative" : "" });
     if (!t.date || t.date <= todayLocal) { today.push(row); if (!t.done) say.left.push(t.text); }
-    else dated(t.date, row, t.done ? "" : t.text);
+    else dated(t.date, row, t.done ? "" : t.text, true); // to-dos are listed however far off, so they can be ticked or deleted
   });
 
   // ── Calendar events (only while Google Calendar is connected)
