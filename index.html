@@ -2894,11 +2894,11 @@ function setCollapseOpen(headerEl, bodyEl, open) {
   if (headerEl) headerEl.classList.toggle("open", open);
   if (bodyEl) bodyEl.classList.toggle("open", open);
 }
-function todayISO() { return new Date().toISOString().slice(0, 10); }
+function todayISO() { return _isoLocal(new Date()); } // the device's date, not UTC
 function addDaysISO(iso, delta) {
   var d = new Date(iso + "T00:00:00");
   d.setDate(d.getDate() + delta);
-  return d.toISOString().slice(0, 10);
+  return _isoLocal(d);
 }
 function formatCurrency(n) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(n) || 0);
@@ -2916,7 +2916,7 @@ function formatDateTimeShort(iso) {
   if (!iso) return "";
   var d = new Date(iso);
   if (isNaN(d.getTime())) return "";
-  var isToday = d.toISOString().slice(0, 10) === todayISO();
+  var isToday = _isoLocal(d) === todayISO();
   var datePart = isToday ? "Today" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   var timePart = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   return datePart + " · " + timePart;
@@ -3139,7 +3139,7 @@ function weekKeyForDate(iso) {
   var day = d.getDay();
   var diffToMonday = day === 0 ? -6 : 1 - day;
   d.setDate(d.getDate() + diffToMonday);
-  return d.toISOString().slice(0, 10);
+  return _isoLocal(d);
 }
 function todayWeekKey() { return weekKeyForDate(todayISO()); }
 // days from today until the next occurrence of a given day-of-month (1-31),
@@ -3154,13 +3154,13 @@ function computeWeekStreak(weekKeySet) {
   if (!weekKeySet.has(cursor)) {
     var d = new Date(cursor + "T00:00:00");
     d.setDate(d.getDate() - 7);
-    cursor = d.toISOString().slice(0, 10);
+    cursor = _isoLocal(d);
   }
   while (weekKeySet.has(cursor)) {
     count++;
     var d2 = new Date(cursor + "T00:00:00");
     d2.setDate(d2.getDate() - 7);
-    cursor = d2.toISOString().slice(0, 10);
+    cursor = _isoLocal(d2);
   }
   return count;
 }
@@ -3297,7 +3297,7 @@ function computeDeloadStatus(items, dismissedWeeks) {
     weekKeys.unshift(cursor);
     var d = new Date(cursor + "T00:00:00");
     d.setDate(d.getDate() - 7);
-    cursor = d.toISOString().slice(0, 10);
+    cursor = _isoLocal(d);
   }
   var tonnageByWeek = {};
   weekKeys.forEach(function (wk) { tonnageByWeek[wk] = _weekTonnage(items, wk); });
@@ -3325,7 +3325,7 @@ function assessSkillLevel(items, styleId, prData) {
     weeks.unshift(cursor);
     var d = new Date(cursor + "T00:00:00");
     d.setDate(d.getDate() - 7);
-    cursor = d.toISOString().slice(0, 10);
+    cursor = _isoLocal(d);
   }
   var weeksTrained = 0;
   weeks.forEach(function (wk) {
@@ -6077,7 +6077,7 @@ function projectFundingDate(remaining, perPaycheckRate, payPeriods) {
       if (!day) continue;
       if (dd === Math.min(day, daysInMonth(cursor.getFullYear(), mm))) cumulative += perPaycheckRate;
     }
-    if (cumulative >= remaining) return cursor.toISOString().slice(0, 10);
+    if (cumulative >= remaining) return _isoLocal(cursor);
     cursor.setDate(cursor.getDate() + 1);
   }
   return null;
@@ -15151,8 +15151,8 @@ function renderOverviewTiles() {
   var today = [], week = [], money = [], later = [];
   // Facts for the written summary: what is still open today, what comes next, and payday.
   var say = { left: [], events: [], next: [], pay: "" };
-  var dated = function (iso, row, name) {         // sort a dated item into "next 7 days" or "coming up"
-    if (!iso || iso <= todayLocal || iso > farEnd) return;
+  var dated = function (iso, row, name, anyDistance) { // sort a dated item into "next 7 days" or "coming up"
+    if (!iso || iso <= todayLocal || (iso > farEnd && !anyDistance)) return;
     if (name && iso <= weekEnd) say.next.push({ date: iso, name: name });
     (iso <= weekEnd ? week : later).push({ date: iso, row: row });
   };
@@ -15202,7 +15202,7 @@ function renderOverviewTiles() {
     var row = _ovRow({ check: "todo:" + t.id, done: t.done, title: t.text, remove: t.id,
       detail: late ? "Overdue since " + _ovShortDate(t.date) : t.date && t.date > todayLocal ? _ovDayLabel(t.date) : "To-do", tone: late ? "negative" : "" });
     if (!t.date || t.date <= todayLocal) { today.push(row); if (!t.done) say.left.push(t.text); }
-    else dated(t.date, row, t.done ? "" : t.text);
+    else dated(t.date, row, t.done ? "" : t.text, true); // to-dos are listed however far off, so they can be ticked or deleted
   });
 
   // ── Calendar events (only while Google Calendar is connected)
@@ -21181,7 +21181,7 @@ function _renderGcalEventsFromCache() {
   var thisWeekStart = todayWeekKey();
   var nextWeekStart = addDaysISO(thisWeekStart, 7);
   var today    = todayISO();
-  var tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  var tomorrow = addDaysISO(today, 1);
 
   var visibleEvents = (_gcalAllEvents || []).filter(function(ev) { return !_gcalHiddenCalIds.has(ev._calId); });
 
