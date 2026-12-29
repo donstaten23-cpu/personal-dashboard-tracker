@@ -4445,6 +4445,7 @@ function showDashboardScreen() {
   if (gate) showEntryGate();
   else if (!scene.classList.contains("auth-gate")) scene.style.display = "none"; // leave a showing gate alone
   document.getElementById("dashboardScreen").style.display = "block";
+  if (!_drawnDay) _drawnDay = todayISO(); // only the first time: this also runs on later sign-in events
   renderGreeting();
   initSidebar();
   initClock();
@@ -4882,6 +4883,32 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
 window.addEventListener("focus", function () { refreshCurrentPageFromServer(false); });
 window.addEventListener("pageshow", function () { refreshCurrentPageFromServer(true); });
 setInterval(function () { refreshCurrentPageFromServer(false); }, SYNC_POLL_MS);
+
+// An app left open overnight still shows yesterday's "Done today", "logged tonight" and greeting.
+// When it comes back on a new date, redraw those from the copy on this device.
+var _drawnDay = "", _newDayRetry = null;
+function redrawIfNewDay() {
+  clearTimeout(_newDayRetry);
+  if (document.hidden || !currentUserId || !_drawnDay || _drawnDay === todayISO()) return;
+  var ae = document.activeElement;
+  if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) {
+    _newDayRetry = setTimeout(redrawIfNewDay, 15000); // don't pull the field out from under them
+    return;
+  }
+  _drawnDay = todayISO();
+  // Mark both as just fetched so loading them again reads the cache only.
+  _bgRefreshedAt["dashboard-routines-data"] = _bgRefreshedAt["bible-tracker-data"] = Date.now();
+  var root = document.getElementById("routinesRoot"), typed = document.getElementById("rtNewName");
+  if (root && root._loaded) {
+    var draft = typed ? typed.value : "";
+    renderRoutinesTab(root).then(function () { var el = document.getElementById("rtNewName"); if (el) el.value = draft; }); // redraws the reading card too
+  }
+  renderOverviewTiles();
+  renderGreeting();
+  if (_gateIsShowing()) setGateTitle();
+}
+document.addEventListener("visibilitychange", redrawIfNewDay);
+window.addEventListener("pageshow", redrawIfNewDay);
 
 var _prefetchedPages = {};
 function prefetchPage(page) {
