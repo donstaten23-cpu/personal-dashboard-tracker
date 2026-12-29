@@ -4445,7 +4445,7 @@ function showDashboardScreen() {
   if (gate) showEntryGate();
   else if (!scene.classList.contains("auth-gate")) scene.style.display = "none"; // leave a showing gate alone
   document.getElementById("dashboardScreen").style.display = "block";
-  if (!_drawnDay) _drawnDay = todayISO(); // only the first time: this also runs on later sign-in events
+  if (!_drawnDay) _drawnDay = _dayStamp(); // only the first time: this also runs on later sign-in events
   renderGreeting();
   initSidebar();
   initClock();
@@ -4887,15 +4887,16 @@ setInterval(function () { refreshCurrentPageFromServer(false); }, SYNC_POLL_MS);
 // An app left open overnight still shows yesterday's "Done today", "logged tonight" and greeting.
 // When it comes back on a new date, redraw those from the copy on this device.
 var _drawnDay = "", _newDayRetry = null;
+function _dayStamp() { return todayISO() + " " + _bibleToday(); } // midnight, or 4 AM for reading
 function redrawIfNewDay() {
   clearTimeout(_newDayRetry);
-  if (document.hidden || !currentUserId || !_drawnDay || _drawnDay === todayISO()) return;
+  if (document.hidden || !currentUserId || !_drawnDay || _drawnDay === _dayStamp()) return;
   var ae = document.activeElement;
   if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) {
     _newDayRetry = setTimeout(redrawIfNewDay, 15000); // don't pull the field out from under them
     return;
   }
-  _drawnDay = todayISO();
+  _drawnDay = _dayStamp();
   // Mark both as just fetched so loading them again reads the cache only.
   _bgRefreshedAt["dashboard-routines-data"] = _bgRefreshedAt["bible-tracker-data"] = Date.now();
   var root = document.getElementById("routinesRoot"), typed = document.getElementById("rtNewName");
@@ -14318,7 +14319,8 @@ var _bibleOpenBooks = {};    // books expanded in the full view
 var _bibleSel = null;        // chapter picked in the full view
 
 // Local date (not UTC): a night's reading counts on the night you did it.
-function _bibleToday() { return new Date().toLocaleDateString("en-CA"); }
+// The reading day rolls over at 4 AM, so a chapter read at 12:30 AM still counts for that night.
+function _bibleToday() { var d = new Date(); d.setHours(d.getHours() - 4); return _isoLocal(d); }
 function _bibleBlank() { return { read: new Array(BIBLE_TOTAL + 1).join("0"), days: [], perDay: {}, partial: null, updated: 0 }; }
 function _bibleNormalize(d) {
   if (!d || typeof d.read !== "string" || d.read.length !== BIBLE_TOTAL || /[^01]/.test(d.read)) return _bibleBlank();
@@ -14424,7 +14426,7 @@ function _bibleCardHtml() {
     '</div>';
   if (remaining > 0) {
     var pace = _biblePace();
-    var fin = new Date(); fin.setDate(fin.getDate() + Math.ceil(remaining / pace.rate));
+    var fin = _dateFromISO(_bibleToday()); fin.setDate(fin.getDate() + Math.ceil(remaining / pace.rate));
     var fs = fin.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
     h += '<p class="bible-pace">' + (pace.measured
       ? 'At your recent pace of ' + (Math.round(pace.rate * 10) / 10) + ' chapter' + (Math.round(pace.rate * 10) / 10 === 1 ? '' : 's') + ' a night, you finish around <b style="color:var(--text-1);">' + fs + '</b>.'
