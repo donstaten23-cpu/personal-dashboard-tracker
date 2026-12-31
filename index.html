@@ -10485,6 +10485,7 @@ async function renderWorkoutsTab(root) {
   var activeSection = "log";
   var historyLiftName = "";
   var historyMetric = "topWeight";
+  var exportRange = "3m"; // "3m" or "all"
   var calYear = new Date().getFullYear();
   var calMonth = new Date().getMonth();
   var tplNewKind = "lift"; // what the add-exercise row in the template builder is for: "lift" or "cardio"
@@ -12320,6 +12321,17 @@ async function renderWorkoutsTab(root) {
           '<div class="item-sub">Best: ' + rec.bestWeight + " lbs \u00D7 " + rec.bestRepsAtBestWeight + " \u00B7 Est. 1RM " + Math.round(rec.bestEst1RM) + " lbs" + (rec.prCount ? " \u00B7 " + rec.prCount + " PR" + (rec.prCount === 1 ? "" : "s") + " logged" : "") + "</div></div></div></div>";
       }).join("") + "</div>";
 
+    // What the spreadsheet exports cover. 3 months back from today, same day of the month
+    // (or that month's last day: May 31 goes back to the end of February).
+    var from = new Date(), day = from.getDate();
+    from.setMonth(from.getMonth() - 3);
+    if (from.getDate() !== day) from.setDate(0);
+    var fromISO = exportRange === "3m" ? _isoLocal(from) : "";
+    function inRange(x) { return !fromISO || (x.date >= fromISO && x.date <= todayISO()); }
+    var exItems = data.items.filter(inRange);
+    var exCount = exItems.length + " workout" + (exItems.length === 1 ? "" : "s") +
+      (fromISO ? " since " + from.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + "." : " logged.");
+
     bodyEl.innerHTML =
       '<div class="card"><div class="gauge-label mono" style="margin-bottom:8px;">Pick a lift</div>' +
         (liftNames.length === 0 ? '<div style="color:var(--text-2);font-size:13px;">No lifts logged yet.</div>' :
@@ -12331,12 +12343,16 @@ async function renderWorkoutsTab(root) {
       '<div class="tab-eyebrow" style="margin-top:8px;">All-time PRs</div>' +
       (prBoardHtml || '<div class="empty-state">No personal records yet.</div>') +
       '<div class="tab-eyebrow" style="margin-top:14px;">Export for analysis</div>' +
-      '<div class="card"><div style="color:var(--text-2);font-size:13px;line-height:1.55;margin-bottom:10px;">Download your training as a spreadsheet to look for patterns in Excel, Google Sheets, Python, or by uploading it to Claude. ' + data.items.length + ' workout' + (data.items.length === 1 ? "" : "s") + ' logged.</div>' +
+      '<div class="card"><div style="color:var(--text-2);font-size:13px;line-height:1.55;margin-bottom:10px;">Download your training as a spreadsheet to look for patterns in Excel, Google Sheets, Python, or by uploading it to Claude.</div>' +
+        '<div class="sort-row" style="flex-wrap:wrap;gap:8px;"><span style="font-size:13px;font-weight:600;">' + exCount + '</span><div class="sort-toggle">' +
+          [["3m", "Past 3 months"], ["all", "All time"]].map(function (r) {
+            return '<button class="sort-btn' + (exportRange === r[0] ? " active" : "") + '" data-wk-range="' + r[0] + '" style="white-space:nowrap;">' + r[1] + "</button>";
+          }).join("") + '</div></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
           '<button class="port-edit-btn" data-wk-export="sets" title="One row per set: weight, reps, volume, est. 1RM, cardio pace vs target">&#8681; Every set (CSV)</button>' +
           '<button class="port-edit-btn" data-wk-export="workouts" title="One row per workout: minutes, sets, reps, volume">&#8681; Workout summary (CSV)</button>' +
           '<button class="port-edit-btn" data-wk-export="weight" title="Your body weight log">&#8681; Body weight (CSV)</button>' +
-          '<button class="port-edit-btn" data-wk-export="json" title="Everything, including templates and splits, as one backup file">&#8681; Everything (JSON)</button>' +
+          '<button class="port-edit-btn" data-wk-export="json" title="Full backup of all time, including templates and splits">&#8681; Full backup (JSON)</button>' +
         '</div></div>';
 
     if (liftNames.length) {
@@ -12345,19 +12361,22 @@ async function renderWorkoutsTab(root) {
     bodyEl.querySelectorAll("[data-metric]").forEach(function (btn) {
       btn.addEventListener("click", function (e) { historyMetric = e.currentTarget.getAttribute("data-metric"); renderHistorySection(); });
     });
+    bodyEl.querySelectorAll("[data-wk-range]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) { exportRange = e.currentTarget.getAttribute("data-wk-range"); renderHistorySection(); });
+    });
     bodyEl.querySelectorAll("[data-wk-export]").forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         var kind = e.currentTarget.getAttribute("data-wk-export");
-        var tag = (wkProfile === "wife" ? "-wife" : "") + "-" + todayISO();
+        var tag = (wkProfile === "wife" ? "-wife" : "") + (fromISO && kind !== "json" ? "-last-3-months" : "") + "-" + todayISO();
         if (kind === "weight") {
-          var wrows = (data.bodyWeightLog || []).slice().sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); }).map(function (w) { return { date: w.date || "", weight_lb: _wkExNum(w.weight) }; });
-          if (!wrows.length) { alert("No body weight entries to export yet."); return; }
+          var wrows = (data.bodyWeightLog || []).filter(inRange).sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); }).map(function (w) { return { date: w.date || "", weight_lb: _wkExNum(w.weight) }; });
+          if (!wrows.length) { alert(fromISO ? "No body weight entries in the past 3 months." : "No body weight entries to export yet."); return; }
           _wkExSave("body-weight" + tag + ".csv", _wkExCsv(["date", "weight_lb"], wrows), "text/csv");
           return;
         }
-        if (!data.items.length) { alert("Log a workout first, then you can export it."); return; }
-        if (kind === "sets") _wkExSave("workout-sets" + tag + ".csv", _wkExCsv(WK_EX_SET_COLS, _wkExSetRows(data.items)), "text/csv");
-        else if (kind === "workouts") _wkExSave("workouts" + tag + ".csv", _wkExCsv(WK_EX_WORKOUT_COLS, _wkExWorkoutRows(data.items)), "text/csv");
+        if (!(kind === "json" ? data.items : exItems).length) { alert(data.items.length ? "No workouts in the past 3 months. Choose All time." : "Log a workout first, then you can export it."); return; }
+        if (kind === "sets") _wkExSave("workout-sets" + tag + ".csv", _wkExCsv(WK_EX_SET_COLS, _wkExSetRows(exItems)), "text/csv");
+        else if (kind === "workouts") _wkExSave("workouts" + tag + ".csv", _wkExCsv(WK_EX_WORKOUT_COLS, _wkExWorkoutRows(exItems)), "text/csv");
         else _wkExSave("workouts-everything" + tag + ".json", JSON.stringify({ exportedOn: todayISO(), profile: wkProfile, workouts: data.items, bodyWeightLog: data.bodyWeightLog || [], templates: templatesData.templates || [], splits: splitsData.days || {} }, null, 2), "application/json");
       });
     });
