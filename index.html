@@ -17593,6 +17593,11 @@ function _leadSetStatus(id, status) {
   });
 }
 
+// The fit grade written in a lead's notes ("Fit A. ..."): A first, ungraded last.
+function _leadGrade(l) {
+  var m = /\bfit:?\s+([ABC])\b(?![-\w])/i.exec(l.notes || "");
+  return m ? "ABC".indexOf(m[1].toUpperCase()) : 3;
+}
 function _leadsShown() {
   var u = _leadUi, q = u.q.trim().toLowerCase();
   return _jobBoard.leads.filter(function (l) {
@@ -17602,7 +17607,7 @@ function _leadsShown() {
     return !q || [l.title, l.company, l.location, l.notes, l.roleType, l.salaryDisplay].join(" ").toLowerCase().indexOf(q) >= 0;
   }).sort(function (a, b) {
     var pay = (Number(b.salaryMax) || 0) - (Number(a.salaryMax) || 0), co = String(a.company || "").localeCompare(String(b.company || ""));
-    return u.sort === "new" ? String(b.added || "").localeCompare(String(a.added || "")) || pay : u.sort === "company" ? co || pay : pay || co;
+    return u.sort === "grade" ? _leadGrade(a) - _leadGrade(b) || pay || co : u.sort === "new" ? String(b.added || "").localeCompare(String(a.added || "")) || pay : u.sort === "company" ? co || pay : pay || co;
   });
 }
 
@@ -17631,7 +17636,7 @@ function _leadsPageHtml() {
       '<input class="form-input" id="leadSearch" type="search" placeholder="Search title, company or city" aria-label="Search leads" value="' + escapeHtml(u.q) + '" />' +
       '<button class="port-edit-btn jl-more" data-lead-act="more" aria-expanded="' + u.more + '" aria-controls="leadFilters"></button></div>' +
     '<div class="jl-filters' + (u.more ? " open" : "") + '" id="leadFilters">' + pick("tier", "Salary", "Any salary") + pick("locationGroup", "Location", "Any location") + pick("roleType", "Role type", "All role types") +
-      '<select class="edit-select" data-lead-filter="sort" aria-label="Sort by">' + [["pay", "Highest salary"], ["new", "Newest first"], ["company", "Company A–Z"]].map(function (o) {
+      '<select class="edit-select" data-lead-filter="sort" aria-label="Sort by">' + [["pay", "Highest salary"], ["grade", "Fit grade (A first)"], ["new", "Newest first"], ["company", "Company A–Z"]].map(function (o) {
         return '<option value="' + o[0] + '"' + (u.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
       }).join("") + "</select></div>" +
     '<div class="jl-show" id="leadShow"></div></div>' +
@@ -17652,7 +17657,7 @@ function _renderLeadList() {
   }).join("");
   var set = (u.tier ? 1 : 0) + (u.loc ? 1 : 0) + (u.role ? 1 : 0);
   document.querySelector(".jl-more").textContent = set ? "Filters (" + set + ")" : "Filters";
-  document.getElementById("leadCount").textContent = rows.length + (rows.length === 1 ? " lead, " : " leads, ") + { pay: "highest salary first", new: "newest first", company: "by company" }[u.sort];
+  document.getElementById("leadCount").textContent = rows.length + (rows.length === 1 ? " lead, " : " leads, ") + { pay: "highest salary first", grade: "best fit grade first", new: "newest first", company: "by company" }[u.sort];
   el.innerHTML = !rows.length ? '<div class="empty-state">No leads match.' + (set || u.q ? ' <button class="link-btn" data-lead-act="clear" style="color:var(--accent);">Clear search and filters</button>' : "") + "</div>" :
     '<div class="list-card">' + rows.map(function (l) {
       var st = _leadStatusOf(l.id), base = /posted base/i.test(l.tier), reach = /reaches/i.test(l.tier), href = _leadHref(l.postingUrl);
