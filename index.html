@@ -17498,7 +17498,7 @@ function _retryJobLeadsSync() {
    user's private Google Drive each morning. It's copied into this account's own rows here, never into the
    (public) code. Statuses live in their own small row so changing one doesn't re-upload every lead. */
 var JOB_BOARD_DRIVE_FILENAME = "dashboard-job-board.json";
-var LEAD_STATUSES = ["New", "Reviewing", "Applied", "Skip"];
+var LEAD_STATUSES = ["New", "Reviewing", "Applied", "Skip", "Closed"];
 var _jobBoard = null, _leadStatus = null;
 var _jobView = null; // "leads", "follow" or "apps"; null = leads once there are some
 var _jobBoardCheckedAt = 0;
@@ -17602,7 +17602,7 @@ function _leadsShown() {
   var u = _leadUi, q = u.q.trim().toLowerCase();
   return _jobBoard.leads.filter(function (l) {
     var st = _leadStatusOf(l.id);
-    if (u.show === "Open" ? st === "Skip" : st !== u.show) return false;
+    if (u.show === "Open" ? st === "Skip" || st === "Closed" : st !== u.show) return false;
     if ((u.tier && l.tier !== u.tier) || (u.loc && l.locationGroup !== u.loc) || (u.role && l.roleType !== u.role)) return false;
     return !q || [l.title, l.company, l.location, l.notes, l.roleType, l.salaryDisplay].join(" ").toLowerCase().indexOf(q) >= 0;
   }).sort(function (a, b) {
@@ -17650,9 +17650,9 @@ function _leadsPageHtml() {
 function _renderLeadList() {
   var el = document.getElementById("leadList");
   if (!el) return;
-  var u = _leadUi, rows = _leadsShown(), n = { New: 0, Reviewing: 0, Applied: 0, Skip: 0 };
+  var u = _leadUi, rows = _leadsShown(), n = { New: 0, Reviewing: 0, Applied: 0, Skip: 0, Closed: 0 };
   _jobBoard.leads.forEach(function (l) { n[_leadStatusOf(l.id)]++; });
-  document.getElementById("leadShow").innerHTML = [["Open", "Open", _jobBoard.leads.length - n.Skip], ["New", "New", n.New], ["Reviewing", "Reviewing", n.Reviewing], ["Applied", "Applied", n.Applied], ["Skip", "Skipped", n.Skip]].map(function (s) {
+  document.getElementById("leadShow").innerHTML = [["Open", "Open", _jobBoard.leads.length - n.Skip - n.Closed], ["New", "New", n.New], ["Reviewing", "Reviewing", n.Reviewing], ["Applied", "Applied", n.Applied], ["Skip", "Skipped", n.Skip], ["Closed", "Closed", n.Closed]].map(function (s) {
     return '<button data-lead-show="' + s[0] + '" aria-pressed="' + (u.show === s[0]) + '">' + s[1] + " <b>" + s[2] + "</b></button>";
   }).join("");
   var set = (u.tier ? 1 : 0) + (u.loc ? 1 : 0) + (u.role ? 1 : 0);
