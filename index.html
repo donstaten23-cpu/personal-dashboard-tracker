@@ -983,6 +983,55 @@
   .pay-line .pay-btns { margin-left: auto; align-items: center; gap: 4px; }
   .pay-list { align-items: stretch; }
   /* Plan ahead */
+  .jl-tabs { margin: 0 0 16px; }
+  .jl-find { display: flex; gap: 8px; }
+  .jl-find .form-input { flex: 1; min-width: 0; }
+  .jl-more { display: none; }
+  .jl-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .jl-filters .edit-select { width: 100%; min-height: 36px; }
+  .jl-show { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .jl-show button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0 6px; font: inherit; font-size: 13px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+  .jl-show button[aria-pressed="true"] { color: var(--text-1); font-weight: 600; border-bottom-color: var(--accent); }
+  .jl-show b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .jl-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 8px; font-size: 13px; color: var(--text-2); }
+  .jl-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px 230px; gap: 4px 20px; padding: 14px 0; align-items: start; }
+  .jl-row + .jl-row, .jl-fu + .jl-fu { border-top: 1px solid var(--border); }
+  .jl-main, .jl-fu > div { min-width: 0; overflow-wrap: anywhere; }
+  .jl-title { font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--text-1); }
+  .jl-sub { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+  .jl-note { font-size: 13px; line-height: 1.45; color: var(--text-2); margin-top: 6px; max-width: 70ch; }
+  .jl-meta { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+  .jl-pay { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-1); text-align: right; }
+  .jl-pay.good { color: var(--positive); }
+  .jl-pay.none { color: var(--text-3); font-weight: 400; }
+  .jl-pay small { display: block; font-size: 12px; font-weight: 400; color: var(--text-3); }
+  .jl-act, .jl-links { display: flex; gap: 8px; }
+  .jl-links { flex-wrap: wrap; flex-shrink: 0; }
+  .jl-act .edit-select { flex: 1; min-width: 0; min-height: 36px; }
+  .jl-act .port-edit-btn, .jl-links .port-edit-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; text-decoration: none; white-space: nowrap; }
+  .jl-group { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .jl-tabs + .jl-group { margin-top: 0; }
+  .jl-fu { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 0; }
+  .jl-badge { font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .jl-foot { margin: 16px 0 40px; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+  .jl-foot p { margin: 0 0 10px; max-width: 70ch; }
+  .jl-load { display: inline-block; cursor: pointer; }
+  .jl-load input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .jl-load:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 700px) {
+    .jl-more { display: inline-flex; align-items: center; }
+    .jl-filters { display: none; grid-template-columns: 1fr 1fr; }
+    .jl-filters.open { display: grid; }
+    .jl-filters .edit-select { min-height: 40px; }
+    .jl-show { gap: 4px 10px; }
+    .jl-row { grid-template-columns: minmax(0, 1fr); }
+    .jl-pay { text-align: left; margin-top: 4px; }
+    .jl-pay small { display: inline; margin-left: 6px; }
+    .jl-act { margin-top: 6px; }
+    .jl-act .edit-select, .jl-act .port-edit-btn, .jl-links .port-edit-btn { min-height: 44px; }
+    .jl-act .port-edit-btn { flex: 1; }
+    .jl-fu { flex-direction: column; gap: 10px; }
+  }
   .job-capture { margin-top: 10px; border-top: 1px solid var(--border-2); padding-top: 10px; }
   .job-capture summary { cursor: pointer; font-size: 12px; color: var(--text-2); }
   .plan-month { font-size: 11px; font-weight: 800; letter-spacing:0; color: var(--text-3); margin: 16px 2px 8px; }
@@ -4778,7 +4827,7 @@ var PAGE_PRELOAD_KEYS = {
   art: ["art-content"],
   education: ["education-data"],
   certs: ["certs-data"],
-  jobs: ["jobs-data", "dashboard-jobs-leads-inbox"],
+  jobs: ["jobs-data", "dashboard-jobs-leads-inbox", "dashboard-jobs-board", "dashboard-jobs-lead-status"],
   projects: ["projects-data"],
   guide: ["dashboard-guide-content"]
 };
@@ -4871,6 +4920,7 @@ async function refreshCurrentPageFromServer(force) {
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
     var y = window.scrollY;
     if (page === "workouts") { var wk = document.getElementById("workoutPageRoot"); if (wk) wk._loaded = false; }
+    if (page === "jobs") _jobData = null; // reload from the cache just updated
     _switchPageNow(page);
     setTimeout(function () { window.scrollTo(0, y); }, 400);
   } catch (e) {
@@ -17347,6 +17397,11 @@ async function loadJobData() {
   _jobLeadsInbox = await loadTabData('dashboard-jobs-leads-inbox', { leads: [], seenKeys: [] });
   if (!Array.isArray(_jobLeadsInbox.leads)) _jobLeadsInbox.leads = [];
   if (!Array.isArray(_jobLeadsInbox.seenKeys)) _jobLeadsInbox.seenKeys = [];
+  var board = await loadTabData('dashboard-jobs-board', {});
+  ['leads', 'followUps', 'sideGigs', 'closed'].forEach(function(k) { if (!Array.isArray(board[k])) board[k] = []; });
+  var status = await loadTabData('dashboard-jobs-lead-status', { statuses: {} });
+  if (!status.statuses || typeof status.statuses !== 'object') status.statuses = {};
+  _leadStatus = status; _jobBoard = board;
 }
 
 function saveJobData() {
@@ -17430,8 +17485,237 @@ async function syncJobLeadsFromDrive() {
 // and a reconnect that just granted drive.readonly.
 function _retryJobLeadsSync() {
   if (!_jobLeadsInbox || !_gcalToken) return;
+  syncJobBoardFromDrive();
+  if (_jobBoardHas()) return; // the leads list has replaced the review box below
   _jobLeadsSyncTried = true;
   syncJobLeadsFromDrive().then(function(changed) { if (changed) renderJobsPage(); });
+}
+
+/* ---- Leads and follow-ups on the Jobs page ----
+   The "Job dashboard update" scheduled task saves a file called dashboard-job-board.json to the
+   user's private Google Drive each morning. It's copied into this account's own rows here, never into the
+   (public) code. Statuses live in their own small row so changing one doesn't re-upload every lead. */
+var JOB_BOARD_DRIVE_FILENAME = "dashboard-job-board.json";
+var LEAD_STATUSES = ["New", "Reviewing", "Applied", "Skip"];
+var _jobBoard = null, _leadStatus = null;
+var _jobView = null; // "leads", "follow" or "apps"; null = leads once there are some
+var _jobBoardCheckedAt = 0;
+var _leadUi = { q: "", tier: "", loc: "", role: "", sort: "pay", show: "Open", more: false };
+
+function _jobBoardHas() { return !!(_jobBoard && _jobBoard.leads && _jobBoard.leads.length); }
+function _leadStatusOf(id) { return (_leadStatus && _leadStatus.statuses[id]) || "New"; }
+function _saveLeadStatus() { if (currentUserId) saveTabData("dashboard-jobs-lead-status", _leadStatus); }
+function _leadHref(u) { return /^https:\/\//i.test(u || "") ? escapeHtml(u) : ""; }
+
+// Swap in a newer file. Leads marked Reviewing or Applied stay even if the file has dropped them.
+function _jobBoardApply(body, stamp) {
+  if (!body || !Array.isArray(body.leads)) return false;
+  var list = function (k) { return Array.isArray(body[k]) ? body[k].filter(function (x) { return x && typeof x === "object"; }) : []; };
+  var ids = {};
+  var leads = list("leads").filter(function (l) {
+    if (!l.id || !l.title || ids[l.id]) return false;
+    return (ids[l.id] = true);
+  });
+  if (!leads.length) return false; // a broken file shouldn't empty the page
+  // Statuses set on the older Claude page, only where none has been chosen here.
+  var added = false, sent = body.statuses || {};
+  Object.keys(sent).forEach(function (id) {
+    if (!_leadStatus.statuses[id] && LEAD_STATUSES.indexOf(sent[id]) > 0) { _leadStatus.statuses[id] = sent[id]; added = true; }
+  });
+  ((_jobBoard && _jobBoard.leads) || []).forEach(function (l) {
+    var st = _leadStatusOf(l.id);
+    if (!ids[l.id] && (st === "Reviewing" || st === "Applied")) leads.push(l);
+  });
+  _jobBoard = { stamp: stamp || "", updated: String(body.updated || ""), leads: leads, followUps: list("followUps"),
+    sideGigs: list("sideGigs"), closed: list("closed"), excluded: String(body.excluded || "") };
+  saveTabData("dashboard-jobs-board", _jobBoard);
+  if (added) _saveLeadStatus();
+  return true;
+}
+
+// Looks for a newer file at most every 30 minutes, and downloads it only if it changed.
+async function syncJobBoardFromDrive() {
+  if (!currentUserId || !_gcalToken || !_jobBoard || !_leadStatus || Date.now() - _jobBoardCheckedAt < 30 * 60000) return;
+  _jobBoardCheckedAt = Date.now();
+  try {
+    // "me in owners": ignore a file of the same name that someone else shared.
+    var q = "name = '" + JOB_BOARD_DRIVE_FILENAME + "' and trashed = false and 'me' in owners";
+    var found = await _gcalAuthedFetch("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent(q) + "&fields=files(id,modifiedTime)&orderBy=modifiedTime desc&pageSize=1");
+    if (!found.ok) { console.warn("Job board Drive lookup failed:", found.status); return; }
+    var file = ((await found.json()).files || [])[0];
+    if (!file) return;
+    var stamp = file.id + "@" + file.modifiedTime;
+    if (stamp === _jobBoard.stamp) return;
+    var got = await _gcalAuthedFetch("https://www.googleapis.com/drive/v3/files/" + file.id + "?alt=media");
+    if (!got.ok) return;
+    var body = await got.json();
+    if (!_jobBoard || !_leadStatus) return; // being reloaded; the next check picks it up
+    if (_jobBoard.updated && String(body.updated || "") < _jobBoard.updated) return; // never step back to an older file
+    if (!_jobBoardApply(body, stamp)) return;
+    var ae = document.activeElement;
+    if (currentPage === "jobs" && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) renderJobsPage();
+  } catch (e) { console.warn("Job board sync failed:", e); }
+}
+
+// Marking a lead Applied also logs it under Applications, so it counts toward the weekly goal.
+// Returns a function that takes that back.
+function _leadLogApplied(lead) {
+  var same = function (a, b) { return String(a || "").trim().toLowerCase().replace(/\/$/, "") === String(b || "").trim().toLowerCase().replace(/\/$/, ""); };
+  var jobs = _jobData.jobs;
+  var job = jobs.find(function (j) { return (lead.postingUrl && same(j.link, lead.postingUrl)) || (same(j.company, lead.company) && same(j.role, lead.title)); });
+  if (job && (job.stage || "saved") !== "saved") return function () {}; // already logged
+  if (job) {
+    var stage = job.stage, date = job.dateApplied, jobId = job.id;
+    job.stage = "applied"; job.dateApplied = date || todayISO();
+    saveJobData();
+    return function () { var j = _jobData.jobs.find(function (x) { return x.id === jobId; }); if (j) { j.stage = stage; j.dateApplied = date; saveJobData(); } };
+  }
+  var nj = { id: uid(), company: lead.company || "", role: lead.title, stage: "applied", dateApplied: todayISO(), salary: lead.salaryMax ? lead.salaryDisplay || "" : "",
+    location: lead.location || "", link: _leadHref(lead.postingUrl) ? lead.postingUrl : "", notes: "", createdAt: todayISO() };
+  jobs.push(nj); saveJobData();
+  return function () { _jobData.jobs = _jobData.jobs.filter(function (j) { return j.id !== nj.id; }); saveJobData(); };
+}
+function _leadSetStatus(id, status) {
+  var lead = _jobBoard.leads.find(function (l) { return l.id === id; });
+  if (!lead || LEAD_STATUSES.indexOf(status) < 0) return;
+  var prev = _leadStatusOf(id);
+  if (prev === status) return;
+  _leadStatus.statuses[id] = status;
+  _saveLeadStatus();
+  var unlog = status === "Applied" ? _leadLogApplied(lead) : null;
+  _renderJobTabs(); _renderLeadList();
+  _offerUndo(status === "Applied" ? "Marked applied and added to Applications" : status === "Skip" ? "Skipped " + lead.title : "Marked " + status.toLowerCase(), function () {
+    _leadStatus.statuses[id] = prev; _saveLeadStatus();
+    if (unlog) unlog();
+    renderJobsPage();
+  });
+}
+
+function _leadsShown() {
+  var u = _leadUi, q = u.q.trim().toLowerCase();
+  return _jobBoard.leads.filter(function (l) {
+    var st = _leadStatusOf(l.id);
+    if (u.show === "Open" ? st === "Skip" : st !== u.show) return false;
+    if ((u.tier && l.tier !== u.tier) || (u.loc && l.locationGroup !== u.loc) || (u.role && l.roleType !== u.role)) return false;
+    return !q || [l.title, l.company, l.location, l.notes, l.roleType, l.salaryDisplay].join(" ").toLowerCase().indexOf(q) >= 0;
+  }).sort(function (a, b) {
+    var pay = (Number(b.salaryMax) || 0) - (Number(a.salaryMax) || 0), co = String(a.company || "").localeCompare(String(b.company || ""));
+    return u.sort === "new" ? String(b.added || "").localeCompare(String(a.added || "")) || pay : u.sort === "company" ? co || pay : pay || co;
+  });
+}
+
+function _renderJobTabs() {
+  var el = document.getElementById("jobTabs");
+  if (!el) return;
+  var view = _jobView || (_jobBoardHas() ? "leads" : "apps");
+  el.innerHTML = [["leads", "Leads", _jobBoard.leads.length], ["follow", "Follow-ups", _jobBoard.followUps.length], ["apps", "Applications", _jobData.jobs.length]].map(function (t) {
+    var on = view === t[0];
+    return '<button class="pill" data-job-view="' + t[0] + '" aria-pressed="' + on + '" style="background:' + (on ? "var(--accent)" : "transparent") + ';">' + t[1] + (t[2] ? " " + t[2] : "") + "</button>";
+  }).join("");
+}
+
+function _leadsPageHtml() {
+  var load = '<label class="port-edit-btn jl-load">Load leads file<input type="file" id="jobBoardFile" accept=".json,application/json" /></label>';
+  if (!_jobBoardHas()) return '<div class="empty-state">No leads yet. They arrive each morning while Google is connected on the Overview page, or you can load the file yourself.<div style="margin-top:12px;">' + load + "</div></div>";
+  var u = _leadUi;
+  var pick = function (key, label, any) {
+    var vals = _jobBoard.leads.map(function (l) { return l[key]; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort();
+    var ui = { tier: "tier", locationGroup: "loc", roleType: "role" }[key];
+    return '<select class="edit-select" data-lead-filter="' + ui + '" aria-label="' + label + '"><option value="">' + any + "</option>" + vals.map(function (v) {
+      return '<option value="' + escapeHtml(v) + '"' + (u[ui] === v ? " selected" : "") + ">" + escapeHtml(v) + "</option>";
+    }).join("") + "</select>";
+  };
+  return '<div class="card"><div class="jl-find">' +
+      '<input class="form-input" id="leadSearch" type="search" placeholder="Search title, company or city" aria-label="Search leads" value="' + escapeHtml(u.q) + '" />' +
+      '<button class="port-edit-btn jl-more" data-lead-act="more" aria-expanded="' + u.more + '" aria-controls="leadFilters"></button></div>' +
+    '<div class="jl-filters' + (u.more ? " open" : "") + '" id="leadFilters">' + pick("tier", "Salary", "Any salary") + pick("locationGroup", "Location", "Any location") + pick("roleType", "Role type", "All role types") +
+      '<select class="edit-select" data-lead-filter="sort" aria-label="Sort by">' + [["pay", "Highest salary"], ["new", "Newest first"], ["company", "Company A–Z"]].map(function (o) {
+        return '<option value="' + o[0] + '"' + (u.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+      }).join("") + "</select></div>" +
+    '<div class="jl-show" id="leadShow"></div></div>' +
+    '<div class="jl-bar"><span id="leadCount" role="status"></span><button class="port-edit-btn" data-lead-act="export">Export CSV</button></div>' +
+    '<div id="leadList"></div>' +
+    '<div class="jl-foot">' + (_jobBoard.excluded ? "<p>" + escapeHtml(_jobBoard.excluded) + "</p>" : "") +
+      (_gcalToken ? "" : "<p>Google isn’t connected, so new leads won’t load by themselves. Connect it on the Overview page.</p>") +
+      load + ' <button class="port-edit-btn" data-lead-act="reset">Reset statuses</button></div>';
+}
+
+function _renderLeadList() {
+  var el = document.getElementById("leadList");
+  if (!el) return;
+  var u = _leadUi, rows = _leadsShown(), n = { New: 0, Reviewing: 0, Applied: 0, Skip: 0 };
+  _jobBoard.leads.forEach(function (l) { n[_leadStatusOf(l.id)]++; });
+  document.getElementById("leadShow").innerHTML = [["Open", "Open", _jobBoard.leads.length - n.Skip], ["New", "New", n.New], ["Reviewing", "Reviewing", n.Reviewing], ["Applied", "Applied", n.Applied], ["Skip", "Skipped", n.Skip]].map(function (s) {
+    return '<button data-lead-show="' + s[0] + '" aria-pressed="' + (u.show === s[0]) + '">' + s[1] + " <b>" + s[2] + "</b></button>";
+  }).join("");
+  var set = (u.tier ? 1 : 0) + (u.loc ? 1 : 0) + (u.role ? 1 : 0);
+  document.querySelector(".jl-more").textContent = set ? "Filters (" + set + ")" : "Filters";
+  document.getElementById("leadCount").textContent = rows.length + (rows.length === 1 ? " lead, " : " leads, ") + { pay: "highest salary first", new: "newest first", company: "by company" }[u.sort];
+  el.innerHTML = !rows.length ? '<div class="empty-state">No leads match.' + (set || u.q ? ' <button class="link-btn" data-lead-act="clear" style="color:var(--accent);">Clear search and filters</button>' : "") + "</div>" :
+    '<div class="list-card">' + rows.map(function (l) {
+      var st = _leadStatusOf(l.id), base = /posted base/i.test(l.tier), reach = /reaches/i.test(l.tier), href = _leadHref(l.postingUrl);
+      return '<div class="jl-row"><div class="jl-main"><div class="jl-title">' + escapeHtml(l.title) + "</div>" +
+          '<div class="jl-sub">' + [l.company, l.location].filter(Boolean).map(escapeHtml).join(" · ") + "</div>" +
+          (l.notes ? '<div class="jl-note">' + escapeHtml(l.notes) + "</div>" : "") +
+          '<div class="jl-meta">' + [l.roleType, l.employmentType, l.alertDate ? "Alert " + l.alertDate : ""].filter(Boolean).map(escapeHtml).join(" · ") + "</div></div>" +
+        '<div class="jl-pay' + (base ? " good" : reach ? "" : " none") + '">' + escapeHtml(l.salaryDisplay || "Not listed") + (base ? "<small>posted base</small>" : reach ? "<small>" + escapeHtml(l.tier.replace(/^range /i, "").replace(/^R/, "r")) + "</small>" : "") + "</div>" +
+        '<div class="jl-act"><select class="edit-select" data-lead-status="' + escapeHtml(l.id) + '" aria-label="Status for ' + escapeHtml(l.title) + '">' + LEAD_STATUSES.map(function (s) {
+          return "<option" + (s === st ? " selected" : "") + ">" + s + "</option>";
+        }).join("") + "</select>" + (href ? '<a class="port-edit-btn" href="' + href + '" target="_blank" rel="noopener noreferrer">View posting</a>' : "") + "</div></div>";
+    }).join("") + "</div>";
+}
+
+function _followUpsHtml() {
+  var link = function (u, label) { return _leadHref(u) ? '<a class="port-edit-btn" href="' + _leadHref(u) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + "</a>" : ""; };
+  var group = function (title, items, empty) {
+    if (!items.length && !empty) return "";
+    return '<div class="jl-group">' + title + "</div>" + (!items.length ? '<div class="empty-state">' + empty + "</div>" : '<div class="list-card">' + items.map(function (f) {
+      var links = (Array.isArray(f.links) ? f.links : []).map(function (x) { return link(x && x.url, (x && x.label) || "Open"); }).join("") + link(f.url, f.linkLabel || "Open email");
+      return '<div class="jl-fu"><div><div class="jl-title">' + escapeHtml(f.title || "") + "</div>" +
+        (f.badge ? '<div class="jl-badge" style="color:var(--' + (f.tone === "emerald" ? "positive" : "warning") + ');">' + escapeHtml(f.badge) + "</div>" : "") +
+        (f.note ? '<div class="jl-note">' + escapeHtml(f.note) + "</div>" : "") + (f.sub ? '<div class="jl-meta">' + escapeHtml(f.sub) + "</div>" : "") + "</div>" +
+        (links ? '<div class="jl-links">' + links + "</div>" : "") + "</div>";
+    }).join("") + "</div>");
+  };
+  return group("Follow-ups", _jobBoard.followUps, "Nothing to follow up on.") + group("Time-sensitive side gigs", _jobBoard.sideGigs) + group("Closed", _jobBoard.closed);
+}
+
+function _wireLeads(inner) {
+  if (inner._leadsWired) return;
+  inner._leadsWired = true;
+  inner.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-job-view],[data-lead-show],[data-lead-act]");
+    if (!b || !_jobData) return;
+    var act = b.getAttribute("data-lead-act");
+    if (b.hasAttribute("data-job-view")) { _jobView = b.getAttribute("data-job-view"); _jobAddMode = false; _jobEditId = null; renderJobsPage(); }
+    else if (b.hasAttribute("data-lead-show")) { _leadUi.show = b.getAttribute("data-lead-show"); _renderLeadList(); }
+    else if (act === "more") { _leadUi.more = !_leadUi.more; document.getElementById("leadFilters").classList.toggle("open", _leadUi.more); b.setAttribute("aria-expanded", _leadUi.more); }
+    else if (act === "clear") { _leadUi.q = _leadUi.tier = _leadUi.loc = _leadUi.role = ""; renderJobsPage(); }
+    else if (act === "export") {
+      var cols = ["title", "company", "location", "role_type", "salary", "status", "posting_url"];
+      _wkExSave("job-leads-" + todayISO() + ".csv", _wkExCsv(cols, _leadsShown().map(function (l) {
+        return { title: l.title, company: l.company, location: l.location, role_type: l.roleType, salary: l.salaryDisplay, status: _leadStatusOf(l.id), posting_url: l.postingUrl };
+      })), "text/csv");
+    } else if (act === "reset") {
+      var was = _leadStatus.statuses, blank = {};
+      Object.keys(was).forEach(function (id) { blank[id] = "New"; });
+      _leadStatus.statuses = blank; _saveLeadStatus(); _renderLeadList();
+      _offerUndo("All lead statuses reset", function () { _leadStatus.statuses = was; _saveLeadStatus(); renderJobsPage(); });
+    }
+  });
+  inner.addEventListener("input", function (e) { if (e.target.id === "leadSearch") { _leadUi.q = e.target.value; _renderLeadList(); } });
+  inner.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.hasAttribute("data-lead-status")) _leadSetStatus(t.getAttribute("data-lead-status"), t.value);
+    else if (t.hasAttribute("data-lead-filter")) { _leadUi[t.getAttribute("data-lead-filter")] = t.value; _renderLeadList(); }
+    else if (t.id === "jobBoardFile" && t.files[0]) t.files[0].text().then(function (txt) {
+      var body = null, was = _jobBoard;
+      try { body = JSON.parse(txt); } catch (err) { /* reported below */ }
+      if (!_jobBoardApply(body, was.stamp)) { t.value = ""; alert("That file doesn’t have any leads in it. Choose the job dashboard’s data.json."); return; }
+      _jobView = "leads"; renderJobsPage();
+      _offerUndo(body.leads.length + " leads loaded", function () { _jobBoard = was; saveTabData("dashboard-jobs-board", was); renderJobsPage(); });
+    });
+  });
 }
 
 async function renderJobsPage() {
@@ -17439,7 +17723,7 @@ async function renderJobsPage() {
   if (!page) return;
   var inner = page.querySelector('.page-inner');
 
-  if (!_jobData) {
+  if (!_jobData || !_jobBoard) {
     inner.innerHTML = skeletonCards(2);
     await loadJobData();
   }
@@ -17448,13 +17732,33 @@ async function renderJobsPage() {
   // finds something new, so this never blocks the page on a Drive round trip.
   // Waits for a Google token: initGoogleCalendar() is still resolving on boot,
   // and _retryJobLeadsSync() picks this up once the token lands.
-  if (!_jobLeadsSyncTried && _gcalToken) {
+  syncJobBoardFromDrive();
+  if (!_jobLeadsSyncTried && _gcalToken && !_jobBoardHas()) {
     _jobLeadsSyncTried = true;
     syncJobLeadsFromDrive().then(function(changed) { if (changed) renderJobsPage(); });
   }
 
   var data = _jobData;
   var jobs  = data.jobs || [];
+
+  _wireLeads(inner);
+  if (_jobAddMode || _jobEditId) _jobView = 'apps';
+  var jobView = _jobView || (_jobBoardHas() ? 'leads' : 'apps');
+  var jobUpdated = _jobBoardHas() && _dateFromISO(_jobBoard.updated);
+  var jobHeadHtml =
+    '<div class="page-hero">' +
+      '<div class="port-eyebrow">Career</div>' +
+      '<div class="serif" style="font-size:30px;color:var(--text-1);line-height:1.1;">Job Tracker</div>' +
+      '<div style="color:var(--text-2);font-size:14px;margin-top:4px;">' + (jobUpdated ? 'Leads updated ' + formatDateShort(_jobBoard.updated) : 'Track applications through every stage of your search') + '</div>' +
+    '</div>' +
+    '<div class="pills seg jl-tabs" id="jobTabs"></div>';
+  if (jobView !== 'apps') {
+    inner.innerHTML = jobHeadHtml + (jobView === 'leads' ? _leadsPageHtml() : _followUpsHtml());
+    _renderJobTabs(); _renderLeadList();
+    initScrollAnims();
+    animatePageHeading(page);
+    return;
+  }
 
   // Stage summary counts
   var counts = {};
@@ -17591,7 +17895,7 @@ async function renderJobsPage() {
   // Leads synced in from the Daily Jobs Report routine's Drive file, waiting
   // for a human decision before they become real tracked jobs — see
   // _jobLeadsInbox above.
-  var inboxLeads = (_jobLeadsInbox && _jobLeadsInbox.leads) || [];
+  var inboxLeads = _jobBoardHas() ? [] : (_jobLeadsInbox && _jobLeadsInbox.leads) || [];
   var JOB_FIT_COLORS = { A: 'var(--positive)', B: 'var(--warning)', C: 'var(--text-3)' };
   var leadsInboxHtml = inboxLeads.length === 0 ? '' :
     '<div class="card" style="margin-bottom:16px;border-color:var(--accent);">' +
@@ -17640,12 +17944,7 @@ async function renderJobsPage() {
       '</details>' +
     '</div>';
 
-  inner.innerHTML =
-    '<div class="page-hero">' +
-      '<div class="port-eyebrow">Career</div>' +
-      '<div class="serif" style="font-size:30px;color:var(--text-1);line-height:1.1;">Job Tracker</div>' +
-      '<div style="color:var(--text-2);font-size:14px;margin-top:4px;">Track applications through every stage of your search</div>' +
-    '</div>' +
+  inner.innerHTML = jobHeadHtml +
 
     '<div class="bento-body">' +
     quickHtml +
@@ -17670,6 +17969,8 @@ async function renderJobsPage() {
       (_jobAddMode ? '' : '<button class="port-edit-btn" data-action="job-show-add">+ Add job</button>') +
     '</div>' +
     '</div>';
+
+  _renderJobTabs();
 
   // Focus add form
   if (_jobAddMode) { var jnEl = document.getElementById('jobNewCompany'); if (jnEl) jnEl.focus(); }
@@ -20587,6 +20888,8 @@ function renderGuidePage() {
         ['dashboard-education-data','Degree program, courses, grades'],
         ['dashboard-certs-data',    'Certifications list with dates and status'],
         ['dashboard-jobs-data',     'Job applications with status, company, notes'],
+        ['dashboard-jobs-board',    'Job leads and follow-ups, copied daily from a private Google Drive file (see syncJobBoardFromDrive)'],
+        ['dashboard-jobs-lead-status', 'The status you set on each lead: New, Reviewing, Applied or Skip'],
         ['dashboard-jobs-leads-inbox', 'New leads awaiting review, synced in daily from a Google Drive file the Daily Jobs Report routine writes (see syncJobLeadsFromDrive) — cleared as each one is imported or dismissed'],
         ['projects-data',           'Personal projects on the Project Tracker kanban board: status column, priority, due date, blocker note, and an ordered milestone checklist where each milestone can carry its own plan / instructions notes, plus a list of labeled web links (http/https only)'],
         ['dashboard-chess-data',    'Just the editable rating goal for the Chess Progress page — the rest is fetched live from the Chess.com API'],
