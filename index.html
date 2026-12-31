@@ -1008,6 +1008,8 @@
   .jl-act, .jl-links { display: flex; gap: 8px; }
   .jl-links { flex-wrap: wrap; flex-shrink: 0; }
   .jl-act .edit-select { flex: 1; min-width: 0; min-height: 36px; }
+  .jl-act .port-edit-btn.jl-view { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .jl-act .port-edit-btn.jl-view:hover { filter: brightness(1.1); }
   .jl-act .port-edit-btn, .jl-links .port-edit-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; text-decoration: none; white-space: nowrap; }
   .jl-group { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
   .jl-tabs + .jl-group { margin-top: 0; }
@@ -17661,7 +17663,7 @@ function _renderLeadList() {
         '<div class="jl-pay' + (base ? " good" : reach ? "" : " none") + '">' + escapeHtml(l.salaryDisplay || "Not listed") + (base ? "<small>posted base</small>" : reach ? "<small>" + escapeHtml(l.tier.replace(/^range /i, "").replace(/^R/, "r")) + "</small>" : "") + "</div>" +
         '<div class="jl-act"><select class="edit-select" data-lead-status="' + escapeHtml(l.id) + '" aria-label="Status for ' + escapeHtml(l.title) + '">' + LEAD_STATUSES.map(function (s) {
           return "<option" + (s === st ? " selected" : "") + ">" + s + "</option>";
-        }).join("") + "</select>" + (href ? '<a class="port-edit-btn" href="' + href + '" target="_blank" rel="noopener noreferrer">View posting</a>' : "") + "</div></div>";
+        }).join("") + "</select>" + (href ? '<a class="port-edit-btn jl-view" href="' + href + '" target="_blank" rel="noopener noreferrer">View posting</a>' : "") + "</div></div>";
     }).join("") + "</div>";
 }
 
